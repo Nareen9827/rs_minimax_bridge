@@ -44,8 +44,24 @@ def _resolve_uom(raw_uom: str, uom_map: dict) -> str:
     return resolve_minimax_uom(raw_uom, uom_map)
 
 
+def _infer_target_pct(tpl_text: str) -> float:
+    text = (tpl_text or "").lower()
+    if "10%" in text:
+        return 10.0
+    if any(k in text for k in ("0%", "oslobođeno", "član 24", "član 12", "član 10", "član 25", "prenos")):
+        return 0.0
+    return 20.0
+
+
 def _resolve_vat_rate_for_row(client: MinimaxClient, doc, item, pdv_map: dict) -> tuple:
-    """Возвращает (vat_rate_id, sef_note) с приоритетом: Item Tax Template -> Header Tax Template -> Fallback %."""
+    """Возвращает (vat_rate_id, vat_percent, sef_note) с приоритетом: Item Tax Template -> Header Tax Template -> Fallback %."""
+    rates = client.request_cached("vatrates").get("Rows") or []
+    pct_by_id = {
+        int(r["VatRateId"]): flt(r["Percent"])
+        for r in rates
+        if r.get("VatRateId") is not None and r.get("Percent") is not None
+    }
+
     candidates = [
         getattr(item, "item_tax_template", None),
         getattr(doc, "taxes_and_charges", None),
@@ -53,23 +69,19 @@ def _resolve_vat_rate_for_row(client: MinimaxClient, doc, item, pdv_map: dict) -
     for tpl in candidates:
         key = (tpl or "").strip().lower()
         if key and key in pdv_map:
-            return pdv_map[key]["vat_rate_id"], pdv_map[key]["note"]
+            vid = pdv_map[key]["vat_rate_id"]
+            pct = pct_by_id.get(vid, _infer_target_pct(tpl))
+            return vid, pct, pdv_map[key]["note"]
 
-    tpl_text = ((getattr(item, "item_tax_template", None) or doc.taxes_and_charges or "")).lower()
-    rates = client.request_cached("vatrates").get("Rows") or []
-
-    target_pct = 20.0
-    if "10%" in tpl_text:
-        target_pct = 10.0
-    elif any(k in tpl_text for k in ("0%", "oslobođeno", "član 24", "član 12", "član 10", "član 25", "prenos")):
-        target_pct = 0.0
+    tpl_text = getattr(item, "item_tax_template", None) or doc.taxes_and_charges or ""
+    target_pct = _infer_target_pct(tpl_text)
 
     for r in rates:
         if flt(r.get("Percent")) == target_pct:
-            return int(r["VatRateId"]), ""
+            return int(r["VatRateId"]), flt(r.get("Percent")), ""
 
     if rates:
-        return int(rates[0]["VatRateId"]), ""
+        return int(rates[0]["VatRateId"]), flt(rates[0].get("Percent")), ""
     frappe.throw("Не удалось получить список ставок PDV (vatrates) из Minimax.")
 
 
@@ -108,7 +120,7 @@ def _build_invoice_rows(client: MinimaxClient, doc, currency_id: int) -> tuple:
     exemption_notes = []
 
     for idx, item in enumerate(doc.items, start=1):
-        vat_rate_id, note = _resolve_vat_rate_for_row(client, doc, item, pdv_map)
+        vat_rate_id, vat_percent, note = _resolve_vat_rate_for_row(client, doc, item, pdv_map)
         if note and note not in exemption_notes:
             exemption_notes.append(note)
 
@@ -116,16 +128,27 @@ def _build_invoice_rows(client: MinimaxClient, doc, currency_id: int) -> tuple:
         uom = _resolve_uom(item.uom, uom_map)
         price, discount_pct = _resolve_line_price_and_discount(doc, item)
 
-        rows.append({
+        qty = flt(item.qty)
+        price_with_vat = flt(price * (1.0 + vat_percent / 100.0), 4)
+        line_value = flt(qty * price * (1.0 - discount_pct / 100.0), 2)
+
+        row_data = {
             "Item": {"ID": mm_item_id},
             "ItemName": item.item_name,
             "RowNumber": idx,
-            "Quantity": flt(item.qty),
+            "Quantity": qty,
             "UnitOfMeasurement": uom,
             "Price": price,
+            "PriceWithVAT": price_with_vat,
+            "VATPercent": vat_percent,
             "DiscountPercent": discount_pct,
+            "Value": line_value,
             "VatRate": {"ID": vat_rate_id},
-        })
+        }
+        if vat_percent > 0:
+            row_data["VatAccountingType"] = "3.2"
+
+        rows.append(row_data)
 
     return rows, exemption_notes
 
@@ -150,11 +173,11 @@ def _upsert_minimax_issued_invoice(client: MinimaxClient, payload: dict, existin
             "Для корректировки оформите Knjižno odobrenje / Storno."
         )
 
-    put_payload = dict(payload)
+    put_payload = dict(current)
+    put_payload.update(payload)
     put_payload["IssuedInvoiceId"] = int(existing_id)
     put_payload["RowVersion"] = current.get("RowVersion")
-    if current.get("DocumentNumbering"):
-        put_payload["DocumentNumbering"] = current["DocumentNumbering"]
+    put_payload.pop("IssuedInvoicePaymentMethods", None)
 
     client.request("PUT", f"issuedinvoices/{existing_id}", json_data=put_payload)
     return "updated", str(existing_id)
@@ -468,14 +491,19 @@ MINIMAX_DOC_STATUS_MAP = {
 }
 
 MINIMAX_PAYMENT_STATUS_MAP = {
+    "Osnutek": "Nacrt",
     "Placan": "Plaćeno",
     "Placano": "Plaćeno",
     "Paid": "Plaćeno",
     "Neplacan": "Neplaćeno",
     "Neplacano": "Neplaćeno",
+    "NeplacanNezapadel": "Neplaćeno",
+    "NeplacanZapadel": "Dospeo (neplaćeno)",
     "Unpaid": "Neplaćeno",
     "DelnoPlacan": "Delimično plaćeno",
     "DelnoPlacano": "Delimično plaćeno",
+    "DelnoPlacanNezapadel": "Delimično plaćeno",
+    "DelnoPlacanZapadel": "Delimično plaćeno (dospeo)",
     "PartiallyPaid": "Delimično plaćeno",
     "Zapadel": "Dospeo (neplaćeno)",
     "Overdue": "Dospeo (neplaćeno)",
@@ -499,8 +527,12 @@ def _extract_minimax_doc_meta(data: dict) -> dict:
             doc_number = f"{prefix}-{num_str}"
         else:
             doc_number = num_str
+    elif doc_number:
+        num_str = str(doc_number).strip()
+        year = data.get("Year")
+        doc_number = f"{year}-{num_str}" if (year and num_str.isdigit()) else num_str
     else:
-        doc_number = str(doc_number).strip() if doc_number else ""
+        doc_number = ""
 
     raw_sef = (
         data.get("EInvoiceStatus")
