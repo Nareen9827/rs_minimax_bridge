@@ -4,7 +4,7 @@ authors = [
     { name = "Aleksandar", email = "aleksandar@vientrasystems.com"}
 ]
 description = "v.1"
-requires-python = ">=3.14"
+requires-python = ">=3.10"
 readme = "README.md"
 dynamic = ["version"]
 dependencies = [

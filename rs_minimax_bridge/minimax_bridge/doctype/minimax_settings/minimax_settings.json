@@ -1,0 +1,207 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "creation": "2026-12-01 14:41:00.984762",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "api_base_url",
+  "auth_url",
+  "organisation_id",
+  "company",
+  "col_auth",
+  "client_id",
+  "client_secret",
+  "username",
+  "user_password",
+  "daily_calls_count",
+  "sec_defaults",
+  "default_document_numbering_id",
+  "default_invoice_report_template_id",
+  "default_delivery_note_template_id",
+  "col_accounts",
+  "rsd_currency_id",
+  "default_payment_method_id",
+  "default_sales_tax_account",
+  "default_rounding_account",
+  "sec_mappings",
+  "tax_mappings",
+  "uom_mappings",
+  "payment_mode_mappings"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "organisation_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Organisation ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Client ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "reqd": 1
+  },
+  {
+   "fieldname": "username",
+   "fieldtype": "Data",
+   "label": "Username",
+   "reqd": 1
+  },
+  {
+   "default": "630320",
+   "fieldname": "default_payment_method_id",
+   "fieldtype": "Int",
+   "label": "Default Payment Method ID"
+  },
+  {
+   "default": "2",
+   "fieldname": "rsd_currency_id",
+   "fieldtype": "Int",
+   "label": "RSD Currency ID"
+  },
+  {
+   "default": "https://moj.minimax.rs/RS/API",
+   "fieldname": "api_base_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "API Base URL",
+   "reqd": 1
+  },
+  {
+   "default": "https://moj.minimax.rs/RS/AUT/oauth20/token",
+   "fieldname": "auth_url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Auth URL",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "col_auth",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "user_password",
+   "fieldtype": "Password",
+   "label": "User Password",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "daily_calls_count",
+   "fieldtype": "Int",
+   "label": "Daily Calls Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_defaults",
+   "fieldtype": "Section Break",
+   "label": "Default Fiscal & Report IDs"
+  },
+  {
+   "fieldname": "default_document_numbering_id",
+   "fieldtype": "Data",
+   "label": "Default Document Numbering ID"
+  },
+  {
+   "default": "1597052",
+   "fieldname": "default_invoice_report_template_id",
+   "fieldtype": "Data",
+   "label": "Default Invoice Report Template ID"
+  },
+  {
+   "default": "1597055",
+   "fieldname": "default_delivery_note_template_id",
+   "fieldtype": "Data",
+   "label": "Default Delivery Note Template ID"
+  },
+  {
+   "fieldname": "col_accounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_sales_tax_account",
+   "fieldtype": "Link",
+   "label": "Default Sales Tax Account (PDV)",
+   "options": "Account"
+  },
+  {
+   "fieldname": "default_rounding_account",
+   "fieldtype": "Link",
+   "label": "Default Rounding Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "sec_mappings",
+   "fieldtype": "Section Break",
+   "label": "Regulatory Mapping Tables"
+  },
+  {
+   "fieldname": "tax_mappings",
+   "fieldtype": "Table",
+   "label": "Minimax Tax Mapping",
+   "options": "Minimax Tax Mapping"
+  },
+  {
+   "fieldname": "uom_mappings",
+   "fieldtype": "Table",
+   "label": "Minimax UOM Mapping",
+   "options": "Minimax UOM Mapping"
+  },
+  {
+   "fieldname": "payment_mode_mappings",
+   "fieldtype": "Table",
+   "label": "Minimax Payment Mode Mapping",
+   "options": "Minimax Payment Mode Mapping"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-01 11:00:49.885069",
+ "modified_by": "Administrator",
+ "module": "Minimax Bridge",
+ "name": "Minimax Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

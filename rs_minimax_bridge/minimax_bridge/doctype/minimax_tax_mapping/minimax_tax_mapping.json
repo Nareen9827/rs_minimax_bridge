@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "allow_bulk_edit": 1,
+ "allow_rename": 1,
+ "creation": "2026-12-01 11:00:49.087146",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "erpnext_tax_template",
+  "minimax_vat_rate_id",
+  "minimax_vat_code",
+  "sef_tax_category",
+  "tax_exemption_reason_code"
+ ],
+ "fields": [
+  {
+   "fieldname": "erpnext_tax_template",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "ERPNext Tax Template",
+   "options": "Sales Taxes and Charges Template",
+   "reqd": 1
+  },
+  {
+   "fieldname": "minimax_vat_rate_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax VAT Rate ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "minimax_vat_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax VAT Code"
+  },
+  {
+   "fieldname": "sef_tax_category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "SEF Tax Category",
+   "options": "\nS\nAE\nE\nG\nO\nZ"
+  },
+  {
+   "fieldname": "tax_exemption_reason_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tax Exemption Reason Code"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "link_display_mode": "Search",
+ "links": [],
+ "modified": "2026-12-01 11:00:49.087146",
+ "modified_by": "Administrator",
+ "module": "Minimax Bridge",
+ "name": "Minimax Tax Mapping",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
