@@ -87,13 +87,6 @@ def setup_custom_fields():
                 "default": "Test",
                 "insert_after": "enabled",
             },
-            {
-                "fieldname": "custom_enable_nbs_rates",
-                "label": "Automatski preuzimaj srednji kurs NBS (EUR, USD -> RSD)",
-                "fieldtype": "Check",
-                "default": "1",
-                "insert_after": "custom_environment",
-            },
         ],
         "Quotation": _sync_status_fields(
             "valid_till", "minimax_predracun_id", "Minimax Predračun ID", include_sef=False
@@ -143,30 +136,6 @@ def setup_custom_fields():
                 "read_only": 1,
                 "no_copy": 1,
                 "insert_after": "bill_no",
-            },
-            {
-                "fieldname": "custom_jci_section",
-                "label": "Carina i JCI (Uvoz)",
-                "fieldtype": "Section Break",
-                "insert_after": "bill_date",
-            },
-            {
-                "fieldname": "custom_jci_number",
-                "label": "Broj JCI",
-                "fieldtype": "Data",
-                "insert_after": "custom_jci_section",
-            },
-            {
-                "fieldname": "custom_jci_duty_rsd",
-                "label": "Carina (RSD)",
-                "fieldtype": "Currency",
-                "insert_after": "custom_jci_number",
-            },
-            {
-                "fieldname": "custom_jci_vat_rsd",
-                "label": "Uvozni PDV po JCI (RSD)",
-                "fieldtype": "Currency",
-                "insert_after": "custom_jci_duty_rsd",
             },
         ],
         "Customer": [

@@ -37,22 +37,6 @@ frappe.ui.form.on("Minimax Settings", {
             });
         }, __("Minimax RS"));
 
-        frm.add_custom_button(__("Preuzmi srednji kurs NBS (danas)"), () => {
-            frappe.call({
-                method: "rs_minimax_bridge.localization.nbs_rates.fetch_nbs_exchange_rates",
-                freeze: true,
-                freeze_message: __("Preuzimanje srednjeg kursa NBS..."),
-                callback(r) {
-                    const rates = (r.message && r.message.rates) || [];
-                    const summary = rates.map((x) => `${x.currency}/RSD = <b>${x.exchange_rate}</b> (${x.date}, ${x.action})`).join("<br>");
-                    frappe.msgprint({
-                        title: __("Srednji kurs NBS"),
-                        message: summary || __("Nema ažuriranih kurseva (proveri da li su EUR/USD/RSD aktivni u Currency)."),
-                    });
-                },
-            });
-        }, __("Minimax RS"));
-
         frm.add_custom_button(__("Osveži statuse otvorenih faktura"), () => {
             frappe.call({
                 method: "rs_minimax_bridge.api.sync.sync_open_invoices_status",
