@@ -1,14 +1,24 @@
 frappe.ui.form.on("Minimax Settings", {
     refresh(frm) {
-        if (frm.doc.custom_environment === "Production") {
-            frm.dashboard.set_headline_alert(
-                `<div class="text-danger"><b>PRODUCTION OKRUŽENJE:</b> Svi zahtevi idu na produkcionu firmu (Org ID: ${frappe.utils.escape_html(frm.doc.organisation_id || "-")}).</div>`
-            );
-        } else {
-            frm.dashboard.set_headline_alert(
-                `<div class="text-info"><b>TEST OKRUŽENJE:</b> Povezano na testnu organizaciju (Org ID: ${frappe.utils.escape_html(frm.doc.organisation_id || "-")}).</div>`
-            );
-        }
+        frappe.call({
+            method: "rs_minimax_bridge.api.client.get_api_quota_status",
+            callback(r) {
+                const q = r.message || {};
+                const used = q.used_today ?? 0;
+                const limit = q.daily_limit ?? 1000;
+                const quotaText = ` | API pozivi danas: <b>${used} / ${limit}</b>`;
+
+                if (frm.doc.custom_environment === "Production") {
+                    frm.dashboard.set_headline_alert(
+                        `<div class="text-danger"><b>PRODUCTION OKRUŽENJE:</b> Svi zahtevi idu na produkcionu firmu (Org ID: ${frappe.utils.escape_html(frm.doc.organisation_id || "-")}).${quotaText}</div>`
+                    );
+                } else {
+                    frm.dashboard.set_headline_alert(
+                        `<div class="text-info"><b>TEST OKRUŽENJE:</b> Povezano na testnu organizaciju (Org ID: ${frappe.utils.escape_html(frm.doc.organisation_id || "-")}).${quotaText}</div>`
+                    );
+                }
+            },
+        });
 
         frm.add_custom_button(__("Prikaži PDV stope iz Minimax"), () => {
             frappe.call({
