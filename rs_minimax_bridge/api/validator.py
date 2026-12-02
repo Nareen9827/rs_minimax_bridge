@@ -18,6 +18,7 @@ def _find_address(customer_name: str, cust_primary_address: str = None, doc_addr
 
 
 def _collect_customer_and_items_errors(doc, customer_name: str, address_name: str = None) -> list:
+    """Проверяет только те реквизиты, без которых Minimax API физически отклонит черновик."""
     errors = []
 
     settings = frappe.get_single("Minimax Settings")
@@ -81,11 +82,6 @@ def _collect_customer_and_items_errors(doc, customer_name: str, address_name: st
                         f"{', '.join(missing_addr)}."
                     )
 
-    if not doc.taxes_and_charges and not doc.get("taxes"):
-        errors.append(
-            "Не выбран налоговый шаблон PDV (например, <b>RS PDV 20% (Opšta stopa)</b> или <b>RS Oslobođeno PDV 0%</b>)."
-        )
-
     is_return = bool(getattr(doc, "is_return", 0))
     if not doc.get("items"):
         errors.append("В документе нет ни одной позиции (Items).")
@@ -121,7 +117,7 @@ def validate_sales_invoice_for_minimax(doc, method=None):
     if errors:
         frappe.throw(
             "<b>Счёт не готов к отправке в Minimax RS. Заполните поля:</b><br><br>• " + "<br>• ".join(errors),
-            title="Проверка Minimax RS / SEF",
+            title="Проверка Minimax RS",
         )
 
 

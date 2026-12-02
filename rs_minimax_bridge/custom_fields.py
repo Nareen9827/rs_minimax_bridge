@@ -94,9 +94,9 @@ def setup_custom_fields():
         "Sales Invoice": [
             {
                 "fieldname": "custom_datum_prometa",
-                "label": "Datum prometa (PDV)",
+                "label": "Datum prometa",
                 "fieldtype": "Date",
-                "description": "Datum prometa dobara/usluga za SEF i PDV period. Ako je prazno, koristi se Posting Date.",
+                "description": "Datum prometa za Minimax (DateTransaction). Ako je prazno, koristi se Posting Date.",
                 "insert_after": "posting_date",
             },
         ]
@@ -106,26 +106,19 @@ def setup_custom_fields():
         + [
             {
                 "fieldname": "custom_is_advance_invoice",
-                "label": "Avansni račun (SEF)",
+                "label": "Avansni račun (Minimax)",
                 "fieldtype": "Check",
                 "insert_after": "custom_minimax_payment_status",
             },
         ],
         "Payment Entry": [
             {
-                "fieldname": "custom_rs_pdv_rate",
-                "label": "RS Avansni PDV (%)",
-                "fieldtype": "Float",
-                "default": "20",
-                "insert_after": "unallocated_amount",
-            },
-            {
                 "fieldname": "custom_minimax_advance_id",
                 "label": "Minimax Avansni Račun ID",
                 "fieldtype": "Data",
                 "read_only": 1,
                 "no_copy": 1,
-                "insert_after": "custom_rs_pdv_rate",
+                "insert_after": "unallocated_amount",
             },
         ],
         "Purchase Invoice": [

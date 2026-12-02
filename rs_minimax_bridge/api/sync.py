@@ -44,18 +44,56 @@ def _resolve_uom(raw_uom: str, uom_map: dict) -> str:
     return resolve_minimax_uom(raw_uom, uom_map)
 
 
-def _infer_target_pct(tpl_text: str) -> float:
-    text = (tpl_text or "").lower()
-    if "10%" in text:
-        return 10.0
-    if any(k in text for k in ("0%", "oslobođeno", "član 24", "član 12", "član 10", "član 25", "prenos")):
+def _extract_erpnext_item_tax_pct(doc, item) -> float:
+    """Читает фактическую ставку налога по строке из расчёта ERPNext (без угадывания по названиям шаблонов)."""
+    taxes = doc.get("taxes") or []
+    if not taxes:
         return 0.0
-    return 20.0
+
+    total_pct = 0.0
+    matched_detail = False
+    net_amount = flt(getattr(item, "net_amount", None)) or flt(getattr(item, "amount", 0))
+    keys = [k for k in (getattr(item, "item_code", None), getattr(item, "item_name", None)) if k]
+
+    for tax in taxes:
+        detail_raw = getattr(tax, "item_wise_tax_detail", None)
+        if detail_raw:
+            detail = frappe.parse_json(detail_raw) if isinstance(detail_raw, str) else detail_raw
+            if isinstance(detail, dict):
+                for k in keys:
+                    if k in detail and isinstance(detail[k], (list, tuple)) and len(detail[k]) >= 2:
+                        matched_detail = True
+                        rate_val = flt(detail[k][0])
+                        amt_val = flt(detail[k][1])
+                        if rate_val > 0:
+                            total_pct += rate_val
+                        elif amt_val != 0 and net_amount != 0:
+                            total_pct += (amt_val / net_amount) * 100.0
+                        break
+                continue
+
+        if getattr(tax, "charge_type", None) == "On Net Total":
+            total_pct += flt(getattr(tax, "rate", 0))
+
+    if not matched_detail and total_pct == 0.0:
+        doc_net = flt(getattr(doc, "net_total", 0))
+        doc_tax = flt(getattr(doc, "total_taxes_and_charges", 0))
+        if doc_net and doc_tax:
+            total_pct = (doc_tax / doc_net) * 100.0
+
+    return round(flt(total_pct), 2)
 
 
 def _resolve_vat_rate_for_row(client: MinimaxClient, doc, item, pdv_map: dict) -> tuple:
-    """Возвращает (vat_rate_id, vat_percent, sef_note) с приоритетом: Item Tax Template -> Header Tax Template -> Fallback %."""
+    """
+    Определяет (vat_rate_id, vat_percent, note) для Minimax:
+    1) Явный маппинг пользователя в Minimax Settings (если задан для шаблона).
+    2) Фактическая ставка налога, посчитанная самим ERPNext (0% если таблица налогов пуста).
+    """
     rates = client.request_cached("vatrates").get("Rows") or []
+    if not rates:
+        frappe.throw("Не удалось получить список ставок PDV (vatrates) из Minimax.")
+
     pct_by_id = {
         int(r["VatRateId"]): flt(r["Percent"])
         for r in rates
@@ -70,19 +108,26 @@ def _resolve_vat_rate_for_row(client: MinimaxClient, doc, item, pdv_map: dict) -
         key = (tpl or "").strip().lower()
         if key and key in pdv_map:
             vid = pdv_map[key]["vat_rate_id"]
-            pct = pct_by_id.get(vid, _infer_target_pct(tpl))
-            return vid, pct, pdv_map[key]["note"]
+            if vid in pct_by_id:
+                return vid, pct_by_id[vid], pdv_map[key]["note"]
 
-    tpl_text = getattr(item, "item_tax_template", None) or doc.taxes_and_charges or ""
-    target_pct = _infer_target_pct(tpl_text)
+    target_pct = _extract_erpnext_item_tax_pct(doc, item)
+
+    if target_pct == 0.0:
+        for preferred_code in ("O", "N", "R"):
+            for r in rates:
+                if flt(r.get("Percent")) == 0.0 and str(r.get("Code") or "").upper() == preferred_code:
+                    return int(r["VatRateId"]), 0.0, ""
 
     for r in rates:
-        if flt(r.get("Percent")) == target_pct:
+        if abs(flt(r.get("Percent")) - target_pct) <= 0.05:
             return int(r["VatRateId"]), flt(r.get("Percent")), ""
 
-    if rates:
-        return int(rates[0]["VatRateId"]), flt(rates[0].get("Percent")), ""
-    frappe.throw("Не удалось получить список ставок PDV (vatrates) из Minimax.")
+    available = ", ".join(f"{r.get('Code')}={r.get('Percent')}%" for r in rates)
+    frappe.throw(
+        f"ERPNext рассчитал ставку налога {target_pct}%, но в справочнике Minimax (vatrates) такой ставки нет "
+        f"(доступны: {available}). Настройте ставку или укажите явное сопоставление в Minimax Settings."
+    )
 
 
 def _resolve_line_price_and_discount(doc, item) -> tuple:
@@ -104,7 +149,6 @@ def _resolve_line_price_and_discount(doc, item) -> tuple:
                 return base_price, disc_pct
         return flt(net_rate, 4), 0.0
 
-    # При наличии Additional Discount пробуем выразить итоговую скидку точным % от базовой цены
     if base_price > 0 and net_rate < base_price:
         eff_pct = flt((1.0 - net_rate / base_price) * 100.0, 2)
         calc_total = flt(base_price * (1.0 - eff_pct / 100.0) * qty, 2)
@@ -153,25 +197,62 @@ def _build_invoice_rows(client: MinimaxClient, doc, currency_id: int) -> tuple:
     return rows, exemption_notes
 
 
-def _upsert_minimax_issued_invoice(client: MinimaxClient, payload: dict, existing_id: str, force_update: bool) -> tuple:
-    """Создаёт новый черновик (POST) или обновляет существующий черновик (PUT с проверкой Status == 'O')."""
+def _upsert_minimax_issued_invoice(
+    client: MinimaxClient,
+    payload: dict,
+    existing_id: str,
+    force_update: bool,
+    reference_doctype: str,
+    reference_name: str,
+) -> tuple:
+    """
+    Идемпотентный upsert:
+    - нет ID -> POST (создаём черновик)
+    - есть ID и в Minimax статус 'O' -> PUT (обновляем черновик)
+    - есть ID и в Minimax статус != 'O' (уже выпущен) -> не бросаем ошибку, возвращаем ('already_issued', id, current)
+    """
     if not existing_id:
-        mm_id = str(client.create_and_get_id("issuedinvoices", payload, id_field="IssuedInvoiceId"))
-        return "synced", mm_id
-
-    if not force_update:
-        return "already_synced", existing_id
+        mm_id = str(
+            client.create_and_get_id(
+                "issuedinvoices",
+                payload,
+                id_field="IssuedInvoiceId",
+                reference_doctype=reference_doctype,
+                reference_name=reference_name,
+            )
+        )
+        return "synced", mm_id, None
 
     if not str(existing_id).isdigit():
         frappe.throw(f"Некорректный Minimax ID ('{existing_id}') — обновление невозможно.")
 
-    current = client.request("GET", f"issuedinvoices/{existing_id}")
+    current = client.request(
+        "GET",
+        f"issuedinvoices/{existing_id}",
+        allow_not_found=True,
+        reference_doctype=reference_doctype,
+        reference_name=reference_name,
+        log_sync=False,
+    )
+    if not current:
+        # Черновик был удалён вручную в Minimax — создаём заново
+        mm_id = str(
+            client.create_and_get_id(
+                "issuedinvoices",
+                payload,
+                id_field="IssuedInvoiceId",
+                reference_doctype=reference_doctype,
+                reference_name=reference_name,
+            )
+        )
+        return "synced", mm_id, None
+
     mm_status = current.get("Status")
     if mm_status != "O":
-        frappe.throw(
-            f"Документ ID {existing_id} уже выпущен в Minimax (статус: {mm_status}) и не может быть перезаписан. "
-            "Для корректировки оформите Knjižno odobrenje / Storno."
-        )
+        return "already_issued", str(existing_id), current
+
+    if not force_update:
+        return "already_synced", str(existing_id), current
 
     put_payload = dict(current)
     put_payload.update(payload)
@@ -179,8 +260,15 @@ def _upsert_minimax_issued_invoice(client: MinimaxClient, payload: dict, existin
     put_payload["RowVersion"] = current.get("RowVersion")
     put_payload.pop("IssuedInvoicePaymentMethods", None)
 
-    client.request("PUT", f"issuedinvoices/{existing_id}", json_data=put_payload)
-    return "updated", str(existing_id)
+    client.request(
+        "PUT",
+        f"issuedinvoices/{existing_id}",
+        json_data=put_payload,
+        reference_doctype=reference_doctype,
+        reference_name=reference_name,
+        log_sync=True,
+    )
+    return "updated", str(existing_id), None
 
 
 # ---------------------------------------------------------------------------
@@ -190,16 +278,18 @@ def _upsert_minimax_issued_invoice(client: MinimaxClient, payload: dict, existin
 def enqueue_quotation(doc, method=None):
     if not frappe.db.get_single_value("Minimax Settings", "enabled"):
         return
-    if getattr(doc, "minimax_predracun_id", None) or doc.quotation_to != "Customer":
+    if doc.quotation_to != "Customer":
         return
     if getattr(doc, "minimax_sync_status", None) == "Čeka slanje":
         return
 
+    has_existing = bool(getattr(doc, "minimax_predracun_id", None))
     doc.db_set("minimax_sync_status", "Čeka slanje", update_modified=False)
     frappe.enqueue(
         "rs_minimax_bridge.api.sync.push_quotation",
         queue="short",
         qtn_name=doc.name,
+        force_update=1 if has_existing else 0,
         enqueue_after_commit=True,
     )
 
@@ -215,16 +305,17 @@ def push_quotation(qtn_name: str, force_update: int = 0):
     if qtn.quotation_to != "Customer" or not qtn.party_name:
         frappe.throw("Predračun можно выгрузить в Minimax только если Quotation To = Customer.")
 
-    lock = frappe.cache.lock(f"minimax_rs:lock:qtn:{qtn_name}", timeout=60)
-    if not lock.acquire(blocking=False):
+    doc_lock = frappe.cache.lock(f"minimax_rs:lock:qtn:{qtn_name}", timeout=90)
+    if not doc_lock.acquire(blocking=False):
         return {"status": "in_progress"}
 
+    org_lock = None
     try:
-        existing_id = frappe.db.get_value("Quotation", qtn_name, "minimax_predracun_id")
-        if existing_id and not do_update:
-            return {"status": "already_synced", "minimax_predracun_id": existing_id}
-
         client = MinimaxClient()
+        org_lock = frappe.cache.lock(f"minimax_rs:org_lock:{client.org_id}", timeout=90)
+        org_lock.acquire(blocking=True, blocking_timeout=60)
+
+        existing_id = frappe.db.get_value("Quotation", qtn_name, "minimax_predracun_id")
         customer_id = ensure_minimax_customer(client, qtn.party_name, qtn.customer_address)
         currency_id = _get_default_currency_id(client, qtn.currency or "RSD")
         rows, exemption_notes = _build_invoice_rows(client, qtn, currency_id)
@@ -243,13 +334,23 @@ def push_quotation(qtn_name: str, force_update: int = 0):
             "IssuedInvoiceRows": rows,
         }
 
-        status, mm_id = _upsert_minimax_issued_invoice(client, payload, existing_id, do_update)
+        status, mm_id, current_data = _upsert_minimax_issued_invoice(
+            client, payload, existing_id, do_update or bool(existing_id), "Quotation", qtn.name
+        )
 
-        qtn.db_set({
+        updates = {
             "minimax_predracun_id": mm_id,
             "minimax_sync_status": "Sinhronizovano",
             "minimax_sync_error": "",
-        }, update_modified=False)
+        }
+        if current_data:
+            meta = _extract_minimax_doc_meta(current_data)
+            updates["custom_minimax_doc_number"] = meta["doc_number"]
+            updates["custom_minimax_doc_status"] = meta["doc_status"]
+        else:
+            updates["custom_minimax_doc_status"] = "Nacrt (Osnutak)"
+
+        qtn.db_set(updates, update_modified=False)
         frappe.db.commit()
         return {"status": status, "minimax_predracun_id": mm_id}
     except Exception as exc:
@@ -260,10 +361,12 @@ def push_quotation(qtn_name: str, force_update: int = 0):
         frappe.db.commit()
         raise
     finally:
-        try:
-            lock.release()
-        except Exception:
-            pass
+        for lk in (org_lock, doc_lock):
+            if lk:
+                try:
+                    lk.release()
+                except Exception:
+                    pass
 
 
 # ---------------------------------------------------------------------------
@@ -271,11 +374,18 @@ def push_quotation(qtn_name: str, force_update: int = 0):
 # ---------------------------------------------------------------------------
 
 def enqueue_on_accountant_review(doc, method=None):
+    """Единственный автоматический триггер отправки Sales Invoice — при переводе в 'Čeka računovođu'."""
     if not frappe.db.get_single_value("Minimax Settings", "enabled"):
+        return
+    if doc.docstatus != 0:
         return
     if getattr(doc, "workflow_state", None) != "Čeka računovođu":
         return
     if getattr(doc, "minimax_sync_status", None) == "Čeka slanje":
+        return
+
+    doc_status = getattr(doc, "custom_minimax_doc_status", "") or ""
+    if doc_status in ("Izdat", "Storniran"):
         return
 
     has_existing = bool(getattr(doc, "minimax_invoice_id", None))
@@ -289,21 +399,25 @@ def enqueue_on_accountant_review(doc, method=None):
     )
 
 
-def enqueue_sales_invoice(doc, method=None):
+def guard_minimax_before_submit(doc, method=None):
+    """Не даёт заблокировать счёт в Submitted (docstatus=1), если он упал с ошибкой или не отправлен в Minimax."""
     if not frappe.db.get_single_value("Minimax Settings", "enabled"):
         return
-    if getattr(doc, "minimax_invoice_id", None):
-        return
-    if getattr(doc, "minimax_sync_status", None) == "Čeka slanje":
-        return
+    sync_status = getattr(doc, "minimax_sync_status", "") or ""
+    mm_id = str(getattr(doc, "minimax_invoice_id", "") or "").strip()
 
-    doc.db_set("minimax_sync_status", "Čeka slanje", update_modified=False)
-    frappe.enqueue(
-        "rs_minimax_bridge.api.sync.push_sales_invoice",
-        queue="short",
-        sinv_name=doc.name,
-        enqueue_after_commit=True,
-    )
+    if sync_status == "Greška":
+        frappe.throw(
+            "Нельзя провести (Odobri / Submit) счёт с ошибкой синхронизации Minimax. "
+            "Исправьте ошибку в статусе Draft и повторно отправьте черновик в Minimax.",
+            title="Greška sinhronizacije Minimax RS",
+        )
+    if not mm_id.isdigit():
+        frappe.throw(
+            "Счёт ещё не передан в Minimax RS. Сначала переведите его через "
+            "<b>Actions → Pošalji na proveru</b> (или кнопку <b>Minimax RS → Pošalji računovođi</b>).",
+            title="Račun nije poslat u Minimax RS",
+        )
 
 
 @frappe.whitelist()
@@ -315,16 +429,17 @@ def push_sales_invoice(sinv_name: str, force_update: int = 0):
     if sinv.docstatus == 2:
         frappe.throw("Нельзя выгружать отменённый (Cancelled) Sales Invoice.")
 
-    lock = frappe.cache.lock(f"minimax_rs:lock:sinv:{sinv_name}", timeout=60)
-    if not lock.acquire(blocking=False):
+    doc_lock = frappe.cache.lock(f"minimax_rs:lock:sinv:{sinv_name}", timeout=90)
+    if not doc_lock.acquire(blocking=False):
         return {"status": "in_progress"}
 
+    org_lock = None
     try:
-        existing_id = frappe.db.get_value("Sales Invoice", sinv_name, "minimax_invoice_id")
-        if existing_id and not do_update:
-            return {"status": "already_synced", "minimax_invoice_id": existing_id}
-
         client = MinimaxClient()
+        org_lock = frappe.cache.lock(f"minimax_rs:org_lock:{client.org_id}", timeout=90)
+        org_lock.acquire(blocking=True, blocking_timeout=60)
+
+        existing_id = frappe.db.get_value("Sales Invoice", sinv_name, "minimax_invoice_id")
         customer_id = ensure_minimax_customer(client, sinv.customer, sinv.customer_address)
         currency_id = _get_default_currency_id(client, sinv.currency or "RSD")
         rows, exemption_notes = _build_invoice_rows(client, sinv, currency_id)
@@ -366,13 +481,27 @@ def push_sales_invoice(sinv_name: str, force_update: int = 0):
         if advance_refs:
             payload["AdvanceInvoices"] = advance_refs
 
-        status, mm_id = _upsert_minimax_issued_invoice(client, payload, existing_id, do_update)
+        status, mm_id, current_data = _upsert_minimax_issued_invoice(
+            client, payload, existing_id, do_update or bool(existing_id), "Sales Invoice", sinv.name
+        )
 
-        sinv.db_set({
+        updates = {
             "minimax_invoice_id": mm_id,
             "minimax_sync_status": "Sinhronizovano",
             "minimax_sync_error": "",
-        }, update_modified=False)
+        }
+        if current_data:
+            meta = _extract_minimax_doc_meta(current_data)
+            updates.update({
+                "custom_minimax_doc_number": meta["doc_number"],
+                "custom_minimax_doc_status": meta["doc_status"],
+                "custom_minimax_sef_status": meta["sef_status"],
+                "custom_minimax_payment_status": meta["payment_status"],
+            })
+        else:
+            updates["custom_minimax_doc_status"] = "Nacrt (Osnutak)"
+
+        sinv.db_set(updates, update_modified=False)
         frappe.db.commit()
         return {"status": status, "minimax_invoice_id": mm_id}
     except Exception as exc:
@@ -383,10 +512,12 @@ def push_sales_invoice(sinv_name: str, force_update: int = 0):
         frappe.db.commit()
         raise
     finally:
-        try:
-            lock.release()
-        except Exception:
-            pass
+        for lk in (org_lock, doc_lock):
+            if lk:
+                try:
+                    lk.release()
+                except Exception:
+                    pass
 
 
 # ---------------------------------------------------------------------------
@@ -545,6 +676,9 @@ def _extract_minimax_doc_meta(data: dict) -> dict:
     else:
         sef_status = str(raw_sef).strip()
 
+    if not sef_status and raw_status == "I":
+        sef_status = "Nije poslato na SEF"
+
     raw_pay = data.get("PaymentStatus") or ""
     if isinstance(raw_pay, dict):
         raw_pay = raw_pay.get("Name") or raw_pay.get("Code") or ""
@@ -571,7 +705,13 @@ def sync_sales_invoice_status(sinv_name: str):
         frappe.throw("Этот Sales Invoice ещё не синхронизирован с Minimax (нет числового ID).")
 
     client = MinimaxClient()
-    data = client.request("GET", f"issuedinvoices/{mm_id}")
+    data = client.request(
+        "GET",
+        f"issuedinvoices/{mm_id}",
+        reference_doctype="Sales Invoice",
+        reference_name=sinv.name,
+        log_sync=True,
+    )
     meta = _extract_minimax_doc_meta(data)
 
     sinv.db_set({
@@ -579,6 +719,8 @@ def sync_sales_invoice_status(sinv_name: str):
         "custom_minimax_doc_status": meta["doc_status"],
         "custom_minimax_sef_status": meta["sef_status"],
         "custom_minimax_payment_status": meta["payment_status"],
+        "minimax_sync_status": "Sinhronizovano",
+        "minimax_sync_error": "",
     }, update_modified=False)
     frappe.db.commit()
     return meta
@@ -595,12 +737,20 @@ def sync_quotation_status(qtn_name: str):
         frappe.throw("Этот Quotation ещё не синхронизирован с Minimax (нет числового ID).")
 
     client = MinimaxClient()
-    data = client.request("GET", f"issuedinvoices/{mm_id}")
+    data = client.request(
+        "GET",
+        f"issuedinvoices/{mm_id}",
+        reference_doctype="Quotation",
+        reference_name=qtn.name,
+        log_sync=True,
+    )
     meta = _extract_minimax_doc_meta(data)
 
     qtn.db_set({
         "custom_minimax_doc_number": meta["doc_number"],
         "custom_minimax_doc_status": meta["doc_status"],
+        "minimax_sync_status": "Sinhronizovano",
+        "minimax_sync_error": "",
     }, update_modified=False)
     frappe.db.commit()
     return meta
@@ -645,8 +795,15 @@ def _get_minimax_id_field(doctype: str) -> str:
     return "minimax_predracun_id" if doctype == "Quotation" else "minimax_invoice_id"
 
 
-def _assert_draft_in_minimax(client: MinimaxClient, mm_id: str, doc_name: str):
-    current = client.request("GET", f"issuedinvoices/{mm_id}", allow_not_found=True)
+def _assert_draft_in_minimax(client: MinimaxClient, mm_id: str, doc_name: str, doctype: str = None):
+    current = client.request(
+        "GET",
+        f"issuedinvoices/{mm_id}",
+        allow_not_found=True,
+        reference_doctype=doctype,
+        reference_name=doc_name,
+        log_sync=False,
+    )
     if not current:
         return None
     mm_status = current.get("Status")
@@ -670,7 +827,7 @@ def guard_minimax_before_cancel(doc, method=None):
         return
 
     client = MinimaxClient()
-    _assert_draft_in_minimax(client, mm_id, doc.name)
+    _assert_draft_in_minimax(client, mm_id, doc.name, doc.doctype)
 
 
 def cleanup_minimax_draft_on_cancel(doc, method=None):
@@ -683,9 +840,16 @@ def cleanup_minimax_draft_on_cancel(doc, method=None):
         return
 
     client = MinimaxClient()
-    current = _assert_draft_in_minimax(client, mm_id, doc.name)
+    current = _assert_draft_in_minimax(client, mm_id, doc.name, doc.doctype)
     if current:
-        client.request("DELETE", f"issuedinvoices/{mm_id}", allow_not_found=True)
+        client.request(
+            "DELETE",
+            f"issuedinvoices/{mm_id}",
+            allow_not_found=True,
+            reference_doctype=doc.doctype,
+            reference_name=doc.name,
+            log_sync=True,
+        )
 
     if method != "on_trash":
         updates = {
