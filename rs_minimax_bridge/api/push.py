@@ -399,23 +399,48 @@ def save_invoice_pdf_attachment(sinv_name: str, pdf_bytes: bytes, doc_number: st
 	return file_doc.name
 
 
+def _decode_pdf_payload(obj) -> bytes:
+	if isinstance(obj, bytes) and obj.startswith(b"%PDF"):
+		return obj
+	if not isinstance(obj, dict):
+		return b""
+	for key in ("AttachmentData", "Data", "FileData"):
+		val = obj.get(key)
+		if isinstance(val, str) and val.strip():
+			raw = base64.b64decode(val)
+			if raw:
+				return raw
+	for nested in ("Attachment", "Data"):
+		if isinstance(obj.get(nested), dict):
+			raw = _decode_pdf_payload(obj[nested])
+			if raw:
+				return raw
+	return b""
+
+
 def extract_pdf_bytes_from_response(client: MinimaxClient, mm_id: int, action_resp, inv_data: dict = None) -> bytes:
-	"""Izvlaci PDF bajtove iz odgovora issueAndGeneratepdf/generatepdf ili iz InvoiceAttachment."""
-	if isinstance(action_resp, dict):
-		b64 = action_resp.get("AttachmentData") or action_resp.get("Data")
-		if b64:
-			return base64.b64decode(b64)
+	"""Izvlaci PDF bajtove iz odgovora issueAndGeneratepdf/generatepdf ili iz attachments/{ID}."""
+	raw = _decode_pdf_payload(action_resp)
+	if raw:
+		return raw
 
 	if inv_data is None:
 		inv_data = client.request("GET", f"issuedinvoices/{mm_id}", log_sync=False)
 
-	att = inv_data.get("InvoiceAttachment")
+	att = (inv_data or {}).get("InvoiceAttachment")
 	if isinstance(att, dict) and att.get("ID"):
+		att_id = att["ID"]
 		try:
-			att_data = client.request("GET", f"documents/{att['ID']}", log_sync=False)
-			b64 = (att_data or {}).get("AttachmentData")
-			if b64:
-				return base64.b64decode(b64)
+			att_json = client.request("GET", f"attachments/{att_id}", log_sync=False)
+			raw = _decode_pdf_payload(att_json)
+			if raw:
+				return raw
+		except Exception:
+			pass
+		try:
+			att_bin = client.request("GET", f"attachments/{att_id}", expect_binary=True, log_sync=False)
+			if isinstance(att_bin, bytes) and att_bin.startswith(b"%PDF"):
+				return att_bin
 		except Exception:
 			pass
 
@@ -423,14 +448,13 @@ def extract_pdf_bytes_from_response(client: MinimaxClient, mm_id: int, action_re
 		gen_resp = client.custom_action(
 			f"issuedinvoices/{mm_id}",
 			"generatepdf",
-			row_version=inv_data.get("RowVersion"),
+			row_version=(inv_data or {}).get("RowVersion"),
 			ref_doctype="Sales Invoice",
-			ref_name=inv_data.get("DocumentReference") or str(mm_id),
+			ref_name=(inv_data or {}).get("DocumentReference") or str(mm_id),
 		)
-		if isinstance(gen_resp, dict):
-			b64 = gen_resp.get("AttachmentData") or gen_resp.get("Data")
-			if b64:
-				return base64.b64decode(b64)
+		raw = _decode_pdf_payload(gen_resp)
+		if raw:
+			return raw
 	except Exception:
 		pass
 
