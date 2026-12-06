@@ -60,6 +60,38 @@ frappe.ui.form.on("Minimax Settings", {
 			});
 		}, __("Minimax RS"));
 
+		frm.add_custom_button(__("Preuzmi ulazne SEF racune (Draft)"), () => {
+			frappe.call({
+				method: "rs_minimax_bridge.api.inbound.poll_received_invoices",
+				freeze: true,
+				callback(r) {
+					frappe.msgprint(__("Ulazni racuni: {0}", [JSON.stringify(r.message)]));
+					frm.reload_doc();
+				},
+			});
+		}, __("Minimax RS"));
+
+		frm.add_custom_button(__("Mesecni zbirni nalog (Zarade/Amort.)"), () => {
+			frappe.call({
+				method: "rs_minimax_bridge.api.journals.pull_monthly_summary_journal",
+				freeze: true,
+				callback(r) {
+					frappe.msgprint(__("Rezultat uvoza naloga: {0}", [JSON.stringify(r.message)]));
+				},
+			});
+		}, __("Mesecno zatvaranje"));
+
+		frm.add_custom_button(__("Proveri i pripremi COGS nalog (Dry-Run)"), () => {
+			frappe.call({
+				method: "rs_minimax_bridge.api.journals.push_monthly_cogs_journal",
+				args: { dry_run: 1 },
+				freeze: true,
+				callback(r) {
+					frappe.msgprint(__("COGS provera: {0}", [JSON.stringify(r.message)]));
+				},
+			});
+		}, __("Mesecno zatvaranje"));
+
 		frm.add_custom_button(__("Resetuj testne ID-jeve (Test -> Prod)"), () => {
 			frappe.confirm(
 				__("Ova akcija brise sva sacuvana minimax_*_id polja i Minimax Sync Queue zapise radi cistog prelaza na produkciju. Nastaviti?"),

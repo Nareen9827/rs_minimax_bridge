@@ -11,6 +11,7 @@ after_migrate = [
 
 doctype_js = {
 	"Sales Invoice": "public/js/sales_invoice.js",
+	"Purchase Invoice": "public/js/purchase_invoice.js",
 }
 
 doc_events = {
@@ -20,7 +21,10 @@ doc_events = {
 		"before_cancel": "rs_minimax_bridge.api.guards.guard_sales_invoice_before_cancel",
 		"on_cancel": "rs_minimax_bridge.api.guards.cleanup_minimax_draft_on_cancel_or_trash",
 		"on_trash": "rs_minimax_bridge.api.guards.cleanup_minimax_draft_on_cancel_or_trash",
-	}
+	},
+	"Purchase Invoice": {
+		"on_submit": "rs_minimax_bridge.api.inbound.enqueue_import_purchase_invoice_on_submit",
+	},
 }
 
 scheduler_events = {
@@ -30,6 +34,7 @@ scheduler_events = {
 		],
 		"*/30 * * * *": [
 			"rs_minimax_bridge.api.pull.poll_issued_invoices",
+			"rs_minimax_bridge.api.inbound.poll_received_invoices",
 		],
 	},
 	"daily": [

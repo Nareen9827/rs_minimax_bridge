@@ -4,6 +4,8 @@ from unittest.mock import patch
 import frappe
 from rs_minimax_bridge.api.client import mask_secrets
 from rs_minimax_bridge.api.guards import guard_sales_invoice_before_cancel
+from rs_minimax_bridge.api.inbound import is_duplicate_purchase_invoice
+from rs_minimax_bridge.api.journals import aggregate_journal_entries_anonymized, check_cogs_export_preconditions
 from rs_minimax_bridge.api.pull import _map_sef_tag
 from rs_minimax_bridge.api.push import extract_minimax_doc_meta
 from rs_minimax_bridge.api.validator import collect_sales_invoice_preflight_errors, is_valid_rs_pib
@@ -86,3 +88,35 @@ class TestMinimaxThinBridge2(unittest.TestCase):
 		):
 			with self.assertRaises(frappe.ValidationError):
 				guard_sales_invoice_before_cancel(fake_doc)
+
+	def test_received_invoice_dedup_by_pib_bill_date(self):
+		with (
+			patch("rs_minimax_bridge.api.inbound.frappe.db.exists", return_value=None),
+			patch(
+				"rs_minimax_bridge.api.inbound.frappe.get_all",
+				return_value=[frappe._dict(name="PINV-001", supplier="SUP-1")],
+			),
+			patch("rs_minimax_bridge.api.inbound.frappe.db.get_value", return_value="100183084"),
+		):
+			self.assertTrue(is_duplicate_purchase_invoice("999", "100183084", "INV-55", "2026-12-01"))
+			self.assertFalse(is_duplicate_purchase_invoice("999", "100000008", "INV-55", "2026-12-01"))
+
+	def test_monthly_journal_aggregation_anonymized(self):
+		sample_entries = [
+			{"ExternalId": "", "Account": {"Name": "5200 - Zarade"}, "Employee": {"Name": "Petar Petrovic"}, "Debit": 100000, "Credit": 0},
+			{"ExternalId": "", "Account": {"Name": "5200 - Zarade"}, "Employee": {"Name": "Ana Anic"}, "Debit": 150000, "Credit": 0},
+			{"ExternalId": "ERPNEXT-01", "Account": {"Name": "5200 - Zarade"}, "Debit": 999999, "Credit": 0},
+			{"ExternalId": "", "Account": {"Name": "4500 - Obaveze za zarade"}, "Debit": 0, "Credit": 250000},
+		]
+		agg = aggregate_journal_entries_anonymized(sample_entries)
+		by_code = {x["account_code"]: x for x in agg}
+		self.assertEqual(by_code["5200"]["debit"], 250000.0)
+		self.assertEqual(by_code["4500"]["credit"], 250000.0)
+		self.assertNotIn("employee", str(agg).lower())
+
+	def test_cogs_preconditions_block_when_repost_pending(self):
+		with patch("rs_minimax_bridge.api.journals.frappe.db.count", side_effect=[2, 1]):
+			blockers = check_cogs_export_preconditions("Test IP Minimax", "2026-12-01", "2026-12-31")
+			self.assertEqual(len(blockers), 2)
+			self.assertIn("Repost Item Valuation", blockers[0])
+			self.assertIn("Landed Cost Voucher", blockers[1])

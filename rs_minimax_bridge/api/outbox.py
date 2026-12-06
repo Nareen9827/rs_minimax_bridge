@@ -1,5 +1,6 @@
 import frappe
 from frappe.utils import cint
+from rs_minimax_bridge.api.inbound import push_purchase_invoice_draft
 from rs_minimax_bridge.api.push import is_standard_rsd_invoice, push_sales_invoice_item
 
 MAX_RETRIES = 3
@@ -121,6 +122,8 @@ def process_sync_queue(include_retries: bool = False):
 			try:
 				if q.reference_doctype == "Sales Invoice":
 					push_sales_invoice_item(q)
+				elif q.reference_doctype == "Purchase Invoice":
+					push_purchase_invoice_draft(q)
 				else:
 					frappe.throw(f"Nepodrzan DocType u Minimax Sync Queue: {q.reference_doctype}")
 
