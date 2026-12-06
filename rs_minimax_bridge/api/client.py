@@ -182,7 +182,8 @@ class MinimaxClient:
 				}
 			)
 			log.insert(ignore_permissions=True)
-			frappe.db.commit()
+			if status == "Error":
+				frappe.db.commit()
 		except Exception:
 			frappe.log_error(frappe.get_traceback(), "Minimax Sync Log Write Failure")
 
