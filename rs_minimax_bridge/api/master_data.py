@@ -126,9 +126,13 @@ def ensure_minimax_customer(client: MinimaxClient, customer_name: str, address_n
 	jbkjs = (getattr(cust, "custom_jbkjs", None) or "").strip()
 	if jbkjs:
 		payload["BudgetUserNumber"] = jbkjs
-	einvoice = (getattr(cust, "custom_einvoice_issuing", None) or "").strip()
-	if einvoice:
-		payload["EInvoiceIssuing"] = einvoice
+	# Поле custom_einvoice_issuing в ERPNext носит информативный характер;
+	# не передаём EInvoiceIssuing по умолчанию, чтобы не навязывать SEF при отсутствии сервиса в организации.
+	settings = frappe.get_single("Minimax Settings")
+	if int(getattr(settings, "sync_einvoice_issuing", 0) or 0):
+		einvoice = (getattr(cust, "custom_einvoice_issuing", None) or "").strip()
+		if einvoice:
+			payload["EInvoiceIssuing"] = einvoice
 	if addr and getattr(addr, "custom_gln", None):
 		payload["GLN"] = addr.custom_gln.strip()
 
