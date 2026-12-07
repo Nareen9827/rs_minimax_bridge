@@ -1,72 +1,87 @@
 frappe.ui.form.on("Sales Invoice", {
-    refresh(frm) {
-        if (frm.doc.minimax_sync_status === "Greška" && frm.doc.minimax_sync_error) {
-            frm.dashboard.set_headline_alert(
-                `<div class="text-danger"><b>Greška slanja u Minimax RS:</b> ${frappe.utils.escape_html(frm.doc.minimax_sync_error)}</div>`
-            );
-        } else if (frm.doc.minimax_invoice_id) {
-            const parts = [`ID: ${frappe.utils.escape_html(frm.doc.minimax_invoice_id)}`];
-            if (frm.doc.custom_minimax_doc_number) {
-                parts.push(`Broj: <b>${frappe.utils.escape_html(frm.doc.custom_minimax_doc_number)}</b>`);
-            }
-            if (frm.doc.custom_minimax_doc_status) {
-                parts.push(`Status: ${frappe.utils.escape_html(frm.doc.custom_minimax_doc_status)}`);
-            }
-            if (frm.doc.custom_minimax_sef_status) {
-                parts.push(`SEF: <b>${frappe.utils.escape_html(frm.doc.custom_minimax_sef_status)}</b>`);
-            }
-            if (frm.doc.custom_minimax_payment_status) {
-                parts.push(`Plaćanje: ${frappe.utils.escape_html(frm.doc.custom_minimax_payment_status)}`);
-            }
-            frm.dashboard.set_headline_alert(
-                `<div class="text-success"><b>Minimax RS:</b> ${parts.join(" | ")}</div>`
-            );
-        }
+	refresh(frm) {
+		if (frm.is_new()) return;
 
-        if (!frm.is_new() && frm.doc.docstatus < 2) {
-            const hasId = Boolean(frm.doc.minimax_invoice_id);
-            const isDraftInMinimax = !frm.doc.custom_minimax_doc_status || frm.doc.custom_minimax_doc_status.includes("Nacrt");
+		frappe.call({
+			method: "rs_minimax_bridge.api.outbox.get_invoice_sync_summary",
+			args: { sinv_name: frm.doc.name },
+			callback(r) {
+				const q = r.message;
+				frm.dashboard.clear_headline();
 
-            if (!hasId || isDraftInMinimax) {
-                const label = hasId ? __("Ažuriraj nacrt u Minimax RS") : __("Pošalji u Minimax RS");
-                frm.add_custom_button(label, () => {
-                    frappe.call({
-                        method: "rs_minimax_bridge.api.sync.push_sales_invoice",
-                        args: { sinv_name: frm.doc.name, force_update: hasId ? 1 : 0 },
-                        freeze: true,
-                        freeze_message: hasId ? __("Ažuriranje nacrta u Minimax RS...") : __("Slanje računa u Minimax RS..."),
-                        callback(r) {
-                            if (r.message) {
-                                frappe.msgprint(__("Minimax status: {0} (ID: {1})", [r.message.status, r.message.minimax_invoice_id]));
-                                frm.reload_doc();
-                            }
-                        },
-                        error() {
-                            frm.reload_doc();
-                        },
-                    });
-                }, __("Minimax RS"));
-            }
+				if (q) {
+					let color = "blue";
+					if (q.status === "Failed") color = "red";
+					else if (q.minimax_doc_status === "Izdat") color = "green";
+					else if (q.status === "Pending" || q.status === "Processing") color = "orange";
 
-            if (hasId) {
-                frm.add_custom_button(__("Osveži status i SEF iz Minimax"), () => {
-                    frappe.call({
-                        method: "rs_minimax_bridge.api.sync.sync_sales_invoice_status",
-                        args: { sinv_name: frm.doc.name },
-                        freeze: true,
-                        freeze_message: __("Preuzimanje statusa iz Minimax RS..."),
-                        callback(r) {
-                            if (r.message) {
-                                frappe.show_alert({
-                                    message: __("Broj: {0} | Status: {1}", [r.message.doc_number || "-", r.message.doc_status]),
-                                    indicator: "green",
-                                });
-                                frm.reload_doc();
-                            }
-                        },
-                    });
-                }, __("Minimax RS"));
-            }
-        }
-    },
+					const parts = [
+						`<b>Minimax Queue:</b> ${frappe.utils.escape_html(q.status || "-")}`,
+						`<b>ID:</b> ${frappe.utils.escape_html(q.minimax_id || "-")}`,
+						`<b>Broj:</b> ${frappe.utils.escape_html(q.minimax_doc_number || frm.doc.custom_minimax_doc_number || "-")}`,
+						`<b>Status:</b> ${frappe.utils.escape_html(q.minimax_doc_status || "-")}`,
+					];
+					if (q.gov_status) {
+						parts.push(`<b>SEF:</b> ${frappe.utils.escape_html(q.gov_status)}`);
+					}
+					if (frm.doc.custom_minimax_payment_status) {
+						parts.push(`<b>Placanje:</b> ${frappe.utils.escape_html(frm.doc.custom_minimax_payment_status)}`);
+					}
+					if (q.error_message) {
+						parts.push(`<br><span class="text-danger">${frappe.utils.escape_html(q.error_message.slice(0, 260))}</span>`);
+					}
+					frm.dashboard.set_headline_alert(parts.join(" | "), color);
+				}
+
+				if (frm.doc.docstatus === 1) {
+					const canPush =
+						!q ||
+						q.status === "Failed" ||
+						!q.minimax_id ||
+						(q.minimax_doc_status || "").includes("Nacrt");
+
+					if (canPush) {
+						frm.add_custom_button(__("Posalji / Azuriraj u Minimax RS"), () => {
+							frappe.call({
+								method: "rs_minimax_bridge.api.outbox.enqueue_manual_push",
+								args: { sinv_name: frm.doc.name },
+								freeze: true,
+								callback(res) {
+									frappe.show_alert({
+										message: __("Dodato u Minimax Sync Queue ({0})", [res.message?.action || "Push"]),
+										indicator: "blue",
+									});
+									frm.reload_doc();
+								},
+							});
+						}, __("Minimax RS"));
+					}
+
+					if (q && q.minimax_id) {
+						frm.add_custom_button(__("Osvezi status i SEF iz Minimax"), () => {
+							frappe.call({
+								method: "rs_minimax_bridge.api.pull.sync_single_invoice_status",
+								args: { sinv_name: frm.doc.name },
+								freeze: true,
+								callback(res) {
+									const d = res.message || {};
+									frappe.show_alert({
+										message: __("Broj: {0} | Status: {1} | SEF: {2}", [d.doc_number || "-", d.doc_status || "-", d.sef_status || "-"]),
+										indicator: d.discrepancy ? "red" : "green",
+									});
+									frm.reload_doc();
+								},
+							});
+						}, __("Minimax RS"));
+					}
+				}
+
+				if (q && q.name) {
+					frm.add_custom_button(__("Otvori Sync Queue zapis"), () => {
+						frappe.set_route("Form", "Minimax Sync Queue", q.name);
+					}, __("Minimax RS"));
+				}
+			},
+		});
+	},
 });

@@ -7,6 +7,8 @@
  "engine": "InnoDB",
  "field_order": [
   "enabled",
+  "environment",
+  "auto_issue_standard_rsd",
   "api_base_url",
   "auth_url",
   "organisation_id",
@@ -17,6 +19,8 @@
   "username",
   "user_password",
   "daily_calls_count",
+  "last_issued_poll_at",
+  "last_received_poll_at",
   "sec_defaults",
   "default_document_numbering_id",
   "default_invoice_report_template_id",
@@ -175,6 +179,32 @@
    "fieldtype": "Table",
    "label": "Minimax Payment Mode Mapping",
    "options": "Minimax Payment Mode Mapping"
+  },
+  {
+   "default": "Test",
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Test\nProduction"
+  },
+  {
+   "default": "1",
+   "description": "Tipski RSD (20%/10%) idu odmah u Izdat + PDF (bez SEF); slozeni (devize, 0%, B2G, povrati, avansi) idu kao Nacrt (O).",
+   "fieldname": "auto_issue_standard_rsd",
+   "fieldtype": "Check",
+   "label": "Auto-Issue Standard RSD Invoices (Two-Speed)"
+  },
+  {
+   "fieldname": "last_issued_poll_at",
+   "fieldtype": "Datetime",
+   "label": "Last Issued Invoices Poll",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_received_poll_at",
+   "fieldtype": "Datetime",
+   "label": "Last Received Invoices Poll",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,

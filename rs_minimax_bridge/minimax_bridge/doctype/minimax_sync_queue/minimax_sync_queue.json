@@ -1,0 +1,171 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-06 13:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "reference_name",
+  "action",
+  "col_queue",
+  "status",
+  "retry_count",
+  "sec_minimax",
+  "minimax_id",
+  "minimax_doc_number",
+  "minimax_doc_status",
+  "row_version",
+  "col_gov",
+  "gov_service_type",
+  "gov_status",
+  "gov_doc_id",
+  "sec_error",
+  "error_message"
+ ],
+ "fields": [
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Reference DocType",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Reference Name",
+   "options": "reference_doctype",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "Push",
+   "fieldname": "action",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Action",
+   "options": "Push\nIssueAndPDF\nDeleteDraft",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col_queue",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Pending\nProcessing\nDone\nFailed",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "retry_count",
+   "fieldtype": "Int",
+   "label": "Retry Count"
+  },
+  {
+   "fieldname": "sec_minimax",
+   "fieldtype": "Section Break",
+   "label": "Minimax Registry"
+  },
+  {
+   "fieldname": "minimax_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax ID",
+   "search_index": 1
+  },
+  {
+   "fieldname": "minimax_doc_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax Doc Number"
+  },
+  {
+   "fieldname": "minimax_doc_status",
+   "fieldtype": "Data",
+   "label": "Minimax Doc Status"
+  },
+  {
+   "fieldname": "row_version",
+   "fieldtype": "Data",
+   "label": "RowVersion"
+  },
+  {
+   "fieldname": "col_gov",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "gov_service_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Gov Service Type",
+   "options": "\nSEF\ne-Otpremnica"
+  },
+  {
+   "fieldname": "gov_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Gov Status"
+  },
+  {
+   "fieldname": "gov_doc_id",
+   "fieldtype": "Data",
+   "label": "Gov Doc ID"
+  },
+  {
+   "fieldname": "sec_error",
+   "fieldtype": "Section Break",
+   "label": "Diagnostics"
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Small Text",
+   "label": "Error Message"
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-06 13:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Minimax Bridge",
+ "name": "Minimax Sync Queue",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
