@@ -1,0 +1,180 @@
+{
+  "IssuedInvoiceId": 25097112,
+  "Year": 2026,
+  "InvoiceNumber": 9,
+  "DocumentNumbering": {
+    "ID": 76526,
+    "Name": "IF-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+  },
+  "Customer": {
+    "ID": 10019240,
+    "Name": "ČEDOMIR ĐORĐEVIĆ PR KONSULTANTSKE AKTIVNOSTI U VEZI S POSLOVANJEM I OSTALIM UPRAVLJANJEM INFOSTREAM.STUDIO BEOGRAD (ZVEZDARA)",
+    "ResourceUrl": "/api/orgs/94400/customers/10019240"
+  },
+  "DateIssued": "2026-12-07T00:00:00",
+  "DateTransaction": "2026-11-05T00:00:00",
+  "DateTransactionFrom": "2026-11-05T00:00:00",
+  "DateDue": "2026-11-05T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "ČEDOMIR ĐORĐEVIĆ PR KONSULTANTSKE AKTIVNOSTI U VEZI S POSLOVANJEM I OSTALIM UPRAVLJANJEM INFOSTREAM.STUDIO BEOGRAD (ZVEZDARA)",
+  "AddresseeAddress": "VLADISLAVA BAJČEVIĆA 1",
+  "AddresseePostalCode": "11160",
+  "AddresseeCity": "Beograd - Zvezdara",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "",
+  "PaymentReference": "0120269",
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 150197771,
+    "Name": "Izdat račun br:IF-2026-9",
+    "ResourceUrl": "/api/orgs/94400/documents/150197771"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1507807,
+    "Name": "Standardno - Izdat račun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507807"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "Uplatu izvršiti na račun broj&nbsp;<b>265-1100310108004-17</b> Raiffeisen Bank sa pozivom na broj prema broju predračuna.<br />\n&nbsp;",
+  "DescriptionBelow": "Reklamacije se prihvataju u roku od 8 (osam) dana od dana prijema robe.<br />\nZa sve sporove je nadležan sud u mestu isporučioca robe.",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 184445553,
+    "Name": "IF-2026-9.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/184445553"
+  },
+  "EInvoiceAttachment": {
+    "ID": 184445554,
+    "Name": "IF-2026-9-Eracun.xml",
+    "ResourceUrl": "/api/orgs/94400/attachments/184445554"
+  },
+  "InvoiceType": "R",
+  "OriginalDocumentType": null,
+  "OriginalDocumentDate": null,
+  "ForwardToCRF": "N",
+  "ForwardToSEF": "Eracun",
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": "NeplacanZapadel",
+  "InvoiceValue": 11412.0,
+  "PaidValue": 0.0,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 56449672,
+      "IssuedInvoice": {
+        "ID": 25097112,
+        "Name": "IF-2026-9",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25097112"
+      },
+      "Item": {
+        "ID": 13408867,
+        "Name": "Električni vibromotor MVE 3/3E MICRO 230V MONO 50Hz",
+        "ResourceUrl": "/api/orgs/94400/items/13408867"
+      },
+      "ItemName": "Električni vibromotor MVE 3/3E MICRO 230V MONO 50Hz",
+      "RowNumber": 1,
+      "ItemCode": "71",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 9510.0,
+      "PriceWithVAT": 11412.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 9510.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-12-07T09:48:52.247",
+      "RowVersion": "AAAAA+fJq/Y="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "IssuedInvoicePaymentMethodId": 29882798,
+      "IssuedInvoice": {
+        "ID": 25097112,
+        "Name": "IF-2026-9",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25097112"
+      },
+      "PaymentMethod": {
+        "ID": 614369,
+        "Name": "Tekući račun",
+        "ResourceUrl": "/api/org/94400/paymentMethod/614369"
+      },
+      "IssuedInvoiceCancellation": null,
+      "CashRegister": null,
+      "Revenue": null,
+      "RevenueDate": null,
+      "Amount": 11412.0,
+      "AmountInDomesticCurrency": 11412.0,
+      "AlreadyPaid": "N",
+      "RecordDtModified": "0001-01-01T00:00:00",
+      "RowVersion": null
+    }
+  ],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-12-07T09:50:46.47",
+  "RowVersion": "AAAAA+fJ99w="
+}

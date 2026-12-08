@@ -1,0 +1,425 @@
+{
+  "IssuedInvoiceId": 25344183,
+  "Year": 2026,
+  "InvoiceNumber": 14,
+  "DocumentNumbering": {
+    "ID": 76526,
+    "Name": "IF-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+  },
+  "Customer": {
+    "ID": 9675320,
+    "Name": "CERTEX TRGOVINSKO DRUŠTVO DOO, TABANOVIĆ",
+    "ResourceUrl": "/api/orgs/94400/customers/9675320"
+  },
+  "DateIssued": "2026-11-20T00:00:00",
+  "DateTransaction": "2026-11-20T00:00:00",
+  "DateTransactionFrom": "2026-11-20T00:00:00",
+  "DateDue": "2026-11-20T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "CERTEX TRGOVINSKO DRUŠTVO DOO, TABANOVIĆ",
+  "AddresseeAddress": "Ive Lole Ribara 101",
+  "AddresseePostalCode": "15211",
+  "AddresseeCity": "Mačvanski Pričinović",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "PF-2026-5",
+  "PaymentReference": "01202614",
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 151937087,
+    "Name": "Izdat račun br:IF-2026-14",
+    "ResourceUrl": "/api/orgs/94400/documents/151937087"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1507807,
+    "Name": "Standardno - Izdat račun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507807"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "Uplatu izvršiti na račun broj&nbsp;<b>265-1100310108004-17</b> Raiffeisen Bank sa pozivom na broj prema broju predračuna.",
+  "DescriptionBelow": "Preostalo za plaćanje:<br />\n40% od ukupnog iznosa računa do 20.12.2026. iznosi 216.982,56 dinara<br />\n30% od ukuonog iznosa računa do 20.01.2027. iznosi 162.736,92 dinara",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 181894597,
+    "Name": "IF-2026-14.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/181894597"
+  },
+  "EInvoiceAttachment": {
+    "ID": 181894598,
+    "Name": "IF-2026-14-Eracun.xml",
+    "ResourceUrl": "/api/orgs/94400/attachments/181894598"
+  },
+  "InvoiceType": "R",
+  "OriginalDocumentType": "AAB",
+  "OriginalDocumentDate": "2026-10-12T00:00:00",
+  "ForwardToCRF": "N",
+  "ForwardToSEF": "Eracun",
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": "DelnoPlacanZapadel",
+  "InvoiceValue": 542456.4,
+  "PaidValue": 162736.92,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 55645911,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13384412,
+        "Name": "Set kertridža KFEW1001PHVE",
+        "ResourceUrl": "/api/orgs/94400/items/13384412"
+      },
+      "ItemName": "Set kertridža KFEW1001PHVE",
+      "RowNumber": 1,
+      "ItemCode": "61",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "set",
+      "Mass": 0.0,
+      "Price": 17911.0,
+      "PriceWithVAT": 21493.2,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 17911.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhA="
+    },
+    {
+      "IssuedInvoiceRowId": 55645912,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13384435,
+        "Name": "Set kertridža KFEW3007PHVE",
+        "ResourceUrl": "/api/orgs/94400/items/13384435"
+      },
+      "ItemName": "Set kertridža KFEW3007PHVE",
+      "RowNumber": 2,
+      "ItemCode": "62",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "set",
+      "Mass": 0.0,
+      "Price": 60497.0,
+      "PriceWithVAT": 72596.4,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 60497.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhE="
+    },
+    {
+      "IssuedInvoiceRowId": 55645913,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13384448,
+        "Name": "Set kertridža KFNC3014PX3JC",
+        "ResourceUrl": "/api/orgs/94400/items/13384448"
+      },
+      "ItemName": "Set kertridža KFNC3014PX3JC",
+      "RowNumber": 3,
+      "ItemCode": "63",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "set",
+      "Mass": 0.0,
+      "Price": 100787.0,
+      "PriceWithVAT": 120944.4,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 100787.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhI="
+    },
+    {
+      "IssuedInvoiceRowId": 55645914,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13384465,
+        "Name": "Set kertridža KFNT5036FVC",
+        "ResourceUrl": "/api/orgs/94400/items/13384465"
+      },
+      "ItemName": "Set kertridža KFNT5036FVC",
+      "RowNumber": 4,
+      "ItemCode": "64",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "set",
+      "Mass": 0.0,
+      "Price": 157202.0,
+      "PriceWithVAT": 188642.4,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 157202.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhM="
+    },
+    {
+      "IssuedInvoiceRowId": 55645915,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13384472,
+        "Name": "Set kertridža KFNT7024FVC",
+        "ResourceUrl": "/api/orgs/94400/items/13384472"
+      },
+      "ItemName": "Set kertridža KFNT7024FVC",
+      "RowNumber": 5,
+      "ItemCode": "65",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "set",
+      "Mass": 0.0,
+      "Price": 115650.0,
+      "PriceWithVAT": 138780.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 115650.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhQ="
+    },
+    {
+      "IssuedInvoiceRowId": 55645916,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "Item": {
+        "ID": 13389958,
+        "Name": "Avans",
+        "ResourceUrl": "/api/orgs/94400/items/13389958"
+      },
+      "ItemName": "Avans 30% po Predračunu PF-2026-5",
+      "RowNumber": 6,
+      "ItemCode": "66",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "Veza za avans broj: AV-2026-2\n",
+      "Quantity": -1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 135614.1,
+      "PriceWithVAT": 162736.92,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": -135614.1,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": null,
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.9",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": {
+        "ID": 54193245,
+        "Name": "AV-2026-2 - 1 (Avans 30% po Predračunu PF-2026-5)",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24716589"
+      },
+      "RecordDtModified": "2026-11-20T14:36:56.217",
+      "RowVersion": "AAAAA+EKNhU="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "IssuedInvoicePaymentMethodId": 29472526,
+      "IssuedInvoice": {
+        "ID": 25344183,
+        "Name": "IF-2026-14",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/25344183"
+      },
+      "PaymentMethod": {
+        "ID": 614369,
+        "Name": "Tekući račun",
+        "ResourceUrl": "/api/org/94400/paymentMethod/614369"
+      },
+      "IssuedInvoiceCancellation": null,
+      "CashRegister": null,
+      "Revenue": null,
+      "RevenueDate": null,
+      "Amount": 379719.48,
+      "AmountInDomesticCurrency": 379719.48,
+      "AlreadyPaid": "N",
+      "RecordDtModified": "0001-01-01T00:00:00",
+      "RowVersion": null
+    }
+  ],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-11-20T14:38:24.51",
+  "RowVersion": "AAAAA+EKXBU="
+}

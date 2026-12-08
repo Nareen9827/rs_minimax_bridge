@@ -1,0 +1,549 @@
+{
+  "IssuedInvoiceId": 24993713,
+  "Year": 2026,
+  "InvoiceNumber": 8,
+  "DocumentNumbering": {
+    "ID": 76526,
+    "Name": "IF-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+  },
+  "Customer": {
+    "ID": 9651396,
+    "Name": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+    "ResourceUrl": "/api/orgs/94400/customers/9651396"
+  },
+  "DateIssued": "2026-11-02T00:00:00",
+  "DateTransaction": "2026-10-30T00:00:00",
+  "DateTransactionFrom": "2026-10-30T00:00:00",
+  "DateDue": "2026-10-30T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+  "AddresseeAddress": "IBARSKI PUT 10",
+  "AddresseePostalCode": "32212",
+  "AddresseeCity": "Preljina",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "PF-2026-11",
+  "PaymentReference": "0120268",
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 149391828,
+    "Name": "Izdat račun br:IF-2026-8",
+    "ResourceUrl": "/api/orgs/94400/documents/149391828"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1507807,
+    "Name": "Standardno - Izdat račun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507807"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "Uplatu izvršiti na račun broj&nbsp;<b>265-1100310108004-17</b> Raiffeisen Bank sa pozivom na broj prema broju predračuna.<br />\n&nbsp;",
+  "DescriptionBelow": "Oprema montirana na objektu Cemprom Dolovo, Nedeljko Marić.",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 178963488,
+    "Name": "IF-2026-8.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/178963488"
+  },
+  "EInvoiceAttachment": {
+    "ID": 178963490,
+    "Name": "IF-2026-8-Eracun.xml",
+    "ResourceUrl": "/api/orgs/94400/attachments/178963490"
+  },
+  "InvoiceType": "R",
+  "OriginalDocumentType": "AAB",
+  "OriginalDocumentDate": "2026-10-26T00:00:00",
+  "ForwardToCRF": "N",
+  "ForwardToSEF": "Eracun",
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": "Placan",
+  "InvoiceValue": 116472.0,
+  "PaidValue": 116472.0,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 54830518,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443045,
+        "Name": "Cilindar 63MP2C100A0300",
+        "ResourceUrl": "/api/orgs/94400/items/13443045"
+      },
+      "ItemName": "Cilindar 63MP2C100A0300",
+      "RowNumber": 1,
+      "ItemCode": "76",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 36235.0,
+      "PriceWithVAT": 43482.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 72470.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqY="
+    },
+    {
+      "IssuedInvoiceRowId": 54830519,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443053,
+        "Name": "Viljuška za klipnjaču G-80-100",
+        "ResourceUrl": "/api/orgs/94400/items/13443053"
+      },
+      "ItemName": "Viljuška za klipnjaču G-80-100",
+      "RowNumber": 2,
+      "ItemCode": "77",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 3570.0,
+      "PriceWithVAT": 4284.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 7140.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqc="
+    },
+    {
+      "IssuedInvoiceRowId": 54830520,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443055,
+        "Name": "Rukavac dna, ženski C-H-41-100",
+        "ResourceUrl": "/api/orgs/94400/items/13443055"
+      },
+      "ItemName": "Rukavac dna, ženski C-H-41-100",
+      "RowNumber": 3,
+      "ItemCode": "78",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 4223.0,
+      "PriceWithVAT": 5067.6,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 8446.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqg="
+    },
+    {
+      "IssuedInvoiceRowId": 54830521,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443061,
+        "Name": "Okr.kol. S 6520 10-1/2 uvG bi",
+        "ResourceUrl": "/api/orgs/94400/items/13443061"
+      },
+      "ItemName": "Okr.kol. S 6520 10-1/2 uvG bi",
+      "RowNumber": 4,
+      "ItemCode": "79",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 729.0,
+      "PriceWithVAT": 874.8,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 1458.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqk="
+    },
+    {
+      "IssuedInvoiceRowId": 54830522,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443066,
+        "Name": "Uvrtni S 6510 10-1/2 uvG Sprint",
+        "ResourceUrl": "/api/orgs/94400/items/13443066"
+      },
+      "ItemName": "Uvrtni S 6510 10-1/2 uvG Sprint",
+      "RowNumber": 5,
+      "ItemCode": "80",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 393.0,
+      "PriceWithVAT": 471.6,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 786.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqo="
+    },
+    {
+      "IssuedInvoiceRowId": 54830523,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443068,
+        "Name": "Duplinipl 2501 1/2 G cil",
+        "ResourceUrl": "/api/orgs/94400/items/13443068"
+      },
+      "ItemName": "Duplinipl 2501 1/2 G cil",
+      "RowNumber": 6,
+      "ItemCode": "81",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 323.0,
+      "PriceWithVAT": 387.6,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 646.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqs="
+    },
+    {
+      "IssuedInvoiceRowId": 54830524,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443074,
+        "Name": "Brzoispusni ventil VSC 522-1/2",
+        "ResourceUrl": "/api/orgs/94400/items/13443074"
+      },
+      "ItemName": "Brzoispusni ventil VSC 522-1/2",
+      "RowNumber": 7,
+      "ItemCode": "82",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 1693.0,
+      "PriceWithVAT": 2031.6,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 3386.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xqw="
+    },
+    {
+      "IssuedInvoiceRowId": 54830525,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13443079,
+        "Name": "Osovina S 100",
+        "ResourceUrl": "/api/orgs/94400/items/13443079"
+      },
+      "ItemName": "Osovina S 100",
+      "RowNumber": 8,
+      "ItemCode": "83",
+      "SerialNumber": null,
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 1364.0,
+      "PriceWithVAT": 1636.8,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 2728.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xq0="
+    },
+    {
+      "IssuedInvoiceRowId": 54830526,
+      "IssuedInvoice": {
+        "ID": 24993713,
+        "Name": "IF-2026-8",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993713"
+      },
+      "Item": {
+        "ID": 13389958,
+        "Name": "Avans",
+        "ResourceUrl": "/api/orgs/94400/items/13389958"
+      },
+      "ItemName": "Avans 100% po Predračunu PF-2026-11",
+      "RowNumber": 9,
+      "ItemCode": "66",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "Veza za avans broj: AV-2026-3\n",
+      "Quantity": -1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 97060.0,
+      "PriceWithVAT": 116472.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": -97060.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": null,
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.9",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": {
+        "ID": 54830005,
+        "Name": "AV-2026-3 - 1 (Avans 100% po Predračunu PF-2026-11)",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24993445"
+      },
+      "RecordDtModified": "2026-11-02T13:31:48.98",
+      "RowVersion": "AAAAA9h9xq4="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-11-16T16:03:23.723",
+  "RowVersion": "AAAAA97Mjlo="
+}

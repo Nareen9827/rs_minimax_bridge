@@ -1,0 +1,288 @@
+[
+  {
+    "ItemId": 13063261,
+    "Name": "DF16-A-3B industrijski konektor",
+    "Code": "1",
+    "EANCode": "",
+    "Description": "",
+    "ItemType": "M",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "kom",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/94400/currencies/2"
+    },
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": {
+      "ID": 262471290,
+      "Name": "6040 - Prihodi od prodaje robe na veliko",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471290"
+    },
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": {
+      "ID": 262471294,
+      "Name": "6050 - Prihodi od samostalne prodaje robe na inostranom tržištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471294"
+    },
+    "StocksAccount": {
+      "ID": 262469904,
+      "Name": "1010 - Sirovine i osnovni materijal",
+      "ResourceUrl": "/api/orgs/94400/accounts/262469904"
+    },
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-08-06T15:32:45.46",
+    "RowVersion": "AAAAA6ns1qY="
+  },
+  {
+    "ItemId": 13348169,
+    "Name": "ROTACIONI INDIKATOR NIVOA 115/230V AC",
+    "Code": "18",
+    "EANCode": "ILTC0",
+    "Description": "Rotacioni nivometar sa standardnom dužinom sonde na 230V AC\nROTATING LEVEL IND. 115/230 VAC\n",
+    "ItemType": "B",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "kom",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/94400/currencies/2"
+    },
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": {
+      "ID": 262471290,
+      "Name": "6040 - Prihodi od prodaje robe na veliko",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471290"
+    },
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": {
+      "ID": 262471294,
+      "Name": "6050 - Prihodi od samostalne prodaje robe na inostranom tržištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471294"
+    },
+    "StocksAccount": {
+      "ID": 262467589,
+      "Name": "1320 - Roba u prometu na veliko u skladištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262467589"
+    },
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-10-06T01:33:08.093",
+    "RowVersion": "AAAAA8xtKn4="
+  },
+  {
+    "ItemId": 13384412,
+    "Name": "Set kertridža KFEW1001PHVE",
+    "Code": "61",
+    "EANCode": "KFEW1001PHVE",
+    "Description": "",
+    "ItemType": "B",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "set",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/94400/currencies/2"
+    },
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": {
+      "ID": 262471290,
+      "Name": "6040 - Prihodi od prodaje robe na veliko",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471290"
+    },
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": {
+      "ID": 262471294,
+      "Name": "6050 - Prihodi od samostalne prodaje robe na inostranom tržištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471294"
+    },
+    "StocksAccount": {
+      "ID": 262467589,
+      "Name": "1320 - Roba u prometu na veliko u skladištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262467589"
+    },
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-10-12T17:22:43.78",
+    "RowVersion": "AAAAA9CBfCk="
+  },
+  {
+    "ItemId": 13551257,
+    "Name": "Kontinuirani pužni navoj, materijal AISI 304",
+    "Code": "109",
+    "EANCode": "",
+    "Description": "Kontinuirani pužni navoj, materijal AISI 304. Spoljašnji prečnik (D): 12\" (300 mm). Korak (P): 12\" (300 mm). Dimenzija cevi/vratila: za cev prečnika D = 3,5\" (88,9 mm). Debljina u korenu: 6 mm. Debljina na obodu (vrhu): 4 mm. Smer navoja: desni (u smeru kazaljke na satu). Svaki komad c´e biti dužine približno 1.350 mm. Ukupno c´e biti 3 komada, što čini ukupnu dužinu od približno 4.000 mm.",
+    "ItemType": "B",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "m",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/94400/currencies/2"
+    },
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": {
+      "ID": 262471290,
+      "Name": "6040 - Prihodi od prodaje robe na veliko",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471290"
+    },
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": {
+      "ID": 262471294,
+      "Name": "6050 - Prihodi od samostalne prodaje robe na inostranom tržištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471294"
+    },
+    "StocksAccount": {
+      "ID": 262467589,
+      "Name": "1320 - Roba u prometu na veliko u skladištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262467589"
+    },
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-11-18T12:38:22.023",
+    "RowVersion": "AAAAA9+cmEQ="
+  },
+  {
+    "ItemId": 13401937,
+    "Name": "Transport na skladište kupca",
+    "Code": "69",
+    "EANCode": "USL69",
+    "Description": "",
+    "ItemType": "S",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "kom",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/94400/currencies/2"
+    },
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": {
+      "ID": 262471301,
+      "Name": "6142 - Prihodi od prodaje usluga",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471301"
+    },
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": {
+      "ID": 262471305,
+      "Name": "6152 - Prihodi od izvršenih usluga na inostranom tržištu",
+      "ResourceUrl": "/api/orgs/94400/accounts/262471305"
+    },
+    "StocksAccount": null,
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-10-16T11:53:05.12",
+    "RowVersion": "AAAAA9J0mZY="
+  },
+  {
+    "ItemId": 13389958,
+    "Name": "Avans",
+    "Code": "66",
+    "EANCode": "",
+    "Description": "",
+    "ItemType": "A",
+    "StocksManagedOnlyByQuantity": "N",
+    "CalculationOfConsumptionTax": "N",
+    "UnitOfMeasurement": "kom",
+    "MassPerUnit": 0.0,
+    "ProductGroup": null,
+    "ClassificationOfProductByActivity": null,
+    "VatRate": {
+      "ID": 4,
+      "Name": "S",
+      "ResourceUrl": "/api/orgs/94400/vatrates/4"
+    },
+    "Price": 0.0,
+    "RebatePercent": 0.0,
+    "Usage": "D",
+    "Currency": null,
+    "SerialNumbers": "N",
+    "BatchNumbers": "N",
+    "RevenueAccountDomestic": null,
+    "RevenueAccountEU": null,
+    "RevenueAccountOutsideEU": null,
+    "StocksAccount": null,
+    "ReliefByCompositeFromWarehouse": "N",
+    "ReliefByCompositeFromIssuedInvoice": "N",
+    "Composite": [],
+    "PackagingDepositReturnQuantity": 0,
+    "RecordDtModified": "2026-10-17T15:16:34.163",
+    "RowVersion": "AAAAA9K7Uoo="
+  }
+]

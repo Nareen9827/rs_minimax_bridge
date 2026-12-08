@@ -1,0 +1,199 @@
+{
+  "Rows": [
+    {
+      "IssuedInvoiceId": 24489951,
+      "InvoiceType": "R",
+      "Year": 2026,
+      "InvoiceNumber": 1,
+      "Numbering": "IF-",
+      "DocumentNumbering": {
+        "ID": 76526,
+        "Name": "IF-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+      },
+      "Customer": {
+        "ID": 9630725,
+        "Name": "BRANISLAV KATANIĆ PR MONTAŽA INDUSTRIJSKIH MAŠINA I OPREME METAL PRO KATANIĆ ARANĐELOVAC",
+        "ResourceUrl": "/api/orgs/94400/customers/9630725"
+      },
+      "DateIssued": "2026-10-06T00:00:00",
+      "DateTransaction": "2026-10-05T00:00:00",
+      "DateDue": "2026-10-05T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": "Placan",
+      "InvoiceValue": 40556.16,
+      "PaidValue": 40556.16,
+      "RecordDtModified": "2026-10-07T12:50:57.043",
+      "RowVersion": "AAAAA84HFVU="
+    },
+    {
+      "IssuedInvoiceId": 24716385,
+      "InvoiceType": "R",
+      "Year": 2026,
+      "InvoiceNumber": 1,
+      "Numbering": "AV-",
+      "DocumentNumbering": {
+        "ID": 77060,
+        "Name": "AV-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/77060"
+      },
+      "Customer": {
+        "ID": 9651396,
+        "Name": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+        "ResourceUrl": "/api/orgs/94400/customers/9651396"
+      },
+      "DateIssued": "2026-10-17T00:00:00",
+      "DateTransaction": "2026-10-09T00:00:00",
+      "DateDue": "2026-10-09T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": "Avans",
+      "InvoiceValue": 0.0,
+      "PaidValue": 467107.2,
+      "RecordDtModified": "2026-11-25T09:12:05.887",
+      "RowVersion": "AAAAA+KBH9U="
+    },
+    {
+      "IssuedInvoiceId": 24993713,
+      "InvoiceType": "R",
+      "Year": 2026,
+      "InvoiceNumber": 8,
+      "Numbering": "IF-",
+      "DocumentNumbering": {
+        "ID": 76526,
+        "Name": "IF-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+      },
+      "Customer": {
+        "ID": 9651396,
+        "Name": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+        "ResourceUrl": "/api/orgs/94400/customers/9651396"
+      },
+      "DateIssued": "2026-11-02T00:00:00",
+      "DateTransaction": "2026-10-30T00:00:00",
+      "DateDue": "2026-10-30T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": "Placan",
+      "InvoiceValue": 116472.0,
+      "PaidValue": 116472.0,
+      "RecordDtModified": "2026-11-16T16:03:23.723",
+      "RowVersion": "AAAAA97Mjlo="
+    },
+    {
+      "IssuedInvoiceId": 25344183,
+      "InvoiceType": "R",
+      "Year": 2026,
+      "InvoiceNumber": 14,
+      "Numbering": "IF-",
+      "DocumentNumbering": {
+        "ID": 76526,
+        "Name": "IF-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+      },
+      "Customer": {
+        "ID": 9675320,
+        "Name": "CERTEX TRGOVINSKO DRUŠTVO DOO, TABANOVIĆ",
+        "ResourceUrl": "/api/orgs/94400/customers/9675320"
+      },
+      "DateIssued": "2026-11-20T00:00:00",
+      "DateTransaction": "2026-11-20T00:00:00",
+      "DateDue": "2026-11-20T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": "DelnoPlacanZapadel",
+      "InvoiceValue": 542456.4,
+      "PaidValue": 162736.92,
+      "RecordDtModified": "2026-11-20T14:38:24.51",
+      "RowVersion": "AAAAA+EKXBU="
+    },
+    {
+      "IssuedInvoiceId": 24703408,
+      "InvoiceType": "P",
+      "Year": 2026,
+      "InvoiceNumber": 7,
+      "Numbering": "PF-",
+      "DocumentNumbering": {
+        "ID": 76527,
+        "Name": "PF-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/76527"
+      },
+      "Customer": {
+        "ID": 9699245,
+        "Name": "BDI DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU BEOGRAD (ZEMUN)",
+        "ResourceUrl": "/api/orgs/94400/customers/9699245"
+      },
+      "DateIssued": "2026-10-16T00:00:00",
+      "DateTransaction": null,
+      "DateDue": "2026-10-31T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": null,
+      "InvoiceValue": 35615.46,
+      "PaidValue": 0.0,
+      "RecordDtModified": "2026-10-16T12:05:53.493",
+      "RowVersion": "AAAAA9J2+OI="
+    },
+    {
+      "IssuedInvoiceId": 25097112,
+      "InvoiceType": "R",
+      "Year": 2026,
+      "InvoiceNumber": 9,
+      "Numbering": "IF-",
+      "DocumentNumbering": {
+        "ID": 76526,
+        "Name": "IF-",
+        "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+      },
+      "Customer": {
+        "ID": 10019240,
+        "Name": "ČEDOMIR ĐORĐEVIĆ PR KONSULTANTSKE AKTIVNOSTI U VEZI S POSLOVANJEM I OSTALIM UPRAVLJANJEM INFOSTREAM.STUDIO BEOGRAD (ZVEZDARA)",
+        "ResourceUrl": "/api/orgs/94400/customers/10019240"
+      },
+      "DateIssued": "2026-12-07T00:00:00",
+      "DateTransaction": "2026-11-05T00:00:00",
+      "DateDue": "2026-11-05T00:00:00",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/94400/currencies/2"
+      },
+      "Analytics": null,
+      "Status": "I",
+      "PaymentStatus": "NeplacanZapadel",
+      "InvoiceValue": 11412.0,
+      "PaidValue": 0.0,
+      "RecordDtModified": "2026-12-07T09:50:46.47",
+      "RowVersion": "AAAAA+fJ99w="
+    }
+  ],
+  "TotalRows": 59,
+  "CurrentPageNumber": 1,
+  "PageSize": 100
+}

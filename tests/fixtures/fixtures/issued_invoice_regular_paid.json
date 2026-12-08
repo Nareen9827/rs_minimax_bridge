@@ -1,0 +1,180 @@
+{
+  "IssuedInvoiceId": 24489951,
+  "Year": 2026,
+  "InvoiceNumber": 1,
+  "DocumentNumbering": {
+    "ID": 76526,
+    "Name": "IF-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/76526"
+  },
+  "Customer": {
+    "ID": 9630725,
+    "Name": "BRANISLAV KATANIĆ PR MONTAŽA INDUSTRIJSKIH MAŠINA I OPREME METAL PRO KATANIĆ ARANĐELOVAC",
+    "ResourceUrl": "/api/orgs/94400/customers/9630725"
+  },
+  "DateIssued": "2026-10-06T00:00:00",
+  "DateTransaction": "2026-10-05T00:00:00",
+  "DateTransactionFrom": "2026-10-05T00:00:00",
+  "DateDue": "2026-10-05T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "BRANISLAV KATANIĆ PR MONTAŽA INDUSTRIJSKIH MAŠINA I OPREME METAL PRO KATANIĆ ARANĐELOVAC",
+  "AddresseeAddress": "DIMITRIJA TUCOVIĆA 22",
+  "AddresseePostalCode": "34300",
+  "AddresseeCity": "Aranđelovac",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "",
+  "PaymentReference": "0120261",
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 145952539,
+    "Name": "Izdat račun br:IF-2026-1",
+    "ResourceUrl": "/api/orgs/94400/documents/145952539"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1507807,
+    "Name": "Standardno - Izdat račun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507807"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "",
+  "DescriptionBelow": "Redovnim plaćanjem održavate dobru reputaciju i pomažete u stvaranju zdravih uslova za razvoj privrede u Srbiji.<br />\nZahvaljujemo Vam se na poverenju i radujemo se daljoj saradnji!__________________________________",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 175068397,
+    "Name": "IF-2026-1.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/175068397"
+  },
+  "EInvoiceAttachment": {
+    "ID": 175068398,
+    "Name": "IF-2026-1-Eracun.xml",
+    "ResourceUrl": "/api/orgs/94400/attachments/175068398"
+  },
+  "InvoiceType": "R",
+  "OriginalDocumentType": null,
+  "OriginalDocumentDate": null,
+  "ForwardToCRF": "N",
+  "ForwardToSEF": "Eracun",
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": "Placan",
+  "InvoiceValue": 40556.16,
+  "PaidValue": 40556.16,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 53670981,
+      "IssuedInvoice": {
+        "ID": 24489951,
+        "Name": "IF-2026-1",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24489951"
+      },
+      "Item": {
+        "ID": 13348169,
+        "Name": "ROTACIONI INDIKATOR NIVOA 115/230V AC",
+        "ResourceUrl": "/api/orgs/94400/items/13348169"
+      },
+      "ItemName": "ROTACIONI INDIKATOR NIVOA 115/230V AC",
+      "RowNumber": 1,
+      "ItemCode": "18",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "Rotacioni nivometar sa standardnom dužinom sonde na 230V AC\nROTATING LEVEL IND. 115/230 VAC\n",
+      "Quantity": 2.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 18776.0,
+      "PriceWithVAT": 22531.2,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 10.0,
+      "Value": 33796.8,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-10-06T01:51:00.807",
+      "RowVersion": "AAAAA8xtM7k="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "IssuedInvoicePaymentMethodId": 28461260,
+      "IssuedInvoice": {
+        "ID": 24489951,
+        "Name": "IF-2026-1",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24489951"
+      },
+      "PaymentMethod": {
+        "ID": 614369,
+        "Name": "Tekući račun",
+        "ResourceUrl": "/api/org/94400/paymentMethod/614369"
+      },
+      "IssuedInvoiceCancellation": null,
+      "CashRegister": null,
+      "Revenue": null,
+      "RevenueDate": null,
+      "Amount": 40556.16,
+      "AmountInDomesticCurrency": 40556.16,
+      "AlreadyPaid": "N",
+      "RecordDtModified": "0001-01-01T00:00:00",
+      "RowVersion": null
+    }
+  ],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-10-07T12:50:57.043",
+  "RowVersion": "AAAAA84HFVU="
+}

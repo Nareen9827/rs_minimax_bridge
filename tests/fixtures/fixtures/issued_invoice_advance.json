@@ -1,0 +1,176 @@
+{
+  "IssuedInvoiceId": 24716385,
+  "Year": 2026,
+  "InvoiceNumber": 1,
+  "DocumentNumbering": {
+    "ID": 77060,
+    "Name": "AV-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/77060"
+  },
+  "Customer": {
+    "ID": 9651396,
+    "Name": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+    "ResourceUrl": "/api/orgs/94400/customers/9651396"
+  },
+  "DateIssued": "2026-10-17T00:00:00",
+  "DateTransaction": "2026-10-09T00:00:00",
+  "DateTransactionFrom": "2026-10-09T00:00:00",
+  "DateDue": "2026-10-09T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "PROIZVODNO TRGOVINSKO DRUŠTVO CEMPROM  DOO PRELJINA",
+  "AddresseeAddress": "IBARSKI PUT 10",
+  "AddresseePostalCode": "32212",
+  "AddresseeCity": "Preljina",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "",
+  "PaymentReference": "0320261",
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 147619625,
+    "Name": "Izdat račun br:AV-2026-1",
+    "ResourceUrl": "/api/orgs/94400/documents/147619625"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1571453,
+    "Name": "Avansni Račun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1571453"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "",
+  "DescriptionBelow": "",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 176923951,
+    "Name": "AV-2026-1.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/176923951"
+  },
+  "EInvoiceAttachment": {
+    "ID": 176923952,
+    "Name": "AV-2026-1-Eracun.xml",
+    "ResourceUrl": "/api/orgs/94400/attachments/176923952"
+  },
+  "InvoiceType": "R",
+  "OriginalDocumentType": null,
+  "OriginalDocumentDate": null,
+  "ForwardToCRF": "N",
+  "ForwardToSEF": "Eracun",
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": "Avans",
+  "InvoiceValue": 0.0,
+  "PaidValue": 467107.2,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 54192771,
+      "IssuedInvoice": {
+        "ID": 24716385,
+        "Name": "AV-2026-1",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24716385"
+      },
+      "Item": {
+        "ID": 13389958,
+        "Name": "Avans",
+        "ResourceUrl": "/api/orgs/94400/items/13389958"
+      },
+      "ItemName": "Avans 100% po Predračunu PF-2026-4",
+      "RowNumber": 1,
+      "ItemCode": "66",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 389256.0,
+      "PriceWithVAT": 467107.2,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 389256.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": null,
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.9",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-10-17T16:22:27.873",
+      "RowVersion": "AAAAA9K8DOg="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "IssuedInvoicePaymentMethodId": 28725753,
+      "IssuedInvoice": {
+        "ID": 24716385,
+        "Name": "AV-2026-1",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24716385"
+      },
+      "PaymentMethod": {
+        "ID": 614369,
+        "Name": "Tekući račun",
+        "ResourceUrl": "/api/org/94400/paymentMethod/614369"
+      },
+      "IssuedInvoiceCancellation": null,
+      "CashRegister": null,
+      "Revenue": null,
+      "RevenueDate": null,
+      "Amount": 467107.2,
+      "AmountInDomesticCurrency": 467107.2,
+      "AlreadyPaid": "D",
+      "RecordDtModified": "0001-01-01T00:00:00",
+      "RowVersion": null
+    }
+  ],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-11-25T09:12:05.887",
+  "RowVersion": "AAAAA+KBH9U="
+}

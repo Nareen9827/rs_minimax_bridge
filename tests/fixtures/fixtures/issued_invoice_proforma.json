@@ -1,0 +1,221 @@
+{
+  "IssuedInvoiceId": 24703408,
+  "Year": 2026,
+  "InvoiceNumber": 7,
+  "DocumentNumbering": {
+    "ID": 76527,
+    "Name": "PF-",
+    "ResourceUrl": "/api/orgs/94400/document-numbering/76527"
+  },
+  "Customer": {
+    "ID": 9699245,
+    "Name": "BDI DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU BEOGRAD (ZEMUN)",
+    "ResourceUrl": "/api/orgs/94400/customers/9699245"
+  },
+  "DateIssued": "2026-10-16T00:00:00",
+  "DateTransaction": null,
+  "DateTransactionFrom": null,
+  "DateDue": "2026-10-31T00:00:00",
+  "DateCreditNote": null,
+  "BusinessProcess": null,
+  "AddresseeName": "BDI DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU BEOGRAD (ZEMUN)",
+  "AddresseeAddress": "CARA DUŠANA 207",
+  "AddresseePostalCode": "11080",
+  "AddresseeCity": "Beograd Zemun",
+  "AddresseeCountryName": "",
+  "AddresseeCountry": {
+    "ID": 3,
+    "Name": "RS",
+    "ResourceUrl": "/api/orgs/94400/countries/3"
+  },
+  "AddresseeGLN": "",
+  "RecipientName": "",
+  "RecipientAddress": "",
+  "RecipientPostalCode": "",
+  "RecipientCity": "",
+  "RecipientCountryName": "",
+  "RecipientCountry": null,
+  "RecipientGLN": "",
+  "Rabate": 0.0,
+  "ExchangeRate": 1.0,
+  "DocumentReference": "",
+  "PaymentReference": null,
+  "Currency": {
+    "ID": 2,
+    "Name": "RSD",
+    "ResourceUrl": "/api/orgs/94400/currencies/2"
+  },
+  "Analytic": null,
+  "Document": {
+    "ID": 147539929,
+    "Name": "Predračun br:PF-2026-7",
+    "ResourceUrl": "/api/orgs/94400/documents/147539929"
+  },
+  "IssuedInvoiceReportTemplate": {
+    "ID": 1507808,
+    "Name": "Standardno - Predračun",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507808"
+  },
+  "DeliveryNoteReportTemplate": {
+    "ID": 1507810,
+    "Name": "Standardno - Otpremnica1",
+    "ResourceUrl": "/api/orgs/94400/report-templates/1507810"
+  },
+  "Status": "I",
+  "DescriptionAbove": "Uplatu izvršiti na račun broj&nbsp;<b>265-1100310108004-17</b> Raiffeisen Bank sa pozivom na broj prema broju predračuna.<br />\n&nbsp;",
+  "DescriptionBelow": "Način plaćanja virmanski. Opcija ponude važi 5 (pet) dana.<br />\nRok isporuke: odmah sa glavnog skladišta.<br />\nFranco: Beograd, magacin prodavca. Rok isporuke prema potvrdi od dobavljača.<br />\nReklamacije se prihvataju u roku od 8 (osam) dana od dana prijema robe.<br />\nZa sve sporove je nadležan sud u mestu isporučioca robe.",
+  "DeliveryNoteDescriptionAbove": "",
+  "DeliveryNoteDescriptionBelow": "<div style=\"text-align:left\"><br />\n<br />\nPREDAO: &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; PRIMIO:<br />\n<br />\n<br />\n<br />\n__________________________________ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;__________________________________</div>\n",
+  "Notes": null,
+  "Employee": null,
+  "PricesOnInvoice": "N",
+  "RecurringInvoice": "N",
+  "InvoiceForPeriod": "N",
+  "InvoiceAttachment": {
+    "ID": 176836830,
+    "Name": "PF-2026-7.pdf",
+    "ResourceUrl": "/api/orgs/94400/attachments/176836830"
+  },
+  "EInvoiceAttachment": null,
+  "InvoiceType": "P",
+  "OriginalDocumentType": null,
+  "OriginalDocumentDate": null,
+  "ForwardToCRF": "N",
+  "ForwardToSEF": null,
+  "ReverseReason": null,
+  "OptionalCustumerDataType": null,
+  "OptionalCustumerData": null,
+  "CustomerIDType": null,
+  "CustomerID": null,
+  "PurposeCode": null,
+  "PaymentStatus": null,
+  "InvoiceValue": 35615.46,
+  "PaidValue": 0.0,
+  "AssociationWithStock": "N",
+  "DebitNote": "N",
+  "DebitNoteBasis": null,
+  "DebitNoteBasisDate": null,
+  "IssuedInvoiceRows": [
+    {
+      "IssuedInvoiceRowId": 54161681,
+      "IssuedInvoice": {
+        "ID": 24703408,
+        "Name": "PF-2026-7",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24703408"
+      },
+      "Item": {
+        "ID": 13348241,
+        "Name": "Električni vibromotor MVE 90/15E 220-380V 50Hz",
+        "ResourceUrl": "/api/orgs/94400/items/13348241"
+      },
+      "ItemName": "Električni vibromotor MVE 90/15E 220-380V 50Hz",
+      "RowNumber": 1,
+      "ItemCode": "26",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "WAM - OLI - Električni vibromotor MVE 90/15E 220-380V 50Hz - 20A0",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 30189.0,
+      "PriceWithVAT": 36226.8,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 5.0,
+      "Value": 28679.55,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO ",
+        "ResourceUrl": "/api/orgs/94400/warehouses/48874"
+      },
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-10-16T12:05:50.49",
+      "RowVersion": "AAAAA9J290Y="
+    },
+    {
+      "IssuedInvoiceRowId": 54161885,
+      "IssuedInvoice": {
+        "ID": 24703408,
+        "Name": "PF-2026-7",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24703408"
+      },
+      "Item": {
+        "ID": 13401937,
+        "Name": "Transport na skladište kupca",
+        "ResourceUrl": "/api/orgs/94400/items/13401937"
+      },
+      "ItemName": "Transport na skladište kupca",
+      "RowNumber": 2,
+      "ItemCode": "69",
+      "SerialNumber": "",
+      "BatchNumber": "",
+      "Description": "",
+      "Quantity": 1.0,
+      "UnitOfMeasurement": "kom",
+      "Mass": 0.0,
+      "Price": 1000.0,
+      "PriceWithVAT": 1200.0,
+      "VATPercent": 20.0,
+      "Discount": 0.0,
+      "DiscountPercent": 0.0,
+      "Value": 1000.0,
+      "VatRate": {
+        "ID": 4,
+        "Name": "S",
+        "ResourceUrl": "/api/orgs/94400/vatrates/4"
+      },
+      "VatRatePercentage": null,
+      "Warehouse": null,
+      "AdditionalWarehouse": null,
+      "TaxFreeValue": 0.0,
+      "TaxExemptionValue": 0.0,
+      "OtherTaxesAndDuties": "N",
+      "VatAccountingType": "3.2",
+      "TaxExemptionReasonCode": null,
+      "Analytic": null,
+      "AdvancePaymentIssuedInvoiceRow": null,
+      "RecordDtModified": "2026-10-16T12:05:50.49",
+      "RowVersion": "AAAAA9J290c="
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "IssuedInvoicePaymentMethodId": 28710959,
+      "IssuedInvoice": {
+        "ID": 24703408,
+        "Name": "PF-2026-7",
+        "ResourceUrl": "/api/orgs/94400/issuedinvoices/24703408"
+      },
+      "PaymentMethod": {
+        "ID": 614369,
+        "Name": "Tekući račun",
+        "ResourceUrl": "/api/org/94400/paymentMethod/614369"
+      },
+      "IssuedInvoiceCancellation": null,
+      "CashRegister": null,
+      "Revenue": null,
+      "RevenueDate": null,
+      "Amount": 35615.46,
+      "AmountInDomesticCurrency": 35615.46,
+      "AlreadyPaid": "N",
+      "RecordDtModified": "0001-01-01T00:00:00",
+      "RowVersion": null
+    }
+  ],
+  "IssuedInvoiceAdditionalSourceDocument": [],
+  "RecordDtModified": "2026-10-16T12:05:53.493",
+  "RowVersion": "AAAAA9J2+OI="
+}

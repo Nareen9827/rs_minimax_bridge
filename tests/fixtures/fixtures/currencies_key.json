@@ -1,0 +1,42 @@
+[
+  {
+    "CurrencyId": 2,
+    "Code": "RSD",
+    "Name": "Srpski dinar"
+  },
+  {
+    "CurrencyId": 6,
+    "Code": "CHF",
+    "Name": "Švajcarski franak "
+  },
+  {
+    "CurrencyId": 9,
+    "Code": "EUR",
+    "Name": "Evro "
+  },
+  {
+    "CurrencyId": 10,
+    "Code": "GBP",
+    "Name": "Funta sterlinga "
+  },
+  {
+    "CurrencyId": 18,
+    "Code": "USD",
+    "Name": "Američki dolar "
+  },
+  {
+    "CurrencyId": 20,
+    "Code": "BAM",
+    "Name": "Konvertibilna marka "
+  },
+  {
+    "CurrencyId": 147,
+    "Code": "RUB",
+    "Name": "Ruska rublja "
+  },
+  {
+    "CurrencyId": 148,
+    "Code": "CNY",
+    "Name": "Juan "
+  }
+]

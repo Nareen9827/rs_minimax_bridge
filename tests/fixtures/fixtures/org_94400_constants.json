@@ -1,0 +1,220 @@
+{
+  "organisation_id": 94400,
+  "company_name": "VIENTRA SYSTEMS DOO BEOGRAD (ZVEZDARA)",
+  "pib": "115741951",
+  "maticni_broj": "22310232",
+  "self_customer_id": 9121974,
+  "verified_ids": {
+    "countries": {
+      "RS": 3,
+      "HR": 1066,
+      "TR": 1187,
+      "ME": 1208
+    },
+    "currencies": {
+      "RSD": 2,
+      "CHF": 6,
+      "EUR": 9,
+      "GBP": 10,
+      "USD": 18,
+      "BAM": 20,
+      "RUB": 147,
+      "CNY": 148
+    },
+    "document_numbering": {
+      "IF-": {
+        "ID": 76526,
+        "InvoiceType": "R",
+        "role": "Issued Invoice (Izdat racun)"
+      },
+      "PF-": {
+        "ID": 76527,
+        "InvoiceType": "P",
+        "role": "Proforma (Predracun)"
+      },
+      "AV-": {
+        "ID": 77060,
+        "InvoiceType": "R",
+        "role": "Advance Invoice (Avansni racun)"
+      }
+    },
+    "report_templates": {
+      "issued_invoice_standard": {
+        "ID": 1507807,
+        "Name": "Standardno - Izdat račun"
+      },
+      "proforma_standard": {
+        "ID": 1507808,
+        "Name": "Standardno - Predračun"
+      },
+      "advance_invoice": {
+        "ID": 1571453,
+        "Name": "Avansni Račun"
+      },
+      "delivery_note_standard": {
+        "ID": 1507810,
+        "Name": "Standardno - Otpremnica1"
+      }
+    },
+    "warehouses": {
+      "default": {
+        "ID": 48874,
+        "Name": "VIENTRA SYSTEMS DOO "
+      }
+    },
+    "vat_rates": {
+      "S_20": {
+        "ID": 4,
+        "Name": "S",
+        "VATPercent": 20.0
+      }
+    },
+    "payment_methods": {
+      "bank_transfer": {
+        "ID": 614369,
+        "Name": "Tekući račun"
+      }
+    },
+    "special_items": {
+      "advance_item": {
+        "ItemId": 13389958,
+        "Code": "66",
+        "Name": "Avans",
+        "ItemType": "A"
+      },
+      "transport_service": {
+        "ItemId": 13401937,
+        "Code": "69",
+        "Name": "Transport na skladište kupca",
+        "ItemType": "S"
+      }
+    },
+    "key_accounts": {
+      "1010": {
+        "AccountId": 262469904,
+        "Name": "Sirovine i osnovni materijal"
+      },
+      "1320": {
+        "AccountId": 262467589,
+        "Name": "Roba u prometu na veliko u skladištu"
+      },
+      "1502": {
+        "AccountId": 262467949,
+        "Name": "Plaćeni avansi za materijal, rezervne delove i inventar u domaćoj valuti"
+      },
+      "2040": {
+        "AccountId": 262469264,
+        "Name": "Kupci u zemlji - privrednih društava u zemlji"
+      },
+      "2050": {
+        "AccountId": 262469267,
+        "Name": "Kupci u inostranstvu za proizvode"
+      },
+      "2410": {
+        "AccountId": 262467690,
+        "Name": "Tekuči računi (analitika po bankama i/ili partijama) "
+      },
+      "2440": {
+        "AccountId": 262467696,
+        "Name": "Devizni računi kod banaka u zemlji"
+      },
+      "2700": {
+        "AccountId": 262467706,
+        "Name": "PDV u primljenim računima od dobavljača iz zemlje po opštoj stopi"
+      },
+      "2710": {
+        "AccountId": 262467710,
+        "Name": "PDV u primljenim računima od dobavljača iz zemlje po posebnoj stopi"
+      },
+      "2740": {
+        "AccountId": 262467722,
+        "Name": "PDV plaćen pri uvozu dobara po opštoj stopi"
+      },
+      "4300": {
+        "AccountId": 262469915,
+        "Name": "Primljeni avansi u dinarima"
+      },
+      "4350": {
+        "AccountId": 262469378,
+        "Name": "Dobavljači u zemlji"
+      },
+      "4360": {
+        "AccountId": 262469381,
+        "Name": "Dobavljači u inostranstvu za obrtna sredstva"
+      },
+      "4700": {
+        "AccountId": 262467890,
+        "Name": "Obaveza za PDV po osnovu izvršenog prometa dobara i usluga koji je oporeziv PDV"
+      },
+      "4710": {
+        "AccountId": 262467892,
+        "Name": "Obaveza za PDV po osnovu izvršenog prometa dobara i usluga koji je oporeziv PDV"
+      },
+      "6040": {
+        "AccountId": 262471290,
+        "Name": "Prihodi od prodaje robe na veliko"
+      },
+      "6050": {
+        "AccountId": 262471294,
+        "Name": "Prihodi od samostalne prodaje robe na inostranom tržištu"
+      },
+      "6142": {
+        "AccountId": 262471301,
+        "Name": "Prihodi od prodaje usluga"
+      },
+      "6152": {
+        "AccountId": 262471305,
+        "Name": "Prihodi od izvršenih usluga na inostranom tržištu"
+      }
+    }
+  },
+  "observed_enums": {
+    "InvoiceType": [
+      "R",
+      "P"
+    ],
+    "Status": [
+      "I"
+    ],
+    "PaymentStatus": [
+      "Placan",
+      "NeplacanZapadel",
+      "DelnoPlacanZapadel",
+      "Avans",
+      null
+    ],
+    "ForwardToSEF": [
+      "Eracun",
+      null
+    ],
+    "VatAccountingType": {
+      "3.2": "Standard supply of goods/services (20% PDV)",
+      "3.9": "Advance payment / Advance deduction row"
+    },
+    "ItemType": {
+      "B": "Trading goods (Roba -> 1320 / 6040)",
+      "M": "Material (Materijal -> 1010 / 6040)",
+      "S": "Service (Usluga -> null stock / 6142)",
+      "A": "Advance (Avans -> null accounts)"
+    },
+    "SubjectToVAT": {
+      "D": "VAT payer",
+      "M": "Small taxpayer / Pausalac"
+    },
+    "EInvoiceIssuing": [
+      "Ponudnik",
+      "SeNePripravlja"
+    ]
+  },
+  "detected_data_anomalies": [
+    "Country RS ID is 3 (NOT 192 as in Slovenian Minimax examples).",
+    "EInvoiceIssuing uses 'Ponudnik'/'SeNePripravlja' (NOT 'D'/'N' as in Help Center docs).",
+    "Advance invoices (AV-) have InvoiceValue=0.0 and full amount in PaidValue, AlreadyPaid='D'.",
+    "Item 13550765 contains backspace control character '\\b' in Name.",
+    "Customer duplicates exist for foreign partner: 10002574 (W&R DINAMIC) vs 10004734 (W R DINAMIC).",
+    "Warehouse 48874 Name has trailing whitespace: 'VIENTRA SYSTEMS DOO '.",
+    "PaymentMethod ResourceUrl uses singular '/api/org/94400/paymentMethod/...' instead of '/api/orgs/...'.",
+    "customers_open_items endpoint returned HTTP 400 Bad Request without query parameters.",
+    "IssuedInvoice JSON has NO direct SefStatus/SefId fields; only ForwardToSEF and EInvoiceAttachment."
+  ]
+}
