@@ -1,0 +1,33 @@
+{
+  "_comment": "T3: минимальный исходящий счёт для ТЕСТОВОЙ организации. Скопируйте в t3_issued_invoice_min.local.json и замените все <FILL...> на ID из фикстур t2_*. Структура полей взята из GET боевых карточек (issued_invoice_regular_paid.json); какие поля обязательны для POST — как раз и проверяем. ForwardToSEF намеренно НЕ передаётся.",
+  "InvoiceType": "R",
+  "DocumentNumbering": { "ID": "<FILL: DocumentNumbering.ID для IF- из t2_document_numbering>" },
+  "Customer": { "ID": "<FILL: CustomerId отечественного контрагента с EInvoiceIssuing=Ponudnik из t2_customers>" },
+  "DateIssued": "<FILL: YYYY-MM-DDT00:00:00>",
+  "DateTransaction": "<FILL: YYYY-MM-DDT00:00:00>",
+  "DateDue": "<FILL: YYYY-MM-DDT00:00:00>",
+  "Currency": { "ID": 2 },
+  "IssuedInvoiceReportTemplate": { "ID": "<FILL: ReportTemplate.ID счёта из t2_report_templates>" },
+  "DeliveryNoteReportTemplate": { "ID": "<FILL: ReportTemplate.ID otpremnice из t2_report_templates>" },
+  "PricesOnInvoice": "N",
+  "Notes": "ERPNEXT-PROBE-T3",
+  "IssuedInvoiceRows": [
+    {
+      "RowNumber": 1,
+      "Item": { "ID": "<FILL: ItemId товара (ItemType B) из t2_items>" },
+      "Quantity": 2.0,
+      "Price": 1000.0,
+      "DiscountPercent": 10.0,
+      "UnitOfMeasurement": "kom",
+      "VatRate": { "ID": "<FILL: ID ставки S 20% из t2_vatrates>" },
+      "Warehouse": { "ID": "<FILL: Warehouse.ID из t2_warehouses>" }
+    }
+  ],
+  "IssuedInvoicePaymentMethods": [
+    {
+      "PaymentMethod": { "ID": "<FILL: PaymentMethod.ID (Tekući račun) из t2_payment_methods>" },
+      "Amount": 2160.0,
+      "AlreadyPaid": "N"
+    }
+  ]
+}

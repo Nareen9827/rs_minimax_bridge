@@ -53,3 +53,8 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Minimax probe: credentials, token cache, request log, local payloads
+.env.probe
+.probe/
+*.local.json
