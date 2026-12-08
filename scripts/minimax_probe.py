@@ -35,9 +35,6 @@ ENV_FILE = REPO_ROOT / ".env.probe"
 DEFAULT_BASE_URL = "https://moj.minimax.rs/RS/API"
 DEFAULT_TOKEN_URL = "https://moj.minimax.rs/RS/AUT/oauth20/token"
 
-# Боевые организации: probe отказывается работать с ними совсем.
-PRODUCTION_ORG_IDS = {"94400"}
-
 # D3: только эти действия над исходящими документами. sendEInvoice и всё, что ведёт в SEF, — запрещено.
 ALLOWED_ACTIONS = {"issue", "issueAndGeneratepdf", "generatepdf"}
 
@@ -103,11 +100,19 @@ def load_config(require_credentials: bool = True) -> dict:
 		"base_url": (get("MINIMAX_BASE_URL", DEFAULT_BASE_URL) or "").rstrip("/"),
 		"token_url": get("MINIMAX_TOKEN_URL", DEFAULT_TOKEN_URL),
 	}
+	blocked_raw = get("MINIMAX_BLOCKED_ORG_IDS", "") or ""
+	blocked_orgs = {item.strip() for item in blocked_raw.split(",") if item.strip()}
+	cfg["blocked_orgs"] = blocked_orgs
+
 	if not cfg["org_id"]:
 		raise ProbeError("MINIMAX_ORG_ID не задан (.env.probe или окружение).")
-	if str(cfg["org_id"]).strip() in PRODUCTION_ORG_IDS:
+	if not str(cfg["org_id"]).strip().isdigit():
 		raise ProbeError(
-			"MINIMAX_ORG_ID = %s — это БОЕВАЯ организация. Probe работает только с тестовой." % cfg["org_id"]
+			"MINIMAX_ORG_ID должен быть числовым ID организации, а не %r." % cfg["org_id"]
+		)
+	if str(cfg["org_id"]).strip() in blocked_orgs:
+		raise ProbeError(
+			"MINIMAX_ORG_ID = %s заблокирован через MINIMAX_BLOCKED_ORG_IDS." % cfg["org_id"]
 		)
 	if require_credentials:
 		missing = [k for k in ("client_id", "client_secret", "username", "password") if not cfg[k]]
@@ -292,7 +297,7 @@ class Client:
 
 	def call(self, method: str, path: str, query: dict | None = None, payload=None, org_scoped=True) -> dict:
 		url = self.url_for(path, query, org_scoped)
-		guard_org_in_url(url, self.cfg["org_id"])
+		guard_org_in_url(url, self.cfg.get("blocked_orgs") or set())
 		headers = {"Authorization": "Bearer " + self.token(), "Accept": "application/json"}
 		body = None
 		if payload is not None:
@@ -301,10 +306,10 @@ class Client:
 		return self._raw(method, url, headers, body, is_token=False)
 
 
-def guard_org_in_url(url: str, org_id: str) -> None:
-	for prod in PRODUCTION_ORG_IDS:
-		if "/orgs/%s/" % prod in url or "/org/%s/" % prod in url:
-			raise ProbeError("Запрос к боевой организации %s заблокирован: %s" % (prod, url))
+def guard_org_in_url(url: str, blocked_orgs: set) -> None:
+	for blocked in blocked_orgs:
+		if "/orgs/%s/" % blocked in url or "/org/%s/" % blocked in url:
+			raise ProbeError("Запрос к заблокированной организации %s отклонён: %s" % (blocked, url))
 
 
 # --------------------------------------------------------------------------- fixtures

@@ -1,0 +1,119 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:08:02.910027+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/customers?PageSize=1000",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:08:01 GMT",
+      "Connection": "close",
+      "Content-Length": "1654"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "CustomerId": 10023597,
+        "Code": null,
+        "Name": "A1 Srbija d.o.o. Beograd",
+        "Address": "MILUTINA MILANKOVIĆA 1Ž",
+        "PostalCode": "11070",
+        "City": "Novi Beograd",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "104704549",
+        "Usage": "D"
+      },
+      {
+        "CustomerId": 10023639,
+        "Code": null,
+        "Name": "PRIVREDNO DRUŠTVO ZA PRAVNO SOFTVERSKU I IZDAVAČKU DELATNOST PARAGRAF LEX d.o.o. Sremska Kamenica",
+        "Address": "CARA LAZARA 36",
+        "PostalCode": "21208",
+        "City": "Sremska Kamenica",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "104830593",
+        "Usage": "D"
+      },
+      {
+        "CustomerId": 9981004,
+        "Code": null,
+        "Name": "SVEN COMMERCE DOO",
+        "Address": "Bulevar kralja Aleksandra 1",
+        "PostalCode": "11000",
+        "City": "Beograd",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "100183084",
+        "Usage": "D"
+      },
+      {
+        "CustomerId": 9976691,
+        "Code": null,
+        "Name": "Test_Klient",
+        "Address": "Knez Mihailova 1",
+        "PostalCode": "11000",
+        "City": "Beograd",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "100000001",
+        "Usage": "D"
+      },
+      {
+        "CustomerId": 9976707,
+        "Code": null,
+        "Name": "Test_Klient",
+        "Address": "Knez Mihailova 1",
+        "PostalCode": "11000",
+        "City": "Beograd",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "100000001",
+        "Usage": "D"
+      },
+      {
+        "CustomerId": 10022951,
+        "Code": null,
+        "Name": "VIENTRA SYSTEMS DOO BEOGRAD (ZVEZDARA)",
+        "Address": "VLADISLAVA BAJČEVIĆA 1",
+        "PostalCode": "11050",
+        "City": "Beograd - Zvezdara",
+        "Country": {
+          "ID": 3,
+          "Name": "RS",
+          "ResourceUrl": "/api/orgs/99835/countries/3"
+        },
+        "TaxNumber": "115741951",
+        "Usage": "D"
+      }
+    ],
+    "TotalRows": 6,
+    "CurrentPageNumber": 1,
+    "PageSize": 1000
+  }
+}

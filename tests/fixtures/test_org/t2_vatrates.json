@@ -1,0 +1,89 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:07:56.453639+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/vatrates",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:07:55 GMT",
+      "Connection": "close",
+      "Content-Length": "652"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "VatRateId": 1,
+        "Code": "N",
+        "Percent": 0.0,
+        "VatRatePercentage": {
+          "ID": 1,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      },
+      {
+        "VatRateId": 2,
+        "Code": "O",
+        "Percent": 0.0,
+        "VatRatePercentage": {
+          "ID": 2,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      },
+      {
+        "VatRateId": 4,
+        "Code": "S",
+        "Percent": 20.0,
+        "VatRatePercentage": {
+          "ID": 6,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      },
+      {
+        "VatRateId": 3,
+        "Code": "P",
+        "Percent": 8.0,
+        "VatRatePercentage": {
+          "ID": 7,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      },
+      {
+        "VatRateId": 5,
+        "Code": "Z",
+        "Percent": 10.0,
+        "VatRatePercentage": {
+          "ID": 9,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      },
+      {
+        "VatRateId": 7,
+        "Code": "R",
+        "Percent": 0.0,
+        "VatRatePercentage": {
+          "ID": 10,
+          "Name": "",
+          "ResourceUrl": ""
+        }
+      }
+    ],
+    "TotalRows": 6,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}

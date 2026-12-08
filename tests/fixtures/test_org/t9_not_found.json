@@ -1,0 +1,23 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:28:51.403048+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices/1",
+    "status": 404,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "15",
+      "Content-Type": "text/plain; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:28:51 GMT",
+      "Connection": "close"
+    },
+    "note": null
+  },
+  "body": "Item not found."
+}

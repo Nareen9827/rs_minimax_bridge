@@ -1,0 +1,28 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:12:15.686222+00:00",
+    "org_id": "99835",
+    "method": "POST",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices",
+    "status": 409,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "114",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:12:15 GMT",
+      "Connection": "close"
+    },
+    "note": null
+  },
+  "body": [
+    {
+      "Message": "<ul><li>Red 1 (test_roba): Procenat PDV-a ne može biti 0</li></ul>",
+      "PropertyName": "BusinessLogic"
+    }
+  ]
+}

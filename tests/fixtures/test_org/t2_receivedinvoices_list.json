@@ -1,0 +1,28 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:08:05.723708+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/receivedinvoices?PageSize=100",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:08:04 GMT",
+      "Connection": "close",
+      "Content-Length": "62"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [],
+    "TotalRows": 0,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}

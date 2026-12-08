@@ -1,0 +1,421 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:32:12.164623+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices?Status=I&PageSize=100",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:32:12 GMT",
+      "Connection": "close",
+      "Content-Length": "8275"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "IssuedInvoiceId": 25592711,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 1,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-01T00:00:00",
+        "DateTransaction": "2026-12-01T00:00:00",
+        "DateDue": "2026-12-01T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 10000.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-01T11:19:38.093",
+        "RowVersion": "AAAAA+U1TVI="
+      },
+      {
+        "IssuedInvoiceId": 25614636,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 2,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-01T00:00:00",
+        "DateTransaction": "2026-12-01T00:00:00",
+        "DateDue": "2026-12-01T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 924.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T10:29:30.857",
+        "RowVersion": "AAAAA+h3Dmk="
+      },
+      {
+        "IssuedInvoiceId": 25614946,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 3,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9981004,
+          "Name": "SVEN COMMERCE DOO",
+          "ResourceUrl": "/api/orgs/99835/customers/9981004"
+        },
+        "DateIssued": "2026-12-01T00:00:00",
+        "DateTransaction": "2026-12-01T00:00:00",
+        "DateDue": "2026-12-01T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 3600.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T10:29:32.92",
+        "RowVersion": "AAAAA+h3EFo="
+      },
+      {
+        "IssuedInvoiceId": 25620954,
+        "InvoiceType": "P",
+        "Year": 2026,
+        "InvoiceNumber": 1,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-02T00:00:00",
+        "DateTransaction": null,
+        "DateDue": "2027-01-02T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": null,
+        "InvoiceValue": 40000.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T10:29:34.717",
+        "RowVersion": "AAAAA+h3EiQ="
+      },
+      {
+        "IssuedInvoiceId": 25624991,
+        "InvoiceType": "P",
+        "Year": 2026,
+        "InvoiceNumber": 2,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-02T00:00:00",
+        "DateTransaction": null,
+        "DateDue": "2027-01-02T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": null,
+        "InvoiceValue": 60000.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T10:29:36.19",
+        "RowVersion": "AAAAA+h3E54="
+      },
+      {
+        "IssuedInvoiceId": 25625135,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 4,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-02T00:00:00",
+        "DateTransaction": "2026-12-02T00:00:00",
+        "DateDue": "2026-12-02T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 60000.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T10:29:37.837",
+        "RowVersion": "AAAAA+h3FUA="
+      },
+      {
+        "IssuedInvoiceId": 25639793,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 5,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-02T00:00:00",
+        "DateTransaction": "2026-12-02T00:00:00",
+        "DateDue": "2026-12-02T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 1200.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-08T11:00:02.42",
+        "RowVersion": "AAAAA+h+zBY="
+      },
+      {
+        "IssuedInvoiceId": 25698571,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 6,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-05T00:00:00",
+        "DateTransaction": "2026-12-05T00:00:00",
+        "DateDue": "2026-12-05T00:00:00",
+        "Currency": {
+          "ID": 19,
+          "Name": "XXX",
+          "ResourceUrl": "/api/orgs/99835/currencies/19"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 1200.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-05T11:52:09.437",
+        "RowVersion": "AAAAA+dcgoQ="
+      },
+      {
+        "IssuedInvoiceId": 25703152,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 7,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9981004,
+          "Name": "SVEN COMMERCE DOO",
+          "ResourceUrl": "/api/orgs/99835/customers/9981004"
+        },
+        "DateIssued": "2026-12-06T00:00:00",
+        "DateTransaction": "2026-12-06T00:00:00",
+        "DateDue": "2026-12-06T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 1200.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-06T13:28:50.3",
+        "RowVersion": "AAAAA+d+nFc="
+      },
+      {
+        "IssuedInvoiceId": 25729669,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 8,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 10022951,
+          "Name": "VIENTRA SYSTEMS DOO BEOGRAD (ZVEZDARA)",
+          "ResourceUrl": "/api/orgs/99835/customers/10022951"
+        },
+        "DateIssued": "2026-12-07T00:00:00",
+        "DateTransaction": "2026-12-07T00:00:00",
+        "DateDue": "2026-12-07T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 120.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-07T15:34:40.293",
+        "RowVersion": "AAAAA+gnfP8="
+      },
+      {
+        "IssuedInvoiceId": 25729740,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 9,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 10022951,
+          "Name": "VIENTRA SYSTEMS DOO BEOGRAD (ZVEZDARA)",
+          "ResourceUrl": "/api/orgs/99835/customers/10022951"
+        },
+        "DateIssued": "2026-12-07T00:00:00",
+        "DateTransaction": "2026-12-02T00:00:00",
+        "DateDue": "2026-12-07T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 120.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-07T15:36:43.46",
+        "RowVersion": "AAAAA+goSms="
+      },
+      {
+        "IssuedInvoiceId": 25730189,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 10,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 10023597,
+          "Name": "A1 Srbija d.o.o. Beograd",
+          "ResourceUrl": "/api/orgs/99835/customers/10023597"
+        },
+        "DateIssued": "2026-12-07T00:00:00",
+        "DateTransaction": "2026-12-07T00:00:00",
+        "DateDue": "2026-12-07T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 12000.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-07T15:53:20.127",
+        "RowVersion": "AAAAA+gqCA8="
+      },
+      {
+        "IssuedInvoiceId": 25730322,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 11,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 10023639,
+          "Name": "PRIVREDNO DRUŠTVO ZA PRAVNO SOFTVERSKU I IZDAVAČKU DELATNOST PARAGRAF LEX d.o.o. Sremska Kamenica",
+          "ResourceUrl": "/api/orgs/99835/customers/10023639"
+        },
+        "DateIssued": "2026-12-07T00:00:00",
+        "DateTransaction": "2026-12-09T00:00:00",
+        "DateDue": "2026-12-07T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "NeplacanZapadel",
+        "InvoiceValue": 120.0,
+        "PaidValue": 0.0,
+        "RecordDtModified": "2026-12-07T15:57:55.68",
+        "RowVersion": "AAAAA+gqdI4="
+      },
+      {
+        "IssuedInvoiceId": 25760895,
+        "InvoiceType": "R",
+        "Year": 2026,
+        "InvoiceNumber": 12,
+        "Numbering": null,
+        "DocumentNumbering": null,
+        "Customer": {
+          "ID": 9976691,
+          "Name": "Test_Klient",
+          "ResourceUrl": "/api/orgs/99835/customers/9976691"
+        },
+        "DateIssued": "2026-12-08T00:00:00",
+        "DateTransaction": "2026-12-08T00:00:00",
+        "DateDue": "2026-12-15T00:00:00",
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "Analytics": null,
+        "Status": "I",
+        "PaymentStatus": "DelnoPlacanNezapadel",
+        "InvoiceValue": 2160.0,
+        "PaidValue": 1000.0,
+        "RecordDtModified": "2026-12-08T17:29:01.43",
+        "RowVersion": "AAAAA+jRKqw="
+      }
+    ],
+    "TotalRows": 14,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:05:08.842659+00:00",
+    "org_id": "infostream",
+    "method": "GET",
+    "url": "/RS/API/api/currentuser/orgs",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:05:08 GMT",
+      "Connection": "close",
+      "Content-Length": "272"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "Organisation": {
+          "ID": 99835,
+          "Name": "ČEDOMIR ĐORĐEVIĆ PR KONSULTANTSKE AKTIVNOSTI U VEZI S POSLOVANJEM I OSTALIM UPRAVLJANJEM INFOSTREAM.",
+          "ResourceUrl": "/api/orgs/99835"
+        },
+        "APIAccess": "D",
+        "MobileAccess": "N"
+      }
+    ],
+    "TotalRows": 1,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}

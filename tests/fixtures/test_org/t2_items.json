@@ -1,0 +1,131 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:08:03.330935+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/items?PageSize=1000",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:08:02 GMT",
+      "Connection": "close",
+      "Content-Length": "2215"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "ItemId": 13650736,
+        "Title": "test item",
+        "Code": "test-001",
+        "UnitOfMeasurement": "Nos",
+        "MassPerUnit": 0.0,
+        "ItemType": "S",
+        "VatRate": {
+          "ID": 4,
+          "Name": "S",
+          "ResourceUrl": "/api/orgs/99835/vatrates/4"
+        },
+        "Price": 10000.0,
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "RevenueAccountDomestic": {
+          "ID": 284880640,
+          "Name": "Prihodi od prodaje usluga",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880640"
+        },
+        "RevenueAccountOutsideEU": {
+          "ID": 284880644,
+          "Name": "Prihodi od izvršenih usluga na inostranom tržištu",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880644"
+        },
+        "RevenueAccountEU": null,
+        "StocksAccount": null,
+        "Composite": [],
+        "ProductGroup": null,
+        "ClassificationOfProductByActivity": null
+      },
+      {
+        "ItemId": 13653193,
+        "Title": "Konsultantske i operativne usluge u oblasti prodaje industrijske opreme Nov26",
+        "Code": "1126",
+        "UnitOfMeasurement": "kom",
+        "MassPerUnit": 0.0,
+        "ItemType": "S",
+        "VatRate": {
+          "ID": 4,
+          "Name": "S",
+          "ResourceUrl": "/api/orgs/99835/vatrates/4"
+        },
+        "Price": 0.0,
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "RevenueAccountDomestic": {
+          "ID": 284880640,
+          "Name": "Prihodi od prodaje usluga",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880640"
+        },
+        "RevenueAccountOutsideEU": {
+          "ID": 284880644,
+          "Name": "Prihodi od izvršenih usluga na inostranom tržištu",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880644"
+        },
+        "RevenueAccountEU": null,
+        "StocksAccount": null,
+        "Composite": [],
+        "ProductGroup": null,
+        "ClassificationOfProductByActivity": null
+      },
+      {
+        "ItemId": 13676942,
+        "Title": "test_roba",
+        "Code": "test_002",
+        "UnitOfMeasurement": "kom",
+        "MassPerUnit": 0.0,
+        "ItemType": "S",
+        "VatRate": {
+          "ID": 4,
+          "Name": "S",
+          "ResourceUrl": "/api/orgs/99835/vatrates/4"
+        },
+        "Price": 0.0,
+        "Currency": {
+          "ID": 2,
+          "Name": "RSD",
+          "ResourceUrl": "/api/orgs/99835/currencies/2"
+        },
+        "RevenueAccountDomestic": {
+          "ID": 284880640,
+          "Name": "Prihodi od prodaje usluga",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880640"
+        },
+        "RevenueAccountOutsideEU": {
+          "ID": 284880644,
+          "Name": "Prihodi od izvršenih usluga na inostranom tržištu",
+          "ResourceUrl": "/api/orgs/99835/accounts/284880644"
+        },
+        "RevenueAccountEU": null,
+        "StocksAccount": null,
+        "Composite": [],
+        "ProductGroup": null,
+        "ClassificationOfProductByActivity": null
+      }
+    ],
+    "TotalRows": 3,
+    "CurrentPageNumber": 1,
+    "PageSize": 1000
+  }
+}

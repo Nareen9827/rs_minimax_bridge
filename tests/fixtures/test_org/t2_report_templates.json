@@ -1,0 +1,157 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-08T16:07:50.020089+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/report-templates",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Tue, 08 Dec 2026 16:07:49 GMT",
+      "Connection": "close",
+      "Content-Length": "2830"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "ReportTemplateId": 1597066,
+        "Name": "Standardno - Bruto bilans",
+        "DisplayType": "BB",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfx8="
+      },
+      {
+        "ReportTemplateId": 1597065,
+        "Name": "Standardno - DLP -  Obračunski list",
+        "DisplayType": "DOP",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyM="
+      },
+      {
+        "ReportTemplateId": 1597057,
+        "Name": "Standardno - Ispis otvorenih stavki",
+        "DisplayType": "IO",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyY="
+      },
+      {
+        "ReportTemplateId": 1597052,
+        "Name": "Standardno - Izdat račun",
+        "DisplayType": "IR",
+        "Default": "D",
+        "RecordDtModified": "2026-12-01T10:03:59.847",
+        "RowVersion": "AAAAA+UikWA="
+      },
+      {
+        "ReportTemplateId": 1597062,
+        "Name": "Standardno - Izdat račun sa nalogom za plaćanje",
+        "DisplayType": "UP",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfy0="
+      },
+      {
+        "ReportTemplateId": 1597060,
+        "Name": "Standardno - Izdata narudžbina",
+        "DisplayType": "IN",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyU="
+      },
+      {
+        "ReportTemplateId": 1597054,
+        "Name": "Standardno - Knjižno odobrenje",
+        "DisplayType": "DP",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyQ="
+      },
+      {
+        "ReportTemplateId": 1597056,
+        "Name": "Standardno - Multilateralne kompenzacije",
+        "DisplayType": "BK",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyA="
+      },
+      {
+        "ReportTemplateId": 1597058,
+        "Name": "Standardno - Opomena",
+        "DisplayType": "OP",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyg="
+      },
+      {
+        "ReportTemplateId": 1597055,
+        "Name": "Standardno - Otpremnica",
+        "DisplayType": "DO",
+        "Default": "D",
+        "RecordDtModified": "2026-12-01T10:04:06.397",
+        "RowVersion": "AAAAA+UiljY="
+      },
+      {
+        "ReportTemplateId": 1597064,
+        "Name": "Standardno - Plate - platna lista",
+        "DisplayType": "PL",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyk="
+      },
+      {
+        "ReportTemplateId": 1597061,
+        "Name": "Standardno - Potvrda primljene narudžbine",
+        "DisplayType": "PN",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyo="
+      },
+      {
+        "ReportTemplateId": 1597053,
+        "Name": "Standardno - Predračun",
+        "DisplayType": "PR",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfys="
+      },
+      {
+        "ReportTemplateId": 1597063,
+        "Name": "Standardno - Radni nalog",
+        "DisplayType": "DN",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyE="
+      },
+      {
+        "ReportTemplateId": 1597067,
+        "Name": "Standardno - Storno izdatog računa",
+        "DisplayType": "STORNO",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfyw="
+      },
+      {
+        "ReportTemplateId": 1597059,
+        "Name": "Standardno - Zatezne kamate",
+        "DisplayType": "ZO",
+        "Default": "D",
+        "RecordDtModified": "2026-11-30T00:00:00",
+        "RowVersion": "AAAAA+RGfy4="
+      }
+    ],
+    "TotalRows": 16,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}
