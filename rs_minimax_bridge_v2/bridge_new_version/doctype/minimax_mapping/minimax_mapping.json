@@ -1,0 +1,122 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-08 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "erp_doctype",
+  "erp_name",
+  "column_break_mm",
+  "minimax_entity",
+  "minimax_id",
+  "minimax_code",
+  "minimax_name",
+  "minimax_row_version",
+  "last_synced_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "erp_doctype",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "ERPNext DocType",
+   "options": "Customer\nSupplier\nItem\nWarehouse\nMode of Payment\nCurrency\nItem Tax Template",
+   "reqd": 1
+  },
+  {
+   "fieldname": "erp_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "ERPNext Record",
+   "options": "erp_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_mm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "minimax_entity",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Minimax Entity",
+   "options": "Customer\nItem\nWarehouse\nPaymentMethod\nCurrency\nVatRate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "minimax_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Minimax ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "minimax_code",
+   "fieldtype": "Data",
+   "label": "Minimax Code"
+  },
+  {
+   "fieldname": "minimax_name",
+   "fieldtype": "Data",
+   "label": "Minimax Name"
+  },
+  {
+   "fieldname": "minimax_row_version",
+   "fieldtype": "Data",
+   "label": "Minimax RowVersion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_synced_at",
+   "fieldtype": "Datetime",
+   "label": "Last Synced At",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bridge_new_version",
+ "name": "Minimax Mapping",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

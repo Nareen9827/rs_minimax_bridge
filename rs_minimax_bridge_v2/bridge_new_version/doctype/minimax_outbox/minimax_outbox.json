@@ -1,0 +1,193 @@
+{
+ "actions": [],
+ "autoname": "MM-OUT-.YYYY.-.#####",
+ "creation": "2026-12-08 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "reference_doctype",
+  "reference_name",
+  "invoice_type",
+  "is_advance",
+  "column_break_state",
+  "status",
+  "attempts",
+  "max_attempts",
+  "next_retry_at",
+  "minimax_section",
+  "minimax_invoice_id",
+  "minimax_display_number",
+  "column_break_mm",
+  "minimax_row_version",
+  "last_error",
+  "payload_section",
+  "request_payload",
+  "response_payload"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Sales Invoice",
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Reference Document",
+   "options": "reference_doctype",
+   "reqd": 1
+  },
+  {
+   "default": "R",
+   "fieldname": "invoice_type",
+   "fieldtype": "Select",
+   "label": "Minimax Invoice Type",
+   "options": "R\nP"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_advance",
+   "fieldtype": "Check",
+   "label": "Is Advance Invoice"
+  },
+  {
+   "fieldname": "column_break_state",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "QUEUED",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "QUEUED\nDRAFT_CREATED\nISSUED\nFAILED_RETRYABLE\nFAILED_MANUAL\nCANCELLED",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "label": "Attempts",
+   "read_only": 1
+  },
+  {
+   "default": "5",
+   "fieldname": "max_attempts",
+   "fieldtype": "Int",
+   "label": "Max Automatic Attempts"
+  },
+  {
+   "fieldname": "next_retry_at",
+   "fieldtype": "Datetime",
+   "label": "Next Retry At"
+  },
+  {
+   "fieldname": "minimax_section",
+   "fieldtype": "Section Break",
+   "label": "Minimax Result"
+  },
+  {
+   "fieldname": "minimax_invoice_id",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Minimax IssuedInvoiceId",
+   "read_only": 1
+  },
+  {
+   "fieldname": "minimax_display_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax Official Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_mm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "minimax_row_version",
+   "fieldtype": "Data",
+   "label": "Minimax RowVersion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last Error",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "payload_section",
+   "fieldtype": "Section Break",
+   "label": "Payloads"
+  },
+  {
+   "fieldname": "request_payload",
+   "fieldtype": "Code",
+   "label": "Request Payload",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_payload",
+   "fieldtype": "Code",
+   "label": "Response Payload",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bridge_new_version",
+ "name": "Minimax Outbox",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

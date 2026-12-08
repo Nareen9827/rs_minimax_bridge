@@ -1,0 +1,329 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-12-08 17:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "enabled",
+  "allow_write",
+  "column_break_conn",
+  "organisation_id",
+  "organisation_name",
+  "base_url",
+  "token_url",
+  "credentials_section",
+  "username",
+  "password",
+  "column_break_creds",
+  "client_id",
+  "client_secret",
+  "quota_and_sync_section",
+  "daily_quota",
+  "monthly_quota",
+  "background_quota_ratio",
+  "column_break_sync",
+  "sync_payment_status",
+  "payment_source",
+  "payment_mode_of_payment",
+  "sync_received_invoices",
+  "received_invoice_item",
+  "defaults_section",
+  "currency_id",
+  "default_country_id",
+  "default_payment_method_id",
+  "default_warehouse_id",
+  "auto_create_customers",
+  "auto_create_items",
+  "column_break_templates",
+  "issued_invoice_template_id",
+  "proforma_template_id",
+  "advance_template_id",
+  "delivery_note_template_id",
+  "default_numbering_id",
+  "proforma_numbering_id",
+  "advance_numbering_id",
+  "catalog_section",
+  "reference_catalog_json"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "0",
+   "description": "Keep unchecked on initial setup for read-only verification. Enable when ready to create and issue documents in Minimax.",
+   "fieldname": "allow_write",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Allow Write Operations"
+  },
+  {
+   "fieldname": "column_break_conn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Numeric Minimax Organisation ID (use Test Connection to list accessible organisations).",
+   "fieldname": "organisation_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Minimax Organisation ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "organisation_name",
+   "fieldtype": "Data",
+   "label": "Organisation Name",
+   "read_only": 1
+  },
+  {
+   "default": "https://moj.minimax.rs/RS/API",
+   "fieldname": "base_url",
+   "fieldtype": "Data",
+   "label": "API Base URL",
+   "reqd": 1
+  },
+  {
+   "default": "https://moj.minimax.rs/RS/AUT/oauth20/token",
+   "fieldname": "token_url",
+   "fieldtype": "Data",
+   "label": "OAuth2 Token URL",
+   "reqd": 1
+  },
+  {
+   "fieldname": "credentials_section",
+   "fieldtype": "Section Break",
+   "label": "OAuth2 Credentials"
+  },
+  {
+   "fieldname": "username",
+   "fieldtype": "Data",
+   "label": "Minimax Username",
+   "reqd": 1
+  },
+  {
+   "fieldname": "password",
+   "fieldtype": "Password",
+   "label": "Minimax Password",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_creds",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client ID",
+   "reqd": 1
+  },
+  {
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret",
+   "reqd": 1
+  },
+  {
+   "fieldname": "quota_and_sync_section",
+   "fieldtype": "Section Break",
+   "label": "Quotas & Background Sync"
+  },
+  {
+   "default": "1000",
+   "fieldname": "daily_quota",
+   "fieldtype": "Int",
+   "label": "Daily Quota (24h)"
+  },
+  {
+   "default": "20000",
+   "description": "20,000/month averages ~666 requests/day.",
+   "fieldname": "monthly_quota",
+   "fieldtype": "Int",
+   "label": "Monthly Quota"
+  },
+  {
+   "default": "0.7",
+   "description": "Background sync pauses at this fraction of daily quota so headroom remains for issuing invoices.",
+   "fieldname": "background_quota_ratio",
+   "fieldtype": "Float",
+   "label": "Background Quota Cap Ratio"
+  },
+  {
+   "fieldname": "column_break_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "sync_payment_status",
+   "fieldtype": "Check",
+   "label": "Sync Payment Statuses"
+  },
+  {
+   "default": "none",
+   "description": "D5: Select at most one automatic source for Payment Entries to avoid duplicate ledger entries.",
+   "fieldname": "payment_source",
+   "fieldtype": "Select",
+   "label": "Payment Entry Source",
+   "options": "none\nminimax\nbank_statement"
+  },
+  {
+   "depends_on": "eval:doc.payment_source=='minimax'",
+   "fieldname": "payment_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Default Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "default": "1",
+   "fieldname": "sync_received_invoices",
+   "fieldtype": "Check",
+   "label": "Import Received Invoices (Draft Purchase Invoice)"
+  },
+  {
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Non-stock service/expense Item used for the summary line on imported Draft Purchase Invoices.",
+   "fieldname": "received_invoice_item",
+   "fieldtype": "Link",
+   "label": "Received Invoice Summary Item",
+   "options": "Item"
+  },
+  {
+   "fieldname": "defaults_section",
+   "fieldtype": "Section Break",
+   "label": "Minimax Organisation Defaults (Populated from API)"
+  },
+  {
+   "fieldname": "currency_id",
+   "fieldtype": "Int",
+   "label": "Default Currency ID"
+  },
+  {
+   "default": "3",
+   "description": "Minimax Country ID for domestic partners (3 = RS).",
+   "fieldname": "default_country_id",
+   "fieldtype": "Int",
+   "label": "Domestic Country ID"
+  },
+  {
+   "fieldname": "default_payment_method_id",
+   "fieldtype": "Int",
+   "label": "Default Payment Method ID"
+  },
+  {
+   "description": "Leave 0/empty if the organisation does not use warehouses.",
+   "fieldname": "default_warehouse_id",
+   "fieldtype": "Int",
+   "label": "Default Warehouse ID"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_create_customers",
+   "fieldtype": "Check",
+   "label": "Auto-Create Unmapped Customers in Minimax"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_create_items",
+   "fieldtype": "Check",
+   "label": "Auto-Create Unmapped Items in Minimax"
+  },
+  {
+   "fieldname": "column_break_templates",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issued_invoice_template_id",
+   "fieldtype": "Int",
+   "label": "Issued Invoice Report Template ID"
+  },
+  {
+   "fieldname": "proforma_template_id",
+   "fieldtype": "Int",
+   "label": "Proforma Report Template ID"
+  },
+  {
+   "fieldname": "advance_template_id",
+   "fieldtype": "Int",
+   "label": "Advance Invoice Report Template ID"
+  },
+  {
+   "fieldname": "delivery_note_template_id",
+   "fieldtype": "Int",
+   "label": "Otpremnica (Delivery Note) Template ID"
+  },
+  {
+   "description": "Optional. Leave 0/empty if organisation uses default unprefixed numbering.",
+   "fieldname": "default_numbering_id",
+   "fieldtype": "Int",
+   "label": "Issued Invoice Numbering ID"
+  },
+  {
+   "fieldname": "proforma_numbering_id",
+   "fieldtype": "Int",
+   "label": "Proforma Numbering ID"
+  },
+  {
+   "fieldname": "advance_numbering_id",
+   "fieldtype": "Int",
+   "label": "Advance Invoice Numbering ID"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "catalog_section",
+   "fieldtype": "Section Break",
+   "label": "Fetched Minimax Reference Catalogs"
+  },
+  {
+   "fieldname": "reference_catalog_json",
+   "fieldtype": "Code",
+   "label": "Reference Catalog Snapshot (JSON)",
+   "options": "JSON",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 17:45:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bridge_new_version",
+ "name": "Minimax Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "read": 1,
+   "role": "Accounts Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}
