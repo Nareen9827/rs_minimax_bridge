@@ -14,7 +14,7 @@ from frappe.utils import now_datetime
 
 from .minimax.transport import QuotaExceededError
 from .services.inbound import sync_company_received_invoices
-from .services.outbound import process_outbox_entry
+from .services.outbound import process_outbox_entry, process_pending_outbox_batch
 from .services.sync_status import sync_company_invoice_statuses
 
 
@@ -24,20 +24,16 @@ def retry_pending_outbox() -> None:
 	entries = frappe.get_all(
 		"Minimax Outbox",
 		filters={"status": ("in", ["QUEUED", "DRAFT_CREATED", "FAILED_RETRYABLE"])},
-		fields=["name", "status", "next_retry_at", "modified"],
+		fields=["name", "company", "status", "next_retry_at", "modified"],
 		order_by="creation asc",
 		limit_page_length=20,
 	)
-	for row in entries:
-		if row.get("next_retry_at") and row["next_retry_at"] > now:
-			continue
-		try:
-			process_outbox_entry(row["name"])
-		except QuotaExceededError:
-			# Reserve exhausted; try again on next scheduler tick.
-			break
-		except Exception:
-			frappe.log_error(title=f"Minimax Outbox Retry Failed ({row['name']})")
+	process_pending_outbox_batch(
+		entries,
+		now=now,
+		process_fn=process_outbox_entry,
+		log_error_fn=lambda name: frappe.log_error(title=f"Minimax Outbox Retry Failed ({name})"),
+	)
 
 
 def sync_all_payment_statuses() -> None:

@@ -84,6 +84,16 @@ def create_issued_invoice(
 	return created_id
 
 
+def delete_issued_invoice(
+	transport: Transport,
+	issued_invoice_id: int,
+	*,
+	is_background: bool = False,
+) -> None:
+	# Verified in t21_delete_draft.json (HTTP 200, body=[] on Status="O" draft).
+	transport.request("DELETE", f"issuedinvoices/{issued_invoice_id}", is_background=is_background)
+
+
 def issue_invoice(
 	transport: Transport,
 	issued_invoice_id: int,

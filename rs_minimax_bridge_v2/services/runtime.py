@@ -57,6 +57,14 @@ def settings_to_org_defaults(settings_doc: Any) -> OrgDefaults:
 		default_warehouse_id=_opt_pos_int(getattr(settings_doc, "default_warehouse_id", None)),
 		default_payment_method_id=_opt_pos_int(getattr(settings_doc, "default_payment_method_id", None)),
 		default_country_id=_opt_pos_int(getattr(settings_doc, "default_country_id", None)),
+		default_zero_vat_code=(getattr(settings_doc, "default_zero_vat_code", None) or "O").strip().upper(),
+		require_exemption_code_for_zero_vat=bool(
+			getattr(settings_doc, "require_exemption_code_for_zero_vat", 0)
+		),
+		default_forward_to_sef=(getattr(settings_doc, "default_forward_to_sef", None) or "").strip() or None,
+		outbound_mode=(getattr(settings_doc, "outbound_mode", None) or "draft_only").strip().lower()
+		or "draft_only",
+		auto_issue_proforma=bool(getattr(settings_doc, "auto_issue_proforma", 1)),
 	)
 
 

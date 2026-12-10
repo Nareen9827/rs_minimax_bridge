@@ -3,30 +3,107 @@ frappe.ui.form.on("Sales Invoice", {
 		if (frm.doc.docstatus !== 1 || frm.doc.minimax_skip_sync) {
 			return;
 		}
-		if (frm.doc.minimax_id) {
-			frm.add_custom_button(__("Attach Minimax PDF"), () => {
+
+		const syncState = frm.doc.minimax_sync_state;
+		const syncWarning = frm.doc.minimax_sync_warning;
+		if (
+			["Amount Mismatch", "Cancelled in ERPNext (Issued in Minimax)", "Draft Deleted in Minimax"].includes(
+				syncState
+			)
+		) {
+			frm.dashboard.set_headline_alert(
+				__(syncWarning || syncState),
+				"red"
+			);
+		} else if (syncState === "Draft Modified in Minimax") {
+			frm.dashboard.set_headline_alert(
+				__(syncWarning || "Draft was modified in Minimax. Review before issuing."),
+				"orange"
+			);
+		} else if (syncState === "Draft in Minimax" && frm.doc.minimax_id) {
+			frm.dashboard.set_headline_alert(
+				__("Minimax Draft #{0} awaiting accountant review & issue in Minimax.", [frm.doc.minimax_id]),
+				"blue"
+			);
+		}
+
+		if (frm.doc.minimax_id && frm.doc.minimax_status !== "DELETED") {
+			if (frm.doc.minimax_status === "O") {
+				frm.add_custom_button(__("Issue Draft in Minimax"), () => {
+					frappe.confirm(
+						__(
+							"Issuing this invoice in Minimax will assign an official number and "
+							"automatically send an e-Racun to SEF if the customer is configured as Ponudnik. Continue?"
+						),
+						() => {
+							frappe.call({
+								method: "rs_minimax_bridge_v2.services.outbound.issue_minimax_draft_manual",
+								args: { sales_invoice_name: frm.doc.name },
+								freeze: true,
+								freeze_message: __("Issuing draft in Minimax..."),
+							}).then((r) => {
+								if (r.message) {
+									frm.reload_doc();
+									frappe.show_alert({
+										message: __("Issued in Minimax: {0}", [
+											r.message.minimax_display_number || r.message.status,
+										]),
+										indicator: "green",
+									});
+								}
+							});
+						}
+					);
+				}, __("Minimax"));
+			}
+			if (frm.doc.minimax_status === "I") {
+				frm.add_custom_button(__("Attach Minimax PDF"), () => {
+					frappe.call({
+						method: "rs_minimax_bridge_v2.services.outbound.attach_minimax_pdf",
+						args: { sales_invoice_name: frm.doc.name },
+						freeze: true,
+						freeze_message: __("Downloading PDF from Minimax..."),
+					}).then((r) => {
+						if (r.message) {
+							frm.reload_doc();
+							frappe.show_alert({
+								message: __("Attached {0}", [r.message.file_name]),
+								indicator: "green",
+							});
+						}
+					});
+				}, __("Minimax"));
+			}
+			frm.add_custom_button(__("Refresh Minimax Status"), () => {
 				frappe.call({
-					method: "rs_minimax_bridge_v2.services.outbound.attach_minimax_pdf",
+					method: "rs_minimax_bridge_v2.services.outbound.refresh_invoice_status_from_minimax",
 					args: { sales_invoice_name: frm.doc.name },
 					freeze: true,
-					freeze_message: __("Downloading PDF from Minimax..."),
+					freeze_message: __("Refreshing status from Minimax..."),
 				}).then((r) => {
 					if (r.message) {
 						frm.reload_doc();
 						frappe.show_alert({
-							message: __("Attached {0}", [r.message.file_name]),
-							indicator: "green",
+							message: __("Minimax status: {0} / {1}", [
+								r.message.minimax_status || "-",
+								r.message.minimax_payment_status || "-",
+							]),
+							indicator: "blue",
 						});
 					}
 				});
 			}, __("Minimax"));
 		} else {
-			frm.add_custom_button(__("Enqueue Minimax Sync"), () => {
+			const label = frm.doc.minimax_status === "DELETED"
+				? __("Re-send Draft to Minimax")
+				: __("Enqueue Minimax Sync");
+			frm.add_custom_button(label, () => {
 				frappe.call({
 					method: "rs_minimax_bridge_v2.services.outbound.enqueue_sales_invoice_manual",
 					args: { sales_invoice_name: frm.doc.name },
 				}).then((r) => {
 					if (r.message) {
+						frm.reload_doc();
 						frappe.show_alert({
 							message: __("Queued in Minimax Outbox: {0}", [r.message.outbox_name]),
 							indicator: "blue",

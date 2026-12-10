@@ -183,6 +183,16 @@ class IssuedInvoice:
 	row_version: str | None
 	rows: list[IssuedInvoiceRow] = field(default_factory=list)
 	payment_methods: list[IssuedInvoicePaymentMethod] = field(default_factory=list)
+	date_transaction_from: str | None = None
+	date_credit_note: str | None = None
+	invoice_for_period: str | None = None
+	original_document_type: str | None = None
+	original_document_date: str | None = None
+	reverse_reason: str | None = None
+	debit_note: str | None = None
+	debit_note_basis: str | None = None
+	debit_note_basis_date: str | None = None
+	has_einvoice_field: bool = False
 
 	@classmethod
 	def from_dict(cls, data: dict[str, Any]) -> IssuedInvoice:
@@ -223,6 +233,16 @@ class IssuedInvoice:
 				IssuedInvoicePaymentMethod.from_dict(pm)
 				for pm in (data.get("IssuedInvoicePaymentMethods") or [])
 			],
+			date_transaction_from=clean_str(data.get("DateTransactionFrom")),
+			date_credit_note=clean_str(data.get("DateCreditNote")),
+			invoice_for_period=clean_str(data.get("InvoiceForPeriod")),
+			original_document_type=clean_str(data.get("OriginalDocumentType")),
+			original_document_date=clean_str(data.get("OriginalDocumentDate")),
+			reverse_reason=clean_str(data.get("ReverseReason")),
+			debit_note=clean_str(data.get("DebitNote")),
+			debit_note_basis=clean_str(data.get("DebitNoteBasis")),
+			debit_note_basis_date=clean_str(data.get("DebitNoteBasisDate")),
+			has_einvoice_field=("EInvoiceAttachment" in data),
 		)
 
 	@property

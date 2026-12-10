@@ -77,7 +77,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Status",
-   "options": "QUEUED\nDRAFT_CREATED\nISSUED\nFAILED_RETRYABLE\nFAILED_MANUAL\nCANCELLED",
+   "options": "QUEUED\nDRAFT_CREATED\nDRAFT_AWAITING_ISSUE\nISSUED\nFAILED_RETRYABLE\nFAILED_MANUAL\nCANCELLED",
    "reqd": 1
   },
   {

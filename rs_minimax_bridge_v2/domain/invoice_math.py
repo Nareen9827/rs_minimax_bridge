@@ -84,11 +84,14 @@ def summarize_issued_invoice_math(invoice: IssuedInvoice) -> InvoiceMathSummary:
 	adv_gross_f = float(advance_gross.quantize(_CENT, rounding=ROUND_HALF_UP))
 
 	# Advance invoices (e.g. AV-*) report InvoiceValue == 0.0 and full amount in PaidValue / PaymentMethods (AlreadyPaid="D").
+	# Foreign-currency invoices (verified in t20_3a_issue.json, EUR @ 117.15) report Row.Value & PaymentMethods.Amount
+	# in invoice currency (EUR), while InvoiceValue is in domestic currency (RSD).
 	if invoice.payment_status == "Avans":
 		expected_invoice_value = 0.0
 		expected_remaining = reg_gross_f
 	else:
-		expected_invoice_value = reg_gross_f
+		fx_rate = _dec(invoice.exchange_rate) if (invoice.exchange_rate and invoice.exchange_rate != 1.0) else _ONE
+		expected_invoice_value = float((regular_gross * fx_rate).quantize(_CENT, rounding=ROUND_HALF_UP))
 		rem = max(Decimal("0"), regular_gross - advance_gross)
 		expected_remaining = float(rem.quantize(_CENT, rounding=ROUND_HALF_UP))
 
@@ -112,3 +115,32 @@ def reconcile_grand_total(
 		- _dec(minimax_invoice_value).quantize(_CENT, rounding=ROUND_HALF_UP)
 	)
 	return diff <= _dec(tolerance)
+
+
+def expected_minimax_domestic_total(
+	*,
+	base_grand_total: float,
+	is_advance: bool,
+	remote_status: str | None,
+) -> float:
+	"""Return expected Minimax InvoiceValue/draft domestic total for reconciliation.
+
+	Verified in t20_3b_av_v2_issue.json / AV-2026-1: issued advance invoices report
+	InvoiceValue == 0.0, whereas drafts (Status='O') have full row/payment totals.
+	"""
+	if is_advance and remote_status == "I":
+		return 0.0
+	return round2(base_grand_total)
+
+
+def calculate_draft_domestic_total(invoice: IssuedInvoice) -> float | None:
+	"""Compute domestic-currency total of a Minimax IssuedInvoice (draft or issued)."""
+	if invoice.status == "I":
+		return round2(invoice.invoice_value)
+	if invoice.status == "O":
+		if invoice.rows:
+			return summarize_issued_invoice_math(invoice).expected_invoice_value
+		if invoice.payment_methods:
+			return round2(sum(pm.amount_in_domestic_currency for pm in invoice.payment_methods))
+		return None
+	return None

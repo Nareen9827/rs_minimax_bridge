@@ -11,6 +11,7 @@ Single place in the app that performs network I/O:
 
 from __future__ import annotations
 
+import http.client
 import json
 import re
 import time
@@ -40,6 +41,10 @@ class MinimaxError(Exception):
 	"""Base error for Minimax transport."""
 
 
+class MinimaxNetworkError(MinimaxError):
+	"""Raised on transport-level network outages (timeout, DNS, reset, incomplete read)."""
+
+
 class ForbiddenActionError(MinimaxError):
 	"""Raised when attempting an action outside the D3 allowlist."""
 
@@ -50,6 +55,12 @@ class ReadOnlyModeError(MinimaxError):
 
 class QuotaExceededError(MinimaxError):
 	"""Raised when daily or monthly API quota budget is exhausted."""
+
+
+def _clean_error_text(text: str) -> str:
+	cleaned = re.sub(r"(?is)<(style|script)\b[^>]*>.*?</\1>", " ", text)
+	cleaned = re.sub(r"<[^>]+>", " ", cleaned)
+	return re.sub(r"\s+", " ", cleaned).strip()
 
 
 class MinimaxApiError(MinimaxError):
@@ -66,8 +77,22 @@ class MinimaxApiError(MinimaxError):
 		self.url = url
 		self.messages = messages or []
 		self.body = body
-		detail = "; ".join(self.messages) if self.messages else str(mask_secrets(body))[:200]
+		if self.messages:
+			detail = "; ".join(self.messages)
+		elif isinstance(body, str):
+			detail = _clean_error_text(body)[:300]
+		else:
+			detail = str(mask_secrets(body))[:300]
 		super().__init__(f"Minimax API HTTP {status} on {url}: {detail}")
+
+
+def is_transient_outage_error(exc: Exception) -> bool:
+	"""Return True if exception represents a transient server/network outage or quota pause."""
+	if isinstance(exc, (MinimaxNetworkError, QuotaExceededError)):
+		return True
+	if isinstance(exc, MinimaxApiError) and exc.status in (408, 429, 500, 502, 503, 504):
+		return True
+	return False
 
 
 def mask_secrets(value: Any) -> Any:
@@ -301,9 +326,7 @@ def extract_validation_messages(body: Any) -> list[str]:
 	messages: list[str] = []
 	for item in items:
 		if isinstance(item, dict) and item.get("Message"):
-			text = re.sub(r"<[^>]+>", " ", str(item["Message"])).strip()
-			text = re.sub(r"\s+", " ", text)
-			messages.append(text)
+			messages.append(_clean_error_text(str(item["Message"])))
 	return messages
 
 
@@ -319,6 +342,7 @@ class MinimaxHttpTransport:
 		token_cache: TokenCache | None = None,
 		observer: Callable[[TransportLogEvent], None] | None = None,
 		opener: Callable[..., Any] | None = None,
+		sleep_fn: Callable[[float], None] = time.sleep,
 	):
 		self.config = config
 		self.rate_limiter = rate_limiter or InMemoryRateLimiter(config.min_interval_sec)
@@ -330,6 +354,7 @@ class MinimaxHttpTransport:
 		self.token_cache = token_cache or InMemoryTokenCache()
 		self.observer = observer
 		self._urlopen = opener or urllib.request.urlopen
+		self._sleep = sleep_fn
 
 	def _emit_log(self, event: TransportLogEvent) -> None:
 		if self.observer is not None:
@@ -368,8 +393,9 @@ class MinimaxHttpTransport:
 				{k: v for k, v in exc.headers.items() if k.lower() != "set-cookie"} if exc.headers else {}
 			)
 			raw = exc.read() or b""
-		except urllib.error.URLError as exc:
+		except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as exc:
 			duration_ms = int((time.monotonic() - started) * 1000)
+			reason = getattr(exc, "reason", None) or str(exc) or type(exc).__name__
 			self._emit_log(
 				TransportLogEvent(
 					method=method,
@@ -378,10 +404,10 @@ class MinimaxHttpTransport:
 					duration_ms=duration_ms,
 					is_background=is_background,
 					is_token_request=is_token_request,
-					error_message=str(exc.reason),
+					error_message=str(reason)[:300],
 				)
 			)
-			raise MinimaxError(f"Network error calling {url}: {exc.reason}")
+			raise MinimaxNetworkError(f"Network error calling {url}: {reason}")
 
 		duration_ms = int((time.monotonic() - started) * 1000)
 		text = raw.decode("utf-8", errors="replace")
@@ -393,7 +419,12 @@ class MinimaxHttpTransport:
 		err_msg = None
 		if status >= 400:
 			msgs = extract_validation_messages(parsed_body)
-			err_msg = "; ".join(msgs) if msgs else str(mask_secrets(parsed_body))[:300]
+			if msgs:
+				err_msg = "; ".join(msgs)[:300]
+			elif isinstance(parsed_body, str):
+				err_msg = _clean_error_text(str(mask_secrets(parsed_body)))[:300]
+			else:
+				err_msg = str(mask_secrets(parsed_body))[:300]
 
 		self._emit_log(
 			TransportLogEvent(
@@ -408,7 +439,7 @@ class MinimaxHttpTransport:
 		)
 		return TransportResponse(status=status, headers=resp_headers, body=parsed_body, url=url)
 
-	def get_access_token(self, *, force_refresh: bool = False) -> str:
+	def get_access_token(self, *, force_refresh: bool = False, is_background: bool = False) -> str:
 		if not force_refresh:
 			cached = self.token_cache.get()
 			if cached and cached.expires_at > time.time() + 60:
@@ -429,11 +460,16 @@ class MinimaxHttpTransport:
 			self.config.token_url,
 			{"Content-Type": "application/x-www-form-urlencoded", "Accept": "application/json"},
 			form,
-			is_background=False,
+			is_background=is_background,
 			is_token_request=True,
 		)
 		if resp.status != 200 or not isinstance(resp.body, dict) or "access_token" not in resp.body:
-			raise MinimaxApiError(resp.status, self.config.token_url, body="OAuth token request failed")
+			if isinstance(resp.body, str):
+				cleaned = _clean_error_text(resp.body)
+				detail = f"OAuth token request failed: {cleaned[:220]}" if cleaned else "OAuth token request failed"
+			else:
+				detail = "OAuth token request failed"
+			raise MinimaxApiError(resp.status, self.config.token_url, body=detail)
 		expires_in = int(resp.body.get("expires_in") or 3600)
 		new_token = CachedToken(
 			access_token=resp.body["access_token"],
@@ -481,26 +517,35 @@ class MinimaxHttpTransport:
 		if json_body is not None:
 			body_bytes = json.dumps(json_body, ensure_ascii=False).encode("utf-8")
 
-		# Transient 429/5xx retries apply ONLY to idempotent GET requests.
-		# However, a single 401 token-refresh retry is safe and required for ALL methods (GET/POST/PUT).
-		max_transient_attempts = 3 if upper_method == "GET" else 1
+		# Transient 429/5xx/network retries apply ONLY to foreground idempotent GET requests.
+		# Background GETs try once per cron tick to preserve quota; writes NEVER auto-retry.
+		# A single 401 token-refresh retry is safe and required for ALL methods (GET/POST/PUT).
+		max_transient_attempts = 3 if (upper_method == "GET" and not is_background) else 1
 		transient_attempt = 0
 		token_refreshed = False
 
 		while transient_attempt < max_transient_attempts:
-			token = self.get_access_token(force_refresh=token_refreshed)
+			token = self.get_access_token(force_refresh=token_refreshed, is_background=is_background)
 			headers = {"Authorization": f"Bearer {token}", "Accept": "application/json"}
 			if body_bytes is not None:
 				headers["Content-Type"] = "application/json"
 
-			resp = self._raw_http(
-				upper_method,
-				url,
-				headers,
-				body_bytes,
-				is_background=is_background,
-				is_token_request=False,
-			)
+			try:
+				resp = self._raw_http(
+					upper_method,
+					url,
+					headers,
+					body_bytes,
+					is_background=is_background,
+					is_token_request=False,
+				)
+			except MinimaxNetworkError:
+				transient_attempt += 1
+				if transient_attempt < max_transient_attempts:
+					self._sleep(transient_attempt)
+					continue
+				raise
+
 			if resp.status == 401 and not token_refreshed:
 				self.token_cache.clear()
 				token_refreshed = True
@@ -512,7 +557,7 @@ class MinimaxHttpTransport:
 				and resp.status in (429, 500, 502, 503, 504)
 				and transient_attempt < max_transient_attempts
 			):
-				time.sleep(transient_attempt)
+				self._sleep(transient_attempt)
 				continue
 
 			if resp.status >= 400:

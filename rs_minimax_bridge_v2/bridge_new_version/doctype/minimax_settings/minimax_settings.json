@@ -8,6 +8,9 @@
   "company",
   "enabled",
   "allow_write",
+  "outbound_mode",
+  "auto_issue_proforma",
+  "delete_draft_on_cancel",
   "column_break_conn",
   "organisation_id",
   "organisation_name",
@@ -34,6 +37,9 @@
   "default_country_id",
   "default_payment_method_id",
   "default_warehouse_id",
+  "default_zero_vat_code",
+  "require_exemption_code_for_zero_vat",
+  "default_forward_to_sef",
   "auto_create_customers",
   "auto_create_items",
   "column_break_templates",
@@ -71,6 +77,31 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Allow Write Operations"
+  },
+  {
+   "default": "draft_only",
+   "description": "draft_only (Recommended, safe for SEF): creates Minimax Draft (Status=O) on Submit so accountant reviews and issues manually in Minimax. auto_issue: creates and immediately issues (auto-dispatches e-Racun to SEF for Ponudnik customers).",
+   "fieldname": "outbound_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outbound Issue Mode",
+   "options": "draft_only\nauto_issue"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.outbound_mode=='draft_only'",
+   "description": "When Outbound Issue Mode is draft_only, Proforma invoices (P) are still auto-issued immediately (they are never sent to SEF).",
+   "fieldname": "auto_issue_proforma",
+   "fieldtype": "Check",
+   "label": "Auto-Issue Proforma (P) in Draft Mode"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.outbound_mode=='draft_only'",
+   "description": "Automatically delete the unpublished Minimax Draft (Status=O) when the linked Sales Invoice is cancelled in ERPNext.",
+   "fieldname": "delete_draft_on_cancel",
+   "fieldtype": "Check",
+   "label": "Delete Unpublished Minimax Draft on ERPNext Cancel"
   },
   {
    "fieldname": "column_break_conn",
@@ -228,6 +259,29 @@
    "fieldname": "default_warehouse_id",
    "fieldtype": "Int",
    "label": "Default Warehouse ID"
+  },
+  {
+   "default": "O",
+   "description": "Default Minimax VatRate code for 0% VAT lines when no invoice/row override is set: O=Oslobo\u0111eno, N=Neoporezivo, R=Obrnuti obra\u010dun (AE).",
+   "fieldname": "default_zero_vat_code",
+   "fieldtype": "Select",
+   "label": "Default 0% VAT Rate Code",
+   "options": "O\nN\nR"
+  },
+  {
+   "default": "0",
+   "description": "Block submitting/issuing official invoices (R) with 0% VAT lines unless SEF TaxExemptionReasonCode (PDV-RS-...) is set. Recommended for SEF / 2027 PPP PDV.",
+   "fieldname": "require_exemption_code_for_zero_vat",
+   "fieldtype": "Check",
+   "label": "Require SEF Exemption Code on 0% VAT"
+  },
+  {
+   "default": "",
+   "description": "Minimax 'Slanje na SEF' reporting mode for R invoices with VAT. Required on SEF-connected organisations (typically 'Eracun'). Leave empty only if SEF is disabled in Minimax.",
+   "fieldname": "default_forward_to_sef",
+   "fieldtype": "Select",
+   "label": "Default SEF Mode (ForwardToSEF)",
+   "options": "\nEracun\nPosamicno\nZbirno"
   },
   {
    "default": "1",
