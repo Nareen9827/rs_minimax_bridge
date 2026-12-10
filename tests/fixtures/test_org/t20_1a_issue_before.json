@@ -1,0 +1,182 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:40:56.273998+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices/25792115",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:40:55 GMT",
+      "Connection": "close",
+      "Content-Length": "3484"
+    },
+    "note": null
+  },
+  "body": {
+    "IssuedInvoiceId": 25792115,
+    "Year": null,
+    "InvoiceNumber": null,
+    "DocumentNumbering": null,
+    "Customer": {
+      "ID": 9976691,
+      "Name": "Test_Klient",
+      "ResourceUrl": "/api/orgs/99835/customers/9976691"
+    },
+    "DateIssued": "2026-12-09T00:00:00",
+    "DateTransaction": "2026-12-09T00:00:00",
+    "DateTransactionFrom": null,
+    "DateDue": "2026-12-19T00:00:00",
+    "DateCreditNote": null,
+    "BusinessProcess": null,
+    "AddresseeName": "Test_Klient",
+    "AddresseeAddress": "Knez Mihailova 1",
+    "AddresseePostalCode": "11000",
+    "AddresseeCity": "Beograd",
+    "AddresseeCountryName": null,
+    "AddresseeCountry": {
+      "ID": 3,
+      "Name": "RS",
+      "ResourceUrl": "/api/orgs/99835/countries/3"
+    },
+    "AddresseeGLN": null,
+    "RecipientName": null,
+    "RecipientAddress": null,
+    "RecipientPostalCode": null,
+    "RecipientCity": null,
+    "RecipientCountryName": null,
+    "RecipientCountry": null,
+    "RecipientGLN": null,
+    "Rabate": 0.0,
+    "ExchangeRate": 1.0,
+    "DocumentReference": null,
+    "PaymentReference": null,
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/99835/currencies/2"
+    },
+    "Analytic": null,
+    "Document": null,
+    "IssuedInvoiceReportTemplate": {
+      "ID": 1597052,
+      "Name": "Standardno - Izdat račun",
+      "ResourceUrl": "/api/orgs/99835/report-templates/1597052"
+    },
+    "DeliveryNoteReportTemplate": {
+      "ID": 1597055,
+      "Name": "Standardno - Otpremnica",
+      "ResourceUrl": "/api/orgs/99835/report-templates/1597055"
+    },
+    "Status": "O",
+    "DescriptionAbove": "",
+    "DescriptionBelow": "",
+    "DeliveryNoteDescriptionAbove": "",
+    "DeliveryNoteDescriptionBelow": "",
+    "Notes": "PROBE-SEF-1A",
+    "Employee": null,
+    "PricesOnInvoice": "N",
+    "RecurringInvoice": "N",
+    "InvoiceForPeriod": "N",
+    "InvoiceAttachment": null,
+    "EInvoiceAttachment": null,
+    "InvoiceType": "R",
+    "OriginalDocumentType": null,
+    "OriginalDocumentDate": null,
+    "ForwardToCRF": "N",
+    "ForwardToSEF": null,
+    "ReverseReason": null,
+    "OptionalCustumerDataType": null,
+    "OptionalCustumerData": null,
+    "CustomerIDType": null,
+    "CustomerID": null,
+    "PurposeCode": null,
+    "PaymentStatus": "Osnutek",
+    "InvoiceValue": 0.0,
+    "PaidValue": 0.0,
+    "AssociationWithStock": "N",
+    "DebitNote": "N",
+    "DebitNoteBasis": null,
+    "DebitNoteBasisDate": null,
+    "IssuedInvoiceRows": [
+      {
+        "IssuedInvoiceRowId": 56623659,
+        "IssuedInvoice": {
+          "ID": 25792115,
+          "Name": "0",
+          "ResourceUrl": "/api/orgs/99835/issuedinvoices/25792115"
+        },
+        "Item": {
+          "ID": 13676942,
+          "Name": "test_roba",
+          "ResourceUrl": "/api/orgs/99835/items/13676942"
+        },
+        "ItemName": "test_roba",
+        "RowNumber": 1,
+        "ItemCode": "",
+        "SerialNumber": null,
+        "BatchNumber": "",
+        "Description": "",
+        "Quantity": 1.0,
+        "UnitOfMeasurement": "kom",
+        "Mass": 0.0,
+        "Price": 1000.0,
+        "PriceWithVAT": 1200.0,
+        "VATPercent": 20.0,
+        "Discount": 0.0,
+        "DiscountPercent": 0.0,
+        "Value": 1000.0,
+        "VatRate": {
+          "ID": 4,
+          "Name": "S",
+          "ResourceUrl": "/api/orgs/99835/vatrates/4"
+        },
+        "VatRatePercentage": null,
+        "Warehouse": null,
+        "AdditionalWarehouse": null,
+        "TaxFreeValue": 0.0,
+        "TaxExemptionValue": 0.0,
+        "OtherTaxesAndDuties": "N",
+        "VatAccountingType": "3.2",
+        "TaxExemptionReasonCode": null,
+        "Analytic": null,
+        "AdvancePaymentIssuedInvoiceRow": null,
+        "RecordDtModified": "2026-12-09T22:40:29.587",
+        "RowVersion": "AAAAA+mGLPA="
+      }
+    ],
+    "IssuedInvoicePaymentMethods": [
+      {
+        "IssuedInvoicePaymentMethodId": 29975916,
+        "IssuedInvoice": {
+          "ID": 25792115,
+          "Name": "0",
+          "ResourceUrl": "/api/orgs/99835/issuedinvoices/25792115"
+        },
+        "PaymentMethod": {
+          "ID": 630320,
+          "Name": "Tekući račun",
+          "ResourceUrl": "/api/org/99835/paymentMethod/630320"
+        },
+        "IssuedInvoiceCancellation": null,
+        "CashRegister": null,
+        "Revenue": null,
+        "RevenueDate": null,
+        "Amount": 1200.0,
+        "AmountInDomesticCurrency": 1200.0,
+        "AlreadyPaid": "N",
+        "RecordDtModified": "0001-01-01T00:00:00",
+        "RowVersion": null
+      }
+    ],
+    "IssuedInvoiceAdditionalSourceDocument": [],
+    "RecordDtModified": "2026-12-09T22:40:29.587",
+    "RowVersion": "AAAAA+mGLO8="
+  }
+}

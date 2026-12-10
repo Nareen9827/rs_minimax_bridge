@@ -1,0 +1,71 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T22:14:40.757243+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/outbox?PageSize=20",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 22:14:39 GMT",
+      "Connection": "close",
+      "Content-Length": "1044"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "OutboxId": 30889328,
+        "Customer": {
+          "ID": 10040925,
+          "Name": "Test Ponudnik SEF DOO",
+          "ResourceUrl": "/api/orgs/99835/customers/10040925"
+        },
+        "Employee": null,
+        "OutboxDate": "2026-12-09T22:43:13.653",
+        "OutboxType": "IR",
+        "Description": "Izdat račun",
+        "Attachments": [
+          {
+            "OutboxAttachmentId": 185099972,
+            "Outbox": {
+              "ID": 30889328,
+              "Name": "Izdat račun 09.12.2026",
+              "ResourceUrl": "api/orgs/99835/outbox/30889328"
+            },
+            "AttachmentDate": "2026-12-09T22:43:13.737",
+            "AttachmentFileName": "2026-15-Eracun.xml",
+            "AttachmentMimeType": "application/xml",
+            "RecordDtModified": "2026-12-09T22:43:13.737",
+            "RowVersion": "AAAAA+mGNII="
+          },
+          {
+            "OutboxAttachmentId": 185099971,
+            "Outbox": {
+              "ID": 30889328,
+              "Name": "Izdat račun 09.12.2026",
+              "ResourceUrl": "api/orgs/99835/outbox/30889328"
+            },
+            "AttachmentDate": "2026-12-09T22:43:13.653",
+            "AttachmentFileName": "2026-15.pdf",
+            "AttachmentMimeType": "application/pdf",
+            "RecordDtModified": "2026-12-09T22:43:13.653",
+            "RowVersion": "AAAAA+mGNH8="
+          }
+        ],
+        "RecordDtModified": "2026-12-09T22:43:13.77",
+        "RowVersion": "AAAAA+mGNIQ="
+      }
+    ],
+    "TotalRows": 1,
+    "CurrentPageNumber": 1,
+    "PageSize": 20
+  }
+}

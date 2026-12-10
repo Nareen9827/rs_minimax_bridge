@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 from rs_minimax_bridge_v2.domain.inbound_mapper import PurchaseInvoiceDraftSpec
@@ -24,7 +25,14 @@ from rs_minimax_bridge_v2.services.inbound import (
 	run_received_invoices_sync,
 )
 from rs_minimax_bridge_v2.services.masterdata import MasterdataResolver
-from rs_minimax_bridge_v2.services.outbound import OutboxRecord, execute_outbox_step
+from rs_minimax_bridge_v2.services.outbound import (
+	OutboxRecord,
+	execute_outbox_step,
+	extract_invoice_header_pdv_fields,
+	preflight_validate_sales_invoice,
+	resolve_line_pdv_fields,
+	safe_delete_minimax_draft,
+)
 from rs_minimax_bridge_v2.services.sync_status import (
 	LocalInvoiceState,
 	run_issued_invoice_status_sync,
@@ -63,14 +71,29 @@ class _InMemoryMappingStore:
 
 
 class _FakeOutboundRepo:
-	def __init__(self, grand_total: float = 2160.0):
+	def __init__(
+		self,
+		grand_total: float = 2160.0,
+		*,
+		outbound_mode: str = "auto_issue",
+		auto_issue_proforma: bool = True,
+	):
 		self.grand_total = grand_total
+		self.outbound_mode = outbound_mode
+		self.auto_issue_proforma = auto_issue_proforma
 		self.checkpoints: list[int] = []
+		self.draft_awaiting_results: list[tuple[IssuedInvoice, bool]] = []
 		self.issued_results: list[tuple[IssuedInvoice, bool]] = []
 		self.failures: list[tuple[bool, str]] = []
 
 	def build_invoice_input(self, record: OutboxRecord, transport):
-		defaults = OrgDefaults(currency_id=2, issued_invoice_report_template_id=101, default_payment_method_id=401)
+		defaults = OrgDefaults(
+			currency_id=2,
+			issued_invoice_report_template_id=101,
+			default_payment_method_id=401,
+			outbound_mode=self.outbound_mode,
+			auto_issue_proforma=self.auto_issue_proforma,
+		)
 		inv = InvoiceBuildInput(
 			customer_id=501,
 			date_issued="2026-12-08",
@@ -95,6 +118,9 @@ class _FakeOutboundRepo:
 	def checkpoint_draft_created(self, record, *, minimax_invoice_id: int, request_payload_json: str) -> None:
 		self.checkpoints.append(minimax_invoice_id)
 
+	def mark_draft_awaiting_issue(self, record, *, draft: IssuedInvoice, reconciled: bool) -> None:
+		self.draft_awaiting_results.append((draft, reconciled))
+
 	def mark_issued(self, record, *, issued: IssuedInvoice, reconciled: bool) -> None:
 		self.issued_results.append((issued, reconciled))
 
@@ -106,14 +132,23 @@ class _FakeStatusStore:
 	def __init__(self, initial: dict[int, LocalInvoiceState]):
 		self.local = initial
 		self.updates: list[tuple[int, SyncDecision]] = []
+		self.deleted_ids: list[int] = []
 
 	def get_local_invoices_by_minimax_ids(self, minimax_ids: list[int]) -> dict[int, LocalInvoiceState]:
 		return {mid: self.local[mid] for mid in minimax_ids if mid in self.local}
+
+	def get_open_draft_invoices(self) -> list[LocalInvoiceState]:
+		return [st for st in self.local.values() if st.minimax_status == "O"]
 
 	def apply_sync_update(self, local: LocalInvoiceState, remote: IssuedInvoice, decision: SyncDecision) -> None:
 		self.updates.append((local.minimax_id, decision))
 		local.row_version = remote.row_version
 		local.paid_value = decision.paid_value
+		local.minimax_status = remote.status
+
+	def mark_draft_deleted(self, local: LocalInvoiceState) -> None:
+		self.deleted_ids.append(local.minimax_id)
+		local.minimax_status = "DELETED"
 
 
 class _FakeInboundStore:
@@ -332,7 +367,7 @@ class TestServiceWorkflows(unittest.TestCase):
 
 		stats = run_issued_invoice_status_sync(transport=tr, store=store, payment_source="minimax")
 		self.assertEqual(tr.call_count, 1)
-		self.assertEqual(stats, {"checked": 2, "updated": 1, "payment_entries": 1})
+		self.assertEqual(stats, {"checked": 2, "updated": 1, "payment_entries": 1, "drafts_deleted": 0})
 		self.assertEqual(store.updates[0][0], 25760895)
 		self.assertEqual(store.updates[0][1].payment_delta, 1000.0)
 
@@ -349,3 +384,382 @@ class TestServiceWorkflows(unittest.TestCase):
 		second = run_received_invoices_sync(transport=tr, store=store)
 		self.assertEqual(second, {"created": 0, "updated": 0, "skipped": 1})
 		self.assertEqual(tr.call_count, 2)
+
+	def test_pdv_2027_helpers_and_preflight_validation_precedence(self):
+		defaults = OrgDefaults(
+			currency_id=2,
+			issued_invoice_report_template_id=101,
+			default_zero_vat_code="O",
+			require_exemption_code_for_zero_vat=True,
+		)
+		si = SimpleNamespace(
+			posting_date="2027-02-02",
+			due_date="2027-02-12",
+			grand_total=1000.0,
+			minimax_invoice_type="R",
+			minimax_is_advance=0,
+			minimax_forward_to_sef_mode="Eracun",
+			minimax_date_transaction="2027-01-31",
+			minimax_date_transaction_from=None,
+			minimax_zero_vat_code="O",
+			minimax_vat_accounting_type="3.5",
+			minimax_tax_exemption_reason_code="PDV-RS-24-1-1",
+			minimax_document_reference=None,
+			po_no="PO-2027-9",
+			minimax_original_document_type="ON",
+			minimax_original_document_date="2027-01-10",
+			taxes=[],
+			items=[],
+		)
+		row_inherit = SimpleNamespace(item_code="SRV-1", item_name="Service 1", qty=1.0, rate=500.0)
+		row_override = SimpleNamespace(
+			item_code="SRV-2",
+			item_name="Service 2",
+			qty=1.0,
+			rate=500.0,
+			minimax_zero_vat_code="R",
+			minimax_vat_accounting_type="3.7",
+			minimax_tax_exemption_reason_code="PDV-RS-10-2-3",
+		)
+		si.items = [row_inherit, row_override]
+
+		self.assertEqual(resolve_line_pdv_fields(si, row_inherit, defaults), ("O", "3.5", "PDV-RS-24-1-1"))
+		self.assertEqual(resolve_line_pdv_fields(si, row_override, defaults), ("R", "3.7", "PDV-RS-10-2-3"))
+
+		header = extract_invoice_header_pdv_fields(si)
+		self.assertEqual(header["date_issued"], "2027-02-02")
+		self.assertEqual(header["date_transaction"], "2027-01-31")
+		self.assertIsNone(header["date_transaction_from"])
+		self.assertFalse(header["invoice_for_period"])
+		self.assertEqual(header["document_reference"], "PO-2027-9")
+		self.assertEqual(header["original_document_type"], "ON")
+		self.assertEqual(header["original_document_date"], "2027-01-10")
+		self.assertEqual(header["forward_to_sef"], "Eracun")
+
+		settings_strict = SimpleNamespace(
+			currency_id=2,
+			issued_invoice_template_id=101,
+			default_zero_vat_code="O",
+			require_exemption_code_for_zero_vat=1,
+		)
+		self.assertEqual(preflight_validate_sales_invoice(si, settings_strict), [])
+
+		# Setting DateTransactionFrom != DateTransaction on regular R invoice fails local preflight
+		si.minimax_date_transaction_from = "2027-01-01"
+		period_errs = preflight_validate_sales_invoice(si, settings_strict)
+		self.assertTrue(any("credit notes or debit notes" in e for e in period_errs))
+		si.minimax_date_transaction_from = None
+
+		# Missing exemption code on 0% VAT row (non-N) triggers local preflight error
+		si.minimax_tax_exemption_reason_code = None
+		row_missing = SimpleNamespace(item_code="SRV-3", item_name="Service 3", qty=1.0, rate=500.0)
+		si.items = [row_missing]
+		errs = preflight_validate_sales_invoice(si, settings_strict)
+		self.assertEqual(len(errs), 1)
+		self.assertIn("TaxExemptionReasonCode", errs[0])
+
+		# Switching row to 0% VatRate 'N' is allowed without TaxExemptionReasonCode
+		row_missing.minimax_zero_vat_code = "N"
+		self.assertEqual(preflight_validate_sales_invoice(si, settings_strict), [])
+
+	def test_outbound_reconciles_eur_invoice_against_domestic_invoice_value(self):
+		class _EurOutboundRepo(_FakeOutboundRepo):
+			def build_invoice_input(self, record: OutboxRecord, transport):
+				defaults = OrgDefaults(
+					currency_id=2,
+					issued_invoice_report_template_id=101,
+					default_payment_method_id=401,
+					default_forward_to_sef="Eracun",
+				)
+				inv = InvoiceBuildInput(
+					customer_id=501,
+					date_issued="2026-12-09",
+					date_transaction="2026-12-09",
+					date_due="2026-12-19",
+					grand_total=120.0,
+					base_grand_total=14058.0,
+					currency_id=9,
+					exchange_rate=117.15,
+					lines=[
+						InvoiceLineInput(
+							item_id=601,
+							quantity=1.0,
+							price_net=100.0,
+							vat_rate_id=4,
+							vat_percent=20.0,
+						)
+					],
+				)
+				return inv, defaults
+
+		tr = FakeTransport(allow_write=True)
+		tr.register(
+			"POST",
+			"issuedinvoices",
+			[],
+			status=201,
+			headers={"Location": "https://moj.minimax.rs/RS/API/api/orgs/1/issuedinvoices/25792183?id=25792183"},
+		)
+		draft_eur = _load_body("t3_draft.json")
+		draft_eur["IssuedInvoiceId"] = 25792183
+		tr.register("GET", "issuedinvoices/25792183", draft_eur)
+		tr.register("PUT", "issuedinvoices/25792183/actions/issue", _load_body("t20_3a_issue.json"))
+
+		repo = _EurOutboundRepo()
+		rec = OutboxRecord(
+			name="MM-OUT-EUR",
+			company="Test Co",
+			reference_name="SINV-EUR",
+			invoice_type="R",
+			is_advance=False,
+			status="QUEUED",
+			attempts=0,
+			max_attempts=12,
+		)
+		res = execute_outbox_step(rec, repo=repo, transport=tr)
+		self.assertEqual(res.status, "ISSUED")
+		self.assertEqual(res.minimax_display_number, "2026-19")
+		self.assertIsNone(res.last_error)
+		self.assertTrue(repo.issued_results[0][1])  # reconciled == True!
+
+	def test_outbound_pdv_2027_validation_error_fails_manual_with_zero_api_calls(self):
+		class _InvalidPdvRepo(_FakeOutboundRepo):
+			def build_invoice_input(self, record: OutboxRecord, transport):
+				inv, _defaults = super().build_invoice_input(record, transport)
+				strict_defaults = OrgDefaults(
+					currency_id=2,
+					issued_invoice_report_template_id=101,
+					default_payment_method_id=401,
+					require_exemption_code_for_zero_vat=True,
+				)
+				bad_inv = InvoiceBuildInput(
+					customer_id=501,
+					date_issued="2027-01-15",
+					date_transaction="2027-01-15",
+					date_due="2027-01-25",
+					grand_total=1000.0,
+					invoice_type="R",
+					lines=[InvoiceLineInput(item_id=601, quantity=1.0, price_net=1000.0, vat_rate_id=2, vat_percent=0.0)],
+				)
+				return bad_inv, strict_defaults
+
+		tr = FakeTransport(allow_write=True)
+		repo = _InvalidPdvRepo()
+		rec = OutboxRecord(
+			name="MM-OUT-PDV-ERR",
+			company="Test Co",
+			reference_name="SINV-PDV-ERR",
+			invoice_type="R",
+			is_advance=False,
+			status="QUEUED",
+			attempts=0,
+			max_attempts=5,
+		)
+		res = execute_outbox_step(rec, repo=repo, transport=tr)
+		self.assertEqual(res.status, "FAILED_MANUAL")
+		self.assertEqual(tr.call_count, 0)
+		self.assertFalse(repo.failures[0][0])
+		self.assertIn("TaxExemptionReasonCode", res.last_error or "")
+
+	def test_outbound_draft_only_mode_creates_draft_in_2_calls_and_proforma_issues_in_3(self):
+		tr = FakeTransport(allow_write=True)
+		tr.register(
+			"POST",
+			"issuedinvoices",
+			[],
+			status=201,
+			headers={"Location": "https://moj.minimax.rs/RS/API/api/orgs/1/issuedinvoices/25760895?id=25760895"},
+		)
+		tr.register("GET", "issuedinvoices/25760895", _load_body("t3_draft.json"))
+		tr.register("PUT", "issuedinvoices/25760895/actions/issue", _load_body("t4_issue.json"))
+
+		repo = _FakeOutboundRepo(grand_total=2160.0, outbound_mode="draft_only", auto_issue_proforma=True)
+		rec = OutboxRecord(
+			name="MM-OUT-DRAFT",
+			company="Test Co",
+			reference_name="SINV-DRAFT",
+			invoice_type="R",
+			is_advance=False,
+			status="QUEUED",
+			attempts=0,
+			max_attempts=12,
+		)
+		draft_res = execute_outbox_step(rec, repo=repo, transport=tr)
+		self.assertEqual(draft_res.status, "DRAFT_AWAITING_ISSUE")
+		self.assertEqual(draft_res.minimax_row_version, "AAAAA+jQLOs=")
+		self.assertEqual(tr.call_count, 2)  # POST + GET only, 0 PUTs!
+		self.assertEqual(len(repo.draft_awaiting_results), 1)
+		self.assertTrue(repo.draft_awaiting_results[0][1])
+
+		# Calling execute_outbox_step without force_issue must NOT touch Minimax
+		noop_res = execute_outbox_step(draft_res, repo=repo, transport=tr)
+		self.assertEqual(noop_res.status, "DRAFT_AWAITING_ISSUE")
+		self.assertEqual(tr.call_count, 2)
+
+		# Explicit manual issue (force_issue=True) runs GET + PUT -> ISSUED
+		issued_res = execute_outbox_step(draft_res, repo=repo, transport=tr, force_issue=True)
+		self.assertEqual(issued_res.status, "ISSUED")
+		self.assertEqual(issued_res.minimax_display_number, "2026-12")
+		self.assertEqual(tr.call_count, 4)
+
+		# Proforma (P) with auto_issue_proforma=True still auto-issues in 3 calls
+		tr_pf = FakeTransport(allow_write=True)
+		tr_pf.register(
+			"POST",
+			"issuedinvoices",
+			[],
+			status=201,
+			headers={"Location": "https://moj.minimax.rs/RS/API/api/orgs/1/issuedinvoices/25792184?id=25792184"},
+		)
+		pf_draft = _load_body("t3_draft.json")
+		pf_draft["IssuedInvoiceId"] = 25792184
+		pf_draft["InvoiceType"] = "P"
+		tr_pf.register("GET", "issuedinvoices/25792184", pf_draft)
+		tr_pf.register("PUT", "issuedinvoices/25792184/actions/issue", _load_body("t20_3b_pf_issue.json"))
+
+		pf_rec = OutboxRecord(
+			name="MM-OUT-PF",
+			company="Test Co",
+			reference_name="SINV-PF",
+			invoice_type="P",
+			is_advance=False,
+			status="QUEUED",
+			attempts=0,
+			max_attempts=12,
+		)
+		pf_res = execute_outbox_step(pf_rec, repo=repo, transport=tr_pf)
+		self.assertEqual(pf_res.status, "ISSUED")
+		self.assertEqual(tr_pf.call_count, 3)
+
+	def test_safe_delete_minimax_draft_guards_against_issued_and_404(self):
+		# 1) Unpublished draft (Status='O') -> GET + DELETE
+		tr_draft = FakeTransport(allow_write=True)
+		tr_draft.register("GET", "issuedinvoices/25760895", _load_body("t3_draft.json"))
+		tr_draft.register("DELETE", "issuedinvoices/25760895", [])
+		res_del = safe_delete_minimax_draft(tr_draft, 25760895)
+		self.assertEqual(res_del, {"outcome": "deleted"})
+		self.assertEqual([c.method for c in tr_draft.calls], ["GET", "DELETE"])
+
+		# 2) Already issued (Status='I') -> GET only, NEVER DELETE
+		tr_issued = FakeTransport(allow_write=True)
+		tr_issued.register("GET", "issuedinvoices/25760895", _load_body("t4_issued.json"))
+		res_issued = safe_delete_minimax_draft(tr_issued, 25760895)
+		self.assertEqual(res_issued["outcome"], "already_issued")
+		self.assertEqual(res_issued["display_number"], "2026-12")
+		self.assertEqual([c.method for c in tr_issued.calls], ["GET"])
+
+		# 3) Already deleted (404) -> GET only
+		tr_404 = FakeTransport(allow_write=True)
+		tr_404.register("GET", "issuedinvoices/25760895", {"Message": "Not found"}, status=404)
+		res_404 = safe_delete_minimax_draft(tr_404, 25760895)
+		self.assertEqual(res_404, {"outcome": "already_deleted"})
+		self.assertEqual([c.method for c in tr_404.calls], ["GET"])
+
+	def test_status_sync_zero_desync_draft_lifecycle_and_call_counts(self):
+		# Issued list contains 25760895 (paid 1000 of 2160) and another issued row
+		issued_list = _load_body("t6_list_partial.json")
+		extra_issued_id = issued_list["Rows"][0]["IssuedInvoiceId"]
+		if extra_issued_id == 25760895:
+			extra_issued_id = issued_list["Rows"][1]["IssuedInvoiceId"]
+
+		# Draft list contains 2 drafts: untouched (1001) and modified (1002). Draft 1003 was deleted!
+		draft_list = {
+			"Rows": [
+				{
+					"IssuedInvoiceId": 1001,
+					"InvoiceType": "R",
+					"Status": "O",
+					"PaymentStatus": "Osnutek",
+					"InvoiceValue": 0.0,
+					"PaidValue": 0.0,
+					"RowVersion": "VER_UNTOUCHED",
+				},
+				{
+					"IssuedInvoiceId": 1002,
+					"InvoiceType": "R",
+					"Status": "O",
+					"PaymentStatus": "Osnutek",
+					"InvoiceValue": 0.0,
+					"PaidValue": 0.0,
+					"RowVersion": "VER_MODIFIED",
+				},
+			],
+			"TotalRows": 2,
+			"CurrentPageNumber": 1,
+			"PageSize": 100,
+		}
+		modified_draft_detail = _load_body("t3_draft.json")
+		modified_draft_detail["IssuedInvoiceId"] = 1002
+		modified_draft_detail["RowVersion"] = "VER_MODIFIED"
+
+		tr = FakeTransport(allow_write=False)
+		tr.register("GET", "issuedinvoices", issued_list)
+		tr.register("GET", "issuedinvoices", draft_list)
+		tr.register("GET", "issuedinvoices/1002", modified_draft_detail)
+
+		store = _FakeStatusStore(
+			{
+				# Draft issued cleanly in Minimax with matching total -> Synced + PE created
+				25760895: LocalInvoiceState(
+					erp_name="SINV-ISSUED-OK",
+					minimax_id=25760895,
+					row_version="OLD_DRAFT_VER",
+					paid_value=0.0,
+					minimax_status="O",
+					base_grand_total=2160.0,
+				),
+				# Draft issued in Minimax with mismatched total -> Amount Mismatch, 0 PE
+				extra_issued_id: LocalInvoiceState(
+					erp_name="SINV-ISSUED-BAD",
+					minimax_id=extra_issued_id,
+					row_version="OLD_DRAFT_VER_2",
+					paid_value=0.0,
+					minimax_status="O",
+					base_grand_total=99999.0,
+				),
+				# Untouched draft -> 0 detail GETs
+				1001: LocalInvoiceState(
+					erp_name="SINV-DRAFT-OK",
+					minimax_id=1001,
+					row_version="VER_UNTOUCHED",
+					paid_value=0.0,
+					minimax_status="O",
+					base_grand_total=2160.0,
+				),
+				# Modified draft (RowVersion changed, ERPNext total differs from 2160) -> 1 detail GET
+				1002: LocalInvoiceState(
+					erp_name="SINV-DRAFT-MOD",
+					minimax_id=1002,
+					row_version="VER_OLD",
+					paid_value=0.0,
+					minimax_status="O",
+					base_grand_total=3000.0,
+				),
+				# Deleted draft -> missing from both lists -> mark_draft_deleted
+				1003: LocalInvoiceState(
+					erp_name="SINV-DRAFT-DEL",
+					minimax_id=1003,
+					row_version="VER_DEL",
+					paid_value=0.0,
+					minimax_status="O",
+					base_grand_total=1200.0,
+				),
+			}
+		)
+
+		stats = run_issued_invoice_status_sync(transport=tr, store=store, payment_source="minimax")
+		# Exactly 3 calls: GET ?Status=I, GET ?Status=O, GET issuedinvoices/1002 (none for 1001 or 1003!)
+		self.assertEqual(tr.call_count, 3)
+		self.assertEqual(
+			stats,
+			{"checked": 5, "updated": 3, "payment_entries": 1, "drafts_deleted": 1},
+		)
+		self.assertEqual(store.deleted_ids, [1003])
+
+		by_id = {mid: dec for mid, dec in store.updates}
+		self.assertEqual(by_id[25760895].sync_state, "Synced")
+		self.assertTrue(by_id[25760895].should_create_payment_entry)
+		self.assertEqual(by_id[extra_issued_id].sync_state, "Amount Mismatch")
+		self.assertFalse(by_id[extra_issued_id].should_create_payment_entry)
+		self.assertEqual(by_id[1002].sync_state, "Amount Mismatch")
+		self.assertFalse(by_id[1002].reconciled)

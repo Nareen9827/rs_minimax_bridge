@@ -1,0 +1,23 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-10T10:44:03.123380+00:00",
+    "org_id": "99835",
+    "method": "DELETE",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices/25803257",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "2",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Thu, 10 Dec 2026 10:44:02 GMT",
+      "Connection": "close"
+    },
+    "note": "G21 live verification: deleting unpublished Status=O draft"
+  },
+  "body": []
+}

@@ -1,0 +1,193 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:49:13.203169+00:00",
+    "org_id": "99835",
+    "method": "PUT",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices/25792210/actions/issue?rowVersion=AAAAA%2BmGSKM%3D",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "3716",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:49:12 GMT",
+      "Connection": "close"
+    },
+    "note": null
+  },
+  "body": {
+    "ValidationMessages": [],
+    "Data": {
+      "IssuedInvoiceId": 25792210,
+      "Year": 2026,
+      "InvoiceNumber": 20,
+      "DocumentNumbering": null,
+      "Customer": {
+        "ID": 9976691,
+        "Name": "Test_Klient",
+        "ResourceUrl": "/api/orgs/99835/customers/9976691"
+      },
+      "DateIssued": "2026-12-09T00:00:00",
+      "DateTransaction": "2026-12-09T00:00:00",
+      "DateTransactionFrom": null,
+      "DateDue": "2026-12-09T00:00:00",
+      "DateCreditNote": null,
+      "BusinessProcess": null,
+      "AddresseeName": "Test_Klient",
+      "AddresseeAddress": "Knez Mihailova 1",
+      "AddresseePostalCode": "11000",
+      "AddresseeCity": "Beograd",
+      "AddresseeCountryName": null,
+      "AddresseeCountry": {
+        "ID": 3,
+        "Name": "RS",
+        "ResourceUrl": "/api/orgs/99835/countries/3"
+      },
+      "AddresseeGLN": null,
+      "RecipientName": null,
+      "RecipientAddress": null,
+      "RecipientPostalCode": null,
+      "RecipientCity": null,
+      "RecipientCountryName": null,
+      "RecipientCountry": null,
+      "RecipientGLN": null,
+      "Rabate": 0.0,
+      "ExchangeRate": 1.0,
+      "DocumentReference": null,
+      "PaymentReference": "202620",
+      "Currency": {
+        "ID": 2,
+        "Name": "RSD",
+        "ResourceUrl": "/api/orgs/99835/currencies/2"
+      },
+      "Analytic": null,
+      "Document": {
+        "ID": 154832877,
+        "Name": "Izdat račun br:2026-20",
+        "ResourceUrl": "/api/orgs/99835/documents/154832877"
+      },
+      "IssuedInvoiceReportTemplate": {
+        "ID": 1597052,
+        "Name": "Standardno - Izdat račun",
+        "ResourceUrl": "/api/orgs/99835/report-templates/1597052"
+      },
+      "DeliveryNoteReportTemplate": {
+        "ID": 1597055,
+        "Name": "Standardno - Otpremnica",
+        "ResourceUrl": "/api/orgs/99835/report-templates/1597055"
+      },
+      "Status": "I",
+      "DescriptionAbove": "",
+      "DescriptionBelow": "",
+      "DeliveryNoteDescriptionAbove": "",
+      "DeliveryNoteDescriptionBelow": "",
+      "Notes": "PROBE-AV-3B-V2",
+      "Employee": null,
+      "PricesOnInvoice": "N",
+      "RecurringInvoice": "N",
+      "InvoiceForPeriod": "N",
+      "InvoiceAttachment": {
+        "ID": 185100193,
+        "Name": "2026-20.pdf",
+        "ResourceUrl": "/api/orgs/99835/attachments/185100193"
+      },
+      "EInvoiceAttachment": null,
+      "InvoiceType": "R",
+      "OriginalDocumentType": null,
+      "OriginalDocumentDate": null,
+      "ForwardToCRF": "N",
+      "ForwardToSEF": "Eracun",
+      "ReverseReason": null,
+      "OptionalCustumerDataType": null,
+      "OptionalCustumerData": null,
+      "CustomerIDType": null,
+      "CustomerID": null,
+      "PurposeCode": null,
+      "PaymentStatus": "Avans",
+      "InvoiceValue": 0.0,
+      "PaidValue": 0.0,
+      "AssociationWithStock": "N",
+      "DebitNote": "N",
+      "DebitNoteBasis": null,
+      "DebitNoteBasisDate": null,
+      "IssuedInvoiceRows": [
+        {
+          "IssuedInvoiceRowId": 56623846,
+          "IssuedInvoice": {
+            "ID": 25792210,
+            "Name": "2026-20",
+            "ResourceUrl": "/api/orgs/99835/issuedinvoices/25792210"
+          },
+          "Item": {
+            "ID": 13689169,
+            "Name": "Avans test",
+            "ResourceUrl": "/api/orgs/99835/items/13689169"
+          },
+          "ItemName": "Avans test",
+          "RowNumber": 1,
+          "ItemCode": "",
+          "SerialNumber": null,
+          "BatchNumber": "",
+          "Description": "",
+          "Quantity": 1.0,
+          "UnitOfMeasurement": "kom",
+          "Mass": 0.0,
+          "Price": 500.0,
+          "PriceWithVAT": 600.0,
+          "VATPercent": 20.0,
+          "Discount": 0.0,
+          "DiscountPercent": 0.0,
+          "Value": 500.0,
+          "VatRate": {
+            "ID": 4,
+            "Name": "S",
+            "ResourceUrl": "/api/orgs/99835/vatrates/4"
+          },
+          "VatRatePercentage": null,
+          "Warehouse": null,
+          "AdditionalWarehouse": null,
+          "TaxFreeValue": 0.0,
+          "TaxExemptionValue": 0.0,
+          "OtherTaxesAndDuties": "N",
+          "VatAccountingType": "3.9",
+          "TaxExemptionReasonCode": null,
+          "Analytic": null,
+          "AdvancePaymentIssuedInvoiceRow": null,
+          "RecordDtModified": "2026-12-09T22:48:51.843",
+          "RowVersion": "AAAAA+mGSKQ="
+        }
+      ],
+      "IssuedInvoicePaymentMethods": [
+        {
+          "IssuedInvoicePaymentMethodId": 29976021,
+          "IssuedInvoice": {
+            "ID": 25792210,
+            "Name": "2026-20",
+            "ResourceUrl": "/api/orgs/99835/issuedinvoices/25792210"
+          },
+          "PaymentMethod": {
+            "ID": 630320,
+            "Name": "Tekući račun",
+            "ResourceUrl": "/api/org/99835/paymentMethod/630320"
+          },
+          "IssuedInvoiceCancellation": null,
+          "CashRegister": null,
+          "Revenue": null,
+          "RevenueDate": null,
+          "Amount": 600.0,
+          "AmountInDomesticCurrency": 600.0,
+          "AlreadyPaid": "D",
+          "RecordDtModified": "0001-01-01T00:00:00",
+          "RowVersion": null
+        }
+      ],
+      "IssuedInvoiceAdditionalSourceDocument": [],
+      "RecordDtModified": "2026-12-09T22:49:13.027",
+      "RowVersion": "AAAAA+mGSdY="
+    }
+  }
+}

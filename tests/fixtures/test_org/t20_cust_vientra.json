@@ -1,0 +1,57 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:39:42.257818+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/customers/10022951",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:39:41 GMT",
+      "Connection": "close",
+      "Content-Length": "747"
+    },
+    "note": null
+  },
+  "body": {
+    "CustomerId": 10022951,
+    "Code": null,
+    "Name": "VIENTRA SYSTEMS DOO BEOGRAD (ZVEZDARA)",
+    "Address": "VLADISLAVA BAJČEVIĆA 1",
+    "PostalCode": "11050",
+    "City": "Beograd - Zvezdara",
+    "Country": {
+      "ID": 3,
+      "Name": "RS",
+      "ResourceUrl": "/api/orgs/99835/countries/3"
+    },
+    "CountryName": null,
+    "TaxNumber": "115741951",
+    "RegistrationNumber": "22310232",
+    "VATIdentificationNumber": null,
+    "SubjectToVAT": "D",
+    "ConsiderCountryForBookkeeping": "N",
+    "Currency": {
+      "ID": 2,
+      "Name": "RSD",
+      "ResourceUrl": "/api/orgs/99835/currencies/2"
+    },
+    "ExpirationDays": 0,
+    "RebatePercent": 0.0,
+    "WebSiteURL": null,
+    "EInvoiceIssuing": "SeNePripravlja",
+    "InternalCustomerNumber": "",
+    "GLN": null,
+    "BudgetUserNumber": null,
+    "Usage": "D",
+    "AssociationType": null,
+    "RecordDtModified": "2026-12-07T15:32:52.327",
+    "RowVersion": "AAAAA+gnPbY="
+  }
+}

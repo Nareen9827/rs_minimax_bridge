@@ -1,0 +1,854 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:39:40.833958+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835/currencies?PageSize=200",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:39:40 GMT",
+      "Connection": "close",
+      "Content-Length": "9162"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "CurrencyId": 19,
+        "Code": "XXX",
+        "Name": "-"
+      },
+      {
+        "CurrencyId": 98,
+        "Code": "MMK",
+        "Name": "Kiat "
+      },
+      {
+        "CurrencyId": 43,
+        "Code": "BIF",
+        "Name": "Burundski franak "
+      },
+      {
+        "CurrencyId": 72,
+        "Code": "KHR",
+        "Name": "Rijal "
+      },
+      {
+        "CurrencyId": 24,
+        "Code": "DZD",
+        "Name": "Alžirski dinar "
+      },
+      {
+        "CurrencyId": 5,
+        "Code": "CAD",
+        "Name": "Kanadski dolar "
+      },
+      {
+        "CurrencyId": 144,
+        "Code": "CVE",
+        "Name": "Zelenortski eskudo "
+      },
+      {
+        "CurrencyId": 71,
+        "Code": "KYD",
+        "Name": "Kajmanski dolar "
+      },
+      {
+        "CurrencyId": 127,
+        "Code": "LKR",
+        "Name": "Rupija Šri Lanke "
+      },
+      {
+        "CurrencyId": 46,
+        "Code": "CLP",
+        "Name": "Čileanski pezos "
+      },
+      {
+        "CurrencyId": 148,
+        "Code": "CNY",
+        "Name": "Juan "
+      },
+      {
+        "CurrencyId": 77,
+        "Code": "COP",
+        "Name": "Kolumbijski pezos "
+      },
+      {
+        "CurrencyId": 78,
+        "Code": "KMF",
+        "Name": "Komorski franak "
+      },
+      {
+        "CurrencyId": 81,
+        "Code": "CRC",
+        "Name": "Kostarinkanski kolon "
+      },
+      {
+        "CurrencyId": 11,
+        "Code": "HRK",
+        "Name": "Hrvatska kuna "
+      },
+      {
+        "CurrencyId": 83,
+        "Code": "CUP",
+        "Name": "Kubanski pezos "
+      },
+      {
+        "CurrencyId": 7,
+        "Code": "CZK",
+        "Name": "Češka kruna "
+      },
+      {
+        "CurrencyId": 8,
+        "Code": "DKK",
+        "Name": "Danska kruna "
+      },
+      {
+        "CurrencyId": 47,
+        "Code": "DOP",
+        "Name": "Dominikanski pezos "
+      },
+      {
+        "CurrencyId": 115,
+        "Code": "SVC",
+        "Name": "El Salvadorski kolon "
+      },
+      {
+        "CurrencyId": 51,
+        "Code": "ETB",
+        "Name": "Etiopski bir "
+      },
+      {
+        "CurrencyId": 50,
+        "Code": "ERN",
+        "Name": "Nakfa "
+      },
+      {
+        "CurrencyId": 52,
+        "Code": "FKP",
+        "Name": "Foklandska funta "
+      },
+      {
+        "CurrencyId": 53,
+        "Code": "FJD",
+        "Name": "Fidži dolar "
+      },
+      {
+        "CurrencyId": 48,
+        "Code": "DJF",
+        "Name": "Džibutski franak "
+      },
+      {
+        "CurrencyId": 55,
+        "Code": "GMD",
+        "Name": "Dalasi "
+      },
+      {
+        "CurrencyId": 57,
+        "Code": "GIP",
+        "Name": "Gibraltarska funta "
+      },
+      {
+        "CurrencyId": 27,
+        "Code": "ARS",
+        "Name": "Argentinski pezos "
+      },
+      {
+        "CurrencyId": 60,
+        "Code": "GTQ",
+        "Name": "Kecal "
+      },
+      {
+        "CurrencyId": 61,
+        "Code": "GNF",
+        "Name": "Gvinejski franak "
+      },
+      {
+        "CurrencyId": 59,
+        "Code": "GYD",
+        "Name": "Gvajana dolar "
+      },
+      {
+        "CurrencyId": 62,
+        "Code": "HTG",
+        "Name": "Gurd "
+      },
+      {
+        "CurrencyId": 63,
+        "Code": "HNL",
+        "Name": "Lempira "
+      },
+      {
+        "CurrencyId": 154,
+        "Code": "HKD",
+        "Name": "Hongkong dolar"
+      },
+      {
+        "CurrencyId": 12,
+        "Code": "HUF",
+        "Name": "Mađarska forinta "
+      },
+      {
+        "CurrencyId": 156,
+        "Code": "ISK",
+        "Name": "Islandska kruna"
+      },
+      {
+        "CurrencyId": 64,
+        "Code": "INR",
+        "Name": "Indijska rupija "
+      },
+      {
+        "CurrencyId": 4,
+        "Code": "AUD",
+        "Name": "Australijski dolar "
+      },
+      {
+        "CurrencyId": 155,
+        "Code": "IDR",
+        "Name": "Indonežanska rupija"
+      },
+      {
+        "CurrencyId": 66,
+        "Code": "IRR",
+        "Name": "Iranski rijal "
+      },
+      {
+        "CurrencyId": 65,
+        "Code": "IQD",
+        "Name": "Irački dinar "
+      },
+      {
+        "CurrencyId": 67,
+        "Code": "ILS",
+        "Name": "Novi izraelski šekel "
+      },
+      {
+        "CurrencyId": 68,
+        "Code": "JMD",
+        "Name": "Jamajčanski dolar "
+      },
+      {
+        "CurrencyId": 13,
+        "Code": "JPY",
+        "Name": "Japanski jen "
+      },
+      {
+        "CurrencyId": 74,
+        "Code": "KZT",
+        "Name": "Tendže "
+      },
+      {
+        "CurrencyId": 70,
+        "Code": "JOD",
+        "Name": "Jordanski dinar "
+      },
+      {
+        "CurrencyId": 75,
+        "Code": "KES",
+        "Name": "Kenijski šiling "
+      },
+      {
+        "CurrencyId": 80,
+        "Code": "KPW",
+        "Name": "Severnokorejski von "
+      },
+      {
+        "CurrencyId": 157,
+        "Code": "KRW",
+        "Name": "Južnokorejski von"
+      },
+      {
+        "CurrencyId": 82,
+        "Code": "KWD",
+        "Name": "Kuvajtski dinar "
+      },
+      {
+        "CurrencyId": 76,
+        "Code": "KGS",
+        "Name": "Som "
+      },
+      {
+        "CurrencyId": 84,
+        "Code": "LAK",
+        "Name": "Kip "
+      },
+      {
+        "CurrencyId": 86,
+        "Code": "LBP",
+        "Name": "Libanska funta "
+      },
+      {
+        "CurrencyId": 85,
+        "Code": "LSL",
+        "Name": "Loti "
+      },
+      {
+        "CurrencyId": 87,
+        "Code": "LRD",
+        "Name": "Liberijski dolar "
+      },
+      {
+        "CurrencyId": 88,
+        "Code": "LYD",
+        "Name": "Libijski dinar "
+      },
+      {
+        "CurrencyId": 31,
+        "Code": "BSD",
+        "Name": "Bahamski dolar "
+      },
+      {
+        "CurrencyId": 89,
+        "Code": "MOP",
+        "Name": "Petaka "
+      },
+      {
+        "CurrencyId": 92,
+        "Code": "MWK",
+        "Name": "Kvača "
+      },
+      {
+        "CurrencyId": 158,
+        "Code": "MYR",
+        "Name": "Malezijski ringit"
+      },
+      {
+        "CurrencyId": 93,
+        "Code": "MVR",
+        "Name": "Maldivska rupija "
+      },
+      {
+        "CurrencyId": 96,
+        "Code": "MRO",
+        "Name": "Uglja "
+      },
+      {
+        "CurrencyId": 32,
+        "Code": "BHD",
+        "Name": "Bahreinski dinar "
+      },
+      {
+        "CurrencyId": 95,
+        "Code": "MUR",
+        "Name": "Mauricijska rupija "
+      },
+      {
+        "CurrencyId": 97,
+        "Code": "MXN",
+        "Name": "Meksički pezos "
+      },
+      {
+        "CurrencyId": 100,
+        "Code": "MNT",
+        "Name": "Tugrik "
+      },
+      {
+        "CurrencyId": 99,
+        "Code": "MDL",
+        "Name": "Moldavski lej "
+      },
+      {
+        "CurrencyId": 33,
+        "Code": "BDT",
+        "Name": "Taka "
+      },
+      {
+        "CurrencyId": 94,
+        "Code": "MAD",
+        "Name": "Marokanski dirham "
+      },
+      {
+        "CurrencyId": 28,
+        "Code": "AMD",
+        "Name": "Jermenijski dram "
+      },
+      {
+        "CurrencyId": 107,
+        "Code": "OMR",
+        "Name": "Omanski rijal "
+      },
+      {
+        "CurrencyId": 102,
+        "Code": "NAD",
+        "Name": "Namibija dolar "
+      },
+      {
+        "CurrencyId": 34,
+        "Code": "BBD",
+        "Name": "Barbadoski dolar "
+      },
+      {
+        "CurrencyId": 103,
+        "Code": "NPR",
+        "Name": "Nepalska rupija "
+      },
+      {
+        "CurrencyId": 106,
+        "Code": "ANG",
+        "Name": "Holandskoantilski gulden "
+      },
+      {
+        "CurrencyId": 29,
+        "Code": "AWG",
+        "Name": "Arubijski gulden "
+      },
+      {
+        "CurrencyId": 139,
+        "Code": "VUV",
+        "Name": "Vatu "
+      },
+      {
+        "CurrencyId": 153,
+        "Code": "NZD",
+        "Name": "Novozelandski dolar"
+      },
+      {
+        "CurrencyId": 105,
+        "Code": "NIO",
+        "Name": "Kordoba oro "
+      },
+      {
+        "CurrencyId": 104,
+        "Code": "NGN",
+        "Name": "Naira "
+      },
+      {
+        "CurrencyId": 166,
+        "Code": "EEK",
+        "Name": "Estonska kruna"
+      },
+      {
+        "CurrencyId": 167,
+        "Code": "LTL",
+        "Name": "Litvanski litas "
+      },
+      {
+        "CurrencyId": 168,
+        "Code": "MTL",
+        "Name": "Malteška lira "
+      },
+      {
+        "CurrencyId": 14,
+        "Code": "NOK",
+        "Name": "Norveška kruna "
+      },
+      {
+        "CurrencyId": 108,
+        "Code": "PKR",
+        "Name": "Pakistanska rupija "
+      },
+      {
+        "CurrencyId": 109,
+        "Code": "PAB",
+        "Name": "Balboa "
+      },
+      {
+        "CurrencyId": 110,
+        "Code": "PGK",
+        "Name": "Kina "
+      },
+      {
+        "CurrencyId": 38,
+        "Code": "BMD",
+        "Name": "Bermudski dolar "
+      },
+      {
+        "CurrencyId": 111,
+        "Code": "PYG",
+        "Name": "Gvarani "
+      },
+      {
+        "CurrencyId": 112,
+        "Code": "PEN",
+        "Name": "Nuevo sol "
+      },
+      {
+        "CurrencyId": 159,
+        "Code": "PHP",
+        "Name": "Filipinski pezos"
+      },
+      {
+        "CurrencyId": 73,
+        "Code": "QAR",
+        "Name": "Katarski rijal "
+      },
+      {
+        "CurrencyId": 44,
+        "Code": "BTN",
+        "Name": "Ngultrum "
+      },
+      {
+        "CurrencyId": 147,
+        "Code": "RUB",
+        "Name": "Ruska rublja "
+      },
+      {
+        "CurrencyId": 113,
+        "Code": "RWF",
+        "Name": "Ruandski franak "
+      },
+      {
+        "CurrencyId": 114,
+        "Code": "SHP",
+        "Name": "Svete Jelene funta "
+      },
+      {
+        "CurrencyId": 117,
+        "Code": "STD",
+        "Name": "Dobra "
+      },
+      {
+        "CurrencyId": 40,
+        "Code": "BOB",
+        "Name": "Bolivijano "
+      },
+      {
+        "CurrencyId": 118,
+        "Code": "SAR",
+        "Name": "Saudjski rial "
+      },
+      {
+        "CurrencyId": 119,
+        "Code": "SCR",
+        "Name": "Sejšelska rupija "
+      },
+      {
+        "CurrencyId": 120,
+        "Code": "SLL",
+        "Name": "Leone "
+      },
+      {
+        "CurrencyId": 160,
+        "Code": "SGD",
+        "Name": "Singapurski dolar"
+      },
+      {
+        "CurrencyId": 17,
+        "Code": "SKK",
+        "Name": "Slovačka kruna "
+      },
+      {
+        "CurrencyId": 141,
+        "Code": "VND",
+        "Name": "Dong "
+      },
+      {
+        "CurrencyId": 3,
+        "Code": "SIT",
+        "Name": "Tolar "
+      },
+      {
+        "CurrencyId": 123,
+        "Code": "SOS",
+        "Name": "Somalijski šiling "
+      },
+      {
+        "CurrencyId": 161,
+        "Code": "ZAR",
+        "Name": "Južnoafrički rand"
+      },
+      {
+        "CurrencyId": 145,
+        "Code": "ZWD",
+        "Name": "Zimbabveanski dolar "
+      },
+      {
+        "CurrencyId": 39,
+        "Code": "BWP",
+        "Name": "Pula "
+      },
+      {
+        "CurrencyId": 163,
+        "Code": "SSP",
+        "Name": "Južnosudanska funta"
+      },
+      {
+        "CurrencyId": 126,
+        "Code": "SZL",
+        "Name": "Lilangeni "
+      },
+      {
+        "CurrencyId": 16,
+        "Code": "SEK",
+        "Name": "Švedska kruna "
+      },
+      {
+        "CurrencyId": 6,
+        "Code": "CHF",
+        "Name": "Švajcarski franak "
+      },
+      {
+        "CurrencyId": 121,
+        "Code": "SYP",
+        "Name": "Sirijska funta "
+      },
+      {
+        "CurrencyId": 152,
+        "Code": "THB",
+        "Name": "Tajski baht"
+      },
+      {
+        "CurrencyId": 131,
+        "Code": "TOP",
+        "Name": "Paanga "
+      },
+      {
+        "CurrencyId": 132,
+        "Code": "TTD",
+        "Name": "Trinidiad i Tobago dolar "
+      },
+      {
+        "CurrencyId": 143,
+        "Code": "AED",
+        "Name": "UAE dirham "
+      },
+      {
+        "CurrencyId": 133,
+        "Code": "TND",
+        "Name": "Tuniski dinar "
+      },
+      {
+        "CurrencyId": 134,
+        "Code": "TMM",
+        "Name": "Manat "
+      },
+      {
+        "CurrencyId": 23,
+        "Code": "ALL",
+        "Name": "Lek "
+      },
+      {
+        "CurrencyId": 135,
+        "Code": "UGX",
+        "Name": "Ugandski šiling "
+      },
+      {
+        "CurrencyId": 91,
+        "Code": "MKD",
+        "Name": "Denar "
+      },
+      {
+        "CurrencyId": 49,
+        "Code": "EGP",
+        "Name": "Egipatska funta "
+      },
+      {
+        "CurrencyId": 10,
+        "Code": "GBP",
+        "Name": "Funta sterlinga "
+      },
+      {
+        "CurrencyId": 130,
+        "Code": "TZS",
+        "Name": "Tanzanijski šiling "
+      },
+      {
+        "CurrencyId": 35,
+        "Code": "BZD",
+        "Name": "Beliski dolar "
+      },
+      {
+        "CurrencyId": 18,
+        "Code": "USD",
+        "Name": "Američki dolar "
+      },
+      {
+        "CurrencyId": 137,
+        "Code": "UYU",
+        "Name": "Urugvajski pezos "
+      },
+      {
+        "CurrencyId": 138,
+        "Code": "UZS",
+        "Name": "Uzbekistanski sum "
+      },
+      {
+        "CurrencyId": 140,
+        "Code": "VEB",
+        "Name": "Boliviar "
+      },
+      {
+        "CurrencyId": 116,
+        "Code": "WST",
+        "Name": "Tala "
+      },
+      {
+        "CurrencyId": 69,
+        "Code": "YER",
+        "Name": "Jermenski rial "
+      },
+      {
+        "CurrencyId": 142,
+        "Code": "ZMK",
+        "Name": "Kvača "
+      },
+      {
+        "CurrencyId": 122,
+        "Code": "SBD",
+        "Name": "Dolar solomonskih ostrva "
+      },
+      {
+        "CurrencyId": 129,
+        "Code": "TWD",
+        "Name": "Novi tajvanski dolar "
+      },
+      {
+        "CurrencyId": 162,
+        "Code": "TMT",
+        "Name": "Turkmenistanski manat"
+      },
+      {
+        "CurrencyId": 56,
+        "Code": "GHS",
+        "Name": "Ganski sedi "
+      },
+      {
+        "CurrencyId": 164,
+        "Code": "VEF",
+        "Name": "Venezuelski Bolivar Fuerte"
+      },
+      {
+        "CurrencyId": 124,
+        "Code": "SDG",
+        "Name": "Sudanska funta "
+      },
+      {
+        "CurrencyId": 2,
+        "Code": "RSD",
+        "Name": "Srpski dinar"
+      },
+      {
+        "CurrencyId": 101,
+        "Code": "MZN",
+        "Name": "Metikal "
+      },
+      {
+        "CurrencyId": 30,
+        "Code": "AZN",
+        "Name": "Azerbejdžanski manat "
+      },
+      {
+        "CurrencyId": 150,
+        "Code": "RON",
+        "Name": "Novi romunski lev"
+      },
+      {
+        "CurrencyId": 151,
+        "Code": "TRY",
+        "Name": "Turska lira"
+      },
+      {
+        "CurrencyId": 45,
+        "Code": "XAF",
+        "Name": "CFA franak B.EAS "
+      },
+      {
+        "CurrencyId": 26,
+        "Code": "XCD",
+        "Name": "stočnokaripski dolar "
+      },
+      {
+        "CurrencyId": 37,
+        "Code": "XOF",
+        "Name": "CFA franak BCEAO "
+      },
+      {
+        "CurrencyId": 54,
+        "Code": "XPF",
+        "Name": "CFP frank "
+      },
+      {
+        "CurrencyId": 42,
+        "Code": "BND",
+        "Name": "Brunejski dolar "
+      },
+      {
+        "CurrencyId": 165,
+        "Code": "ZMW",
+        "Name": "Zambijski kvač?"
+      },
+      {
+        "CurrencyId": 125,
+        "Code": "SRD",
+        "Name": "Surinamski dolar "
+      },
+      {
+        "CurrencyId": 90,
+        "Code": "MGA",
+        "Name": "Malagaški franak "
+      },
+      {
+        "CurrencyId": 22,
+        "Code": "AFN",
+        "Name": "Afgan "
+      },
+      {
+        "CurrencyId": 128,
+        "Code": "TJS",
+        "Name": "Somoni "
+      },
+      {
+        "CurrencyId": 25,
+        "Code": "AOA",
+        "Name": "Kvanza "
+      },
+      {
+        "CurrencyId": 36,
+        "Code": "BYR",
+        "Name": "Beloruska rublja "
+      },
+      {
+        "CurrencyId": 146,
+        "Code": "BGN",
+        "Name": "Lev "
+      },
+      {
+        "CurrencyId": 79,
+        "Code": "CDF",
+        "Name": "Franak Dem.Rep. Kongo "
+      },
+      {
+        "CurrencyId": 20,
+        "Code": "BAM",
+        "Name": "Konvertibilna marka "
+      },
+      {
+        "CurrencyId": 9,
+        "Code": "EUR",
+        "Name": "Evro "
+      },
+      {
+        "CurrencyId": 136,
+        "Code": "UAH",
+        "Name": "Grivna "
+      },
+      {
+        "CurrencyId": 58,
+        "Code": "GEL",
+        "Name": "Lari "
+      },
+      {
+        "CurrencyId": 15,
+        "Code": "PLN",
+        "Name": "Poljski zlot "
+      },
+      {
+        "CurrencyId": 41,
+        "Code": "BRL",
+        "Name": "Brazilski real "
+      }
+    ],
+    "TotalRows": 165,
+    "CurrentPageNumber": 1,
+    "PageSize": 200
+  }
+}

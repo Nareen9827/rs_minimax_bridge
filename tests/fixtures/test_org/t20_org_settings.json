@@ -1,0 +1,45 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T22:14:46.294390+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/orgs/99835",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 22:14:46 GMT",
+      "Connection": "close",
+      "Content-Length": "550"
+    },
+    "note": null
+  },
+  "body": {
+    "OrganisationId": 99835,
+    "Title": "ČEDOMIR ĐORĐEVIĆ PR KONSULTANTSKE AKTIVNOSTI U VEZI S POSLOVANJEM I OSTALIM UPRAVLJANJEM INFOSTREAM.",
+    "Address": "VLADISLAVA BAJČEVIĆA 1",
+    "PostalCode": "11160",
+    "City": "Beograd",
+    "Country": {
+      "ID": 3,
+      "Name": "RS",
+      "ResourceUrl": "/api/orgs/99835/countries/3"
+    },
+    "TaxNumber": "115229184",
+    "RegistrationNumber": "68199603",
+    "VATIdentificationNumber": "",
+    "Administrator": {
+      "ID": 32088,
+      "Name": "Alexandar Djordjevic",
+      "ResourceUrl": "/api/user/32088"
+    },
+    "Status": "V",
+    "RecordDtModified": "2026-12-09T22:04:28.09",
+    "RowVersion": "AAAAA+mDavQ="
+  }
+}

@@ -1,0 +1,629 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T22:14:54.296472+00:00",
+    "org_id": "99835",
+    "method": "GET",
+    "url": "/RS/API/api/efaktura/list",
+    "status": 200,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 22:14:53 GMT",
+      "Connection": "close",
+      "Content-Length": "16906"
+    },
+    "note": null
+  },
+  "body": {
+    "Rows": [
+      {
+        "RegistrationNumber": "22121901",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "115160204",
+        "Name": "   DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU ZA   KOZMETIČKE USLUGE  STUDIO LEPOTE I EDUKATIVNI CENTAR DOO ĆUPRIJA"
+      },
+      {
+        "RegistrationNumber": null,
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113492680",
+        "Name": "  S.I.C. SPOLKA Z ORGANICZONA ODPOWIEDZIALNOSCIA"
+      },
+      {
+        "RegistrationNumber": "08969035",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "110439004",
+        "Name": "  ДОМ ЗА СТАРА ЛИЦА  СТАРО ЗАБАВИШТЕ"
+      },
+      {
+        "RegistrationNumber": "20771739",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107266905",
+        "Name": " BALKANBELT PLUS DOO BEOGRAD "
+      },
+      {
+        "RegistrationNumber": "17012363",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100506649",
+        "Name": " CAKIĆ DOO PROKUPLJE"
+      },
+      {
+        "RegistrationNumber": "22115103",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "115109231",
+        "Name": " Chang Mao DOO Beograd-Novi Beograd"
+      },
+      {
+        "RegistrationNumber": "66113990",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "112453729",
+        "Name": " DATABOX ZORAN SAVIĆ PREDUZETNIK OBRADA I UPRAVLJANEJ PODACIMA BEOGRAD - ZEMUN"
+      },
+      {
+        "RegistrationNumber": "20044217",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103943682",
+        "Name": " DIWIGEN DOO SUBOTICA"
+      },
+      {
+        "RegistrationNumber": "22151371",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "115394271",
+        "Name": " DRUŠTVO  S OGRANIČENOM ODGOVORNOŠĆU ZA  IZGRADNJU, PRODAJU GRAĐEVINSKIH OBJEKATA I  UPRAVLJANJE INVESTICIJAMA KEY 035 INŽENJERING DOO ĆUPRIJA"
+      },
+      {
+        "RegistrationNumber": "21851159",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113352299",
+        "Name": " HLV GROUP DOO  BEOGRAD - SAVSKI VENAC"
+      },
+      {
+        "RegistrationNumber": "68026768",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "115017163",
+        "Name": " ISAK OSMANI PR UGOSTITELJSKA RADNJA KORZO 2025 PREŠEVO"
+      },
+      {
+        "RegistrationNumber": "21906697",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113646594",
+        "Name": " K-ARH DOO  NOVI SAD"
+      },
+      {
+        "RegistrationNumber": "07470657",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100050634",
+        "Name": " KULINA DOO EKSPORT-IMPORT I REEKSPORT, BEOGRAD (VOŽDOVAC)"
+      },
+      {
+        "RegistrationNumber": "22090666",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "114920041",
+        "Name": " NEW STYLE HOSPITALITY  DOO  BEOGRAD - NOVI BEOGRAD "
+      },
+      {
+        "RegistrationNumber": "22053191",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "114664772",
+        "Name": " NTEC TECHNOLOGIES DOO  Aranđelovac"
+      },
+      {
+        "RegistrationNumber": "21586218",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "111983788",
+        "Name": " OWLS DOO TRGOVINA NA VELIKO I MALO SOMBOR"
+      },
+      {
+        "RegistrationNumber": "21853593",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113365254",
+        "Name": " POGLED 2022 DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU KOPAONIK"
+      },
+      {
+        "RegistrationNumber": "21791296",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113030417",
+        "Name": " PREDUZEĆE ZA PROIZVODNJU PROMET I USLUGE MONARH GREENHOUSES DOO BOGATIĆ"
+      },
+      {
+        "RegistrationNumber": "21935808",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113853978",
+        "Name": " PRIVREDNO DRUŠTVO ZA PROIZVODNJU TRGOVINU I USLUGE WINE & BRANDY DOO Beograd"
+      },
+      {
+        "RegistrationNumber": "21447064",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "111237847",
+        "Name": " PRIVREDNO DRUŠTVO ZA TRGOVINU I PREVOZ VD GROUP TRANSPORT DOO  BUKOVSKA"
+      },
+      {
+        "RegistrationNumber": "66221733",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "112601916",
+        "Name": " SERVIS MEHATRONIKE JBL ŽELJKO SREJIĆ PREDUZETNIK ŽAGUBICA"
+      },
+      {
+        "RegistrationNumber": "21616290",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "112148432",
+        "Name": " SINTECOM D.O.O. SMILOVAC"
+      },
+      {
+        "RegistrationNumber": "57327871",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "108892369",
+        "Name": " STANIVUK & MANASIJEVSKI A.O.D."
+      },
+      {
+        "RegistrationNumber": "21585190",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "111977659",
+        "Name": " TERRA STAR  DOO ZRENJANIN"
+      },
+      {
+        "RegistrationNumber": "22053205",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "114664367",
+        "Name": " The Most Expensive Brandy doo Beograd"
+      },
+      {
+        "RegistrationNumber": "65453380",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "111493681",
+        "Name": " VASCO DESIGN - SNIMANJE I DIZAJN SLIKE IVANA TODOROVIĆ PR  RAVNA DUBRAVA"
+      },
+      {
+        "RegistrationNumber": "65710641",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "111862866",
+        "Name": " VRS-TECH  - PROIZVODNJA MAŠINA I UREĐAJA ALEKSANDAR VUKOVIĆ PR TRBUŠANI"
+      },
+      {
+        "RegistrationNumber": "55199671",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101318484",
+        "Name": " АДВОКАТ, АЛЕКСАНДАР БУСАРАЦ"
+      },
+      {
+        "RegistrationNumber": "56362614",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100521953",
+        "Name": " АДВОКАТ, АЛЕКСАНДРА СМИЛЕВСКИ"
+      },
+      {
+        "RegistrationNumber": "56353321",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100467120",
+        "Name": " АДВОКАТ, ВЕЉКО ЕТИНСКИ"
+      },
+      {
+        "RegistrationNumber": "56110011",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103618404",
+        "Name": " АДВОКАТ, ГОРАН М. ГОЈАЧАНИН"
+      },
+      {
+        "RegistrationNumber": "54019106",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100673092",
+        "Name": " АДВОКАТ, ДЕЈАН ЋИРИЋ"
+      },
+      {
+        "RegistrationNumber": "54028555",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101300548",
+        "Name": " АДВОКАТ, ЈЕЛИЦА МЕРИЧКА"
+      },
+      {
+        "RegistrationNumber": "56349839",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102032838",
+        "Name": " АДВОКАТ, КОЗОМОРА МИЛАН"
+      },
+      {
+        "RegistrationNumber": "55192138",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100355658",
+        "Name": " АДВОКАТ, ЉИЉАНА СПАСИЋ-МАНИЋ"
+      },
+      {
+        "RegistrationNumber": "56349758",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101700195",
+        "Name": " АДВОКАТ, МИЛИВОЈ СТЕПАНОВ"
+      },
+      {
+        "RegistrationNumber": "56110496",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103681716",
+        "Name": " АДВОКАТ, МИЛОРАД РОГИЋ"
+      },
+      {
+        "RegistrationNumber": "54008490",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100283621",
+        "Name": " АДВОКАТ, МИЉАН МИЛИЋ"
+      },
+      {
+        "RegistrationNumber": "54026552",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101987882",
+        "Name": " АДВОКАТ, МИОДРАГ ПАВЛОВИЋ"
+      },
+      {
+        "RegistrationNumber": "53998291",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101516094",
+        "Name": " АДВОКАТ, МИОДРАГ РАЖНАТОВИЋ"
+      },
+      {
+        "RegistrationNumber": "56219447",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100855736",
+        "Name": " АДВОКАТ, МИРЈАНА ГРОС"
+      },
+      {
+        "RegistrationNumber": "17458850",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102660227",
+        "Name": " ЗДРАВСТВЕНА УСТАНОВА АПОТЕКА \"АПОМАРКЕТ\" БЕОГРАД"
+      },
+      {
+        "RegistrationNumber": "08892008",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105723723",
+        "Name": " ОСНОВНА ШКОЛА \"CLEVER\""
+      },
+      {
+        "RegistrationNumber": "06302904",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102054202",
+        "Name": " САМОСТАЛНИ СИНДИКАТ ПУТАРА СРБИЈЕ"
+      },
+      {
+        "RegistrationNumber": "17840550",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107687244",
+        "Name": " УНИВЕРЗИТЕТ \"УНИОН-НИКОЛА ТЕСЛА\", ФАКУЛТЕТ ЗА ИНЖЕЊЕРСКИ МЕНАЏМЕНТ БЕОГРАД"
+      },
+      {
+        "RegistrationNumber": "17529471",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103149009",
+        "Name": "\" ATT-CENTAR \" DOO KRAGUJEVAC"
+      },
+      {
+        "RegistrationNumber": "17723740",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105568026",
+        "Name": "\" KUĆA DOBRA - DESPOTOVIĆ\" УСТАНОВА СОЦИЈАЛНЕ ЗАШТИТЕ-ДОМ ЗА ПЕНЗИОНЕРЕ И СТАРА ЛИЦА, ВАЉЕВО, ПОПУЧКЕ"
+      },
+      {
+        "RegistrationNumber": "62930713",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107705416",
+        "Name": "\" M.B.M.-CLOCK\" РАДИОНИЦА ЗА ТАХОГРАФЕ, МАРКО БАЊАЦ ПР"
+      },
+      {
+        "RegistrationNumber": "28020341",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106721807",
+        "Name": "\" Азербејџански културни центар \""
+      },
+      {
+        "RegistrationNumber": "17643380",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "104308117",
+        "Name": "\" Кампинг асоцијација Србије \""
+      },
+      {
+        "RegistrationNumber": "08002924",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102368961",
+        "Name": "\" ММКУД Петефи Шандор \""
+      },
+      {
+        "RegistrationNumber": "17339095",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103514070",
+        "Name": "\" НЕА-Женска евро - лига за Србију \""
+      },
+      {
+        "RegistrationNumber": "08789045",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102909890",
+        "Name": "\" Страда\" Нови Сад"
+      },
+      {
+        "RegistrationNumber": "17186892",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102159218",
+        "Name": "\" УДРУЖЕЊЕ ОБОЛЕЛИХ ОД МИШИЋНИХ И НЕУРО-МИШИЋНИХ БОЛЕСТИ ТОПЛИЧКОГ ОКРУГА\" Прокупље"
+      },
+      {
+        "RegistrationNumber": "08655324",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100855849",
+        "Name": "\" УДРУЖЕЊЕ ТАКСИ ВОЗАЧА ХАЛО ТАКСИ СУБОТИЦА \""
+      },
+      {
+        "RegistrationNumber": "17196235",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102194643",
+        "Name": "\"...ИЗ КРУГА - Београд, организација за заштиту права и подршку женама са инвалидитетом\""
+      },
+      {
+        "RegistrationNumber": "17691589",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105465784",
+        "Name": "\"...ИЗ КРУГА-Ниш\" , организација за заштиту права и подршку особама са инвалидитетом"
+      },
+      {
+        "RegistrationNumber": "17695703",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105077824",
+        "Name": "\"011\" ЗДРАВСТВЕНА УСТАНОВА АПОТЕКА У ЛИКВИДАЦИЈИ"
+      },
+      {
+        "RegistrationNumber": "17173308",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101718451",
+        "Name": "\"101 PHARM\" ЗДРАВСТВЕНА УСТАНОВА АПОТЕКА"
+      },
+      {
+        "RegistrationNumber": "08904359",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101828206",
+        "Name": "\"23. ОКТОБАР\" О. Ш. - СИНДИКАЛНА ОРГАНИЗАЦИЈА"
+      },
+      {
+        "RegistrationNumber": "17417533",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "101542580",
+        "Name": "\"3 Д ТРЕНД - ДРАГАН МИЈАИЛОВИЋ И ОРТАК\"  О.Д."
+      },
+      {
+        "RegistrationNumber": "28071701",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107415925",
+        "Name": "\"3D SVET\""
+      },
+      {
+        "RegistrationNumber": "20295791",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105021079",
+        "Name": "\"3Д МЕДИАТОР\" Д.О.О."
+      },
+      {
+        "RegistrationNumber": "28150229",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "108611362",
+        "Name": "\"4 ДИЏИТС КОНСАЛТИНГ - ПОДРШКА ПРАВОСУЂУ И ЈАВНОЈ УПРАВИ\""
+      },
+      {
+        "RegistrationNumber": "61665277",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106142133",
+        "Name": "\"5 МК\" САМОСТАЛНА ЗАНАТСКА РАДЊА, МАРИЈА КОСТИЋ ПРЕДУЗЕТНИК"
+      },
+      {
+        "RegistrationNumber": "17153668",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103626210",
+        "Name": "\"A - ЛЕК\" ЗДРАВСТВЕНА УСТАНОВА АПОТЕКА У ЛИКВИДАЦИЈИ"
+      },
+      {
+        "RegistrationNumber": "61965165",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105753232",
+        "Name": "\"A1 PRODUCTION\" PRODUKCIJA VIDEO MATERIJALA, OLGA STANKOVIĆ PR"
+      },
+      {
+        "RegistrationNumber": "56115366",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "104587813",
+        "Name": "\"ADVOKAT VUK VUČKOVIĆ"
+      },
+      {
+        "RegistrationNumber": "17786717",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106431561",
+        "Name": "\"AGAPE\" DOM ZA PENZIONERE I STARA LICA"
+      },
+      {
+        "RegistrationNumber": "62158948",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105122220",
+        "Name": "\"AIA CO\" С.З.Р. АЛЕКСАНДАР ПЕТРОВИЋ ПР"
+      },
+      {
+        "RegistrationNumber": "17413899",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103771590",
+        "Name": "\"AIKIDO AKADEMIJA\""
+      },
+      {
+        "RegistrationNumber": "17458981",
+        "BudgetUserNumber": "83145",
+        "VatIdentificationNumber": "102668406",
+        "Name": "\"AIR SERBIA GROUND SERVICES\" DRUŠTVO SA OGRANIČENOM ODGOVORNOŠĆU ZA PROMET I USLUGE"
+      },
+      {
+        "RegistrationNumber": "07044275",
+        "BudgetUserNumber": "90623",
+        "VatIdentificationNumber": "100001765",
+        "Name": "\"AIR SERBIA\" АКЦИОНАРСКО ДРУШТВО ЗА ВАЗДУШНИ САОБРАЋАЈ"
+      },
+      {
+        "RegistrationNumber": "55183708",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100031961",
+        "Name": "\"ALEKSANDAR M. HADŽIĆ\" АДВОКАТ"
+      },
+      {
+        "RegistrationNumber": "17772538",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106627183",
+        "Name": "\"ALFA MEDICAL\" ZDRAVSTVENA USTANOVA APOTEKA"
+      },
+      {
+        "RegistrationNumber": "17800850",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106965704",
+        "Name": "\"ANALIFE\" ОПШТА БОЛНИЦА"
+      },
+      {
+        "RegistrationNumber": "28112980",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "108052465",
+        "Name": "\"AQUARIA LIFE\""
+      },
+      {
+        "RegistrationNumber": "56666931",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103563916",
+        "Name": "\"ARHITEKTONIKA - PROING\" С. Р. ЗА ПРОЈЕКТОВАЊЕ И ИЗВОЂЕЊЕ ГРАЂЕВИНСКИХ ОБЈЕКАТА И ИНСТАЛАЦИЈА, СРЂАН НЕГОВАНОВИЋ"
+      },
+      {
+        "RegistrationNumber": "17367358",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102102073",
+        "Name": "\"Ariadnae Filum\" - Друштво за културу Влаха-Румуна североисточне Србије"
+      },
+      {
+        "RegistrationNumber": "17605852",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103955740",
+        "Name": "\"ART LINK\""
+      },
+      {
+        "RegistrationNumber": "28093004",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107765521",
+        "Name": "\"Art Press\""
+      },
+      {
+        "RegistrationNumber": "53679099",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "100152242",
+        "Name": "\"AUTO - EXPRESS\" С.Р. ЗОРАН ПЕТРОВИЋ ПРЕДУЗЕТНИК"
+      },
+      {
+        "RegistrationNumber": "17473450",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102765106",
+        "Name": "\"Auto sportski klub \"SG RACING TEAM\""
+      },
+      {
+        "RegistrationNumber": "07263775",
+        "BudgetUserNumber": "81287",
+        "VatIdentificationNumber": "100776933",
+        "Name": "\"BADNJEVO\" JAVNO PREDUZEĆE ZA KOMUNALNE DELATNOSTI"
+      },
+      {
+        "RegistrationNumber": "20802936",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107440897",
+        "Name": "\"BAJT Vučinić inženjering\" doo Kraljevo"
+      },
+      {
+        "RegistrationNumber": "17317652",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "102859189",
+        "Name": "\"BALKAN UNITED TECHNOLOGIES\" D.O.O."
+      },
+      {
+        "RegistrationNumber": "56701214",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "103550562",
+        "Name": "\"BALLOON\" РАДЊА ЗА ИЗРАДУ И СЕРВИСИРАЊЕ КАНЦ. И РАЧУН.МАШИНА, СЕРВ. АПАРАТА ЗА ДОМАЋ., КОМП.АКТИВНОСТИ И ФОТОКОПИРАЊЕ, ЗОРАН ПЕРИЋ ПР"
+      },
+      {
+        "RegistrationNumber": "17702785",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105413667",
+        "Name": "\"Belgrade Sport Tournament BeST\""
+      },
+      {
+        "RegistrationNumber": "17731696",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105677285",
+        "Name": "\"BELMEDIK CENTAR\" ЗДРАВСТВЕНА УСТАНОВА АПОТЕКА - ЛЕСКОВАЦ"
+      },
+      {
+        "RegistrationNumber": "17646699",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "104533858",
+        "Name": "\"Beogradski savez za skijanje na vodi i vejkbord\""
+      },
+      {
+        "RegistrationNumber": "60854050",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105215856",
+        "Name": "\"BIANCO\" РАДЊА ЗА ПРАЊЕ И ХЕМИЈСКО ЧИШЋЕЊЕ, МИЛЕНКО САМАЦ ПР"
+      },
+      {
+        "RegistrationNumber": "17641379",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "104245529",
+        "Name": "\"Biatlon savez Srbije\""
+      },
+      {
+        "RegistrationNumber": "28117949",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "108132369",
+        "Name": "\"Body Mind Retreat Association\""
+      },
+      {
+        "RegistrationNumber": "28741677",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "113375494",
+        "Name": "\"BOKSERSKO UDRUŽENJE ŽELEZNIK\""
+      },
+      {
+        "RegistrationNumber": "17793888",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106717167",
+        "Name": "\"BRITANNICA INTERNATIONAL SCHOOL BELGRADE\""
+      },
+      {
+        "RegistrationNumber": "63136115",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "107993543",
+        "Name": "\"CAFE BAR GRACIJE\" УГОСТИТЕЉСКА РАДЊА, НАТАША НИКОЛИЋ ПР"
+      },
+      {
+        "RegistrationNumber": "29013497",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "104196756",
+        "Name": "\"CALEFFI HIDROTERMIKA\" D.O.O. PREDSTAVNIŠTVO"
+      },
+      {
+        "RegistrationNumber": "28019084",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "106708153",
+        "Name": "\"Caritas Шабац\""
+      },
+      {
+        "RegistrationNumber": "17850571",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "108236663",
+        "Name": "\"CHARTWELL ITERNATIONAL SCHOOL\""
+      },
+      {
+        "RegistrationNumber": "62117184",
+        "BudgetUserNumber": null,
+        "VatIdentificationNumber": "105615596",
+        "Name": "\"CITY PRESS\" S.Z.R. ДЕЈАН МАТИЋ ПРЕДУЗЕТНИК"
+      }
+    ],
+    "TotalRows": 289320,
+    "CurrentPageNumber": 1,
+    "PageSize": 100
+  }
+}

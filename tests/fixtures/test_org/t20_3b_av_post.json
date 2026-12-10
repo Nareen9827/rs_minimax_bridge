@@ -1,0 +1,28 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:46:35.712072+00:00",
+    "org_id": "99835",
+    "method": "POST",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices",
+    "status": 409,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "137",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:46:35 GMT",
+      "Connection": "close"
+    },
+    "note": null
+  },
+  "body": [
+    {
+      "Message": "<ul><li>Red 1 (test_roba): Vrsta obračuna PDVa za tu kombinaciju nije važeća.</li></ul>",
+      "PropertyName": "BusinessLogic"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "_probe": {
+    "captured_at": "2026-12-09T21:40:56.872005+00:00",
+    "org_id": "99835",
+    "method": "PUT",
+    "url": "/RS/API/api/orgs/99835/issuedinvoices/25792115/actions/issue?rowVersion=AAAAA%2BmGLO8%3D",
+    "status": 409,
+    "headers": {
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache",
+      "Content-Length": "184",
+      "Content-Type": "application/json; charset=utf-8",
+      "Expires": "-1",
+      "Server": "Microsoft-IIS/10.0",
+      "X-AspNet-Version": "4.0.30319",
+      "X-Powered-By": "ASP.NET",
+      "Date": "Wed, 09 Dec 2026 21:40:56 GMT",
+      "Connection": "close"
+    },
+    "note": null
+  },
+  "body": {
+    "ValidationMessages": [
+      {
+        "Message": "<ul><li>(2026-14) Podatak Slanje na SEF je obavezno za redove koji uključuju obračun PDVa.</li></ul>",
+        "PropertyName": "BusinessLogic"
+      }
+    ],
+    "Data": null
+  }
+}

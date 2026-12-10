@@ -116,3 +116,75 @@ class TestSchemasAndGoldenMath(unittest.TestCase):
 		self.assertEqual(clean_str("NAMUR 24V\b DC "), "NAMUR 24V DC")
 		self.assertEqual(clean_str("COMPANY DOO "), "COMPANY DOO")
 		self.assertIsNone(clean_str(None))
+
+	def test_parse_pdv_2027_and_sef_diagnostic_fields_from_fixtures(self):
+		reg = IssuedInvoice.from_dict(_load_json(FIXTURES_DIR / "issued_invoice_regular_paid.json"))
+		self.assertEqual(reg.date_issued, "2026-10-06T00:00:00")
+		self.assertEqual(reg.date_transaction, "2026-10-05T00:00:00")
+		self.assertEqual(reg.date_transaction_from, "2026-10-05T00:00:00")
+		self.assertEqual(reg.invoice_for_period, "N")
+		self.assertEqual(reg.forward_to_sef, "Eracun")
+		self.assertIsNotNone(reg.einvoice_attachment)
+		self.assertEqual(reg.einvoice_attachment.name, "IF-2026-1-Eracun.xml")
+
+		final_adv = IssuedInvoice.from_dict(
+			_load_json(FIXTURES_DIR / "issued_invoice_final_advance_partial.json")
+		)
+		self.assertEqual(final_adv.original_document_type, "AAB")
+		self.assertEqual(final_adv.original_document_date, "2026-10-12T00:00:00")
+		self.assertEqual(final_adv.document_reference, "PF-2026-5")
+
+		t4 = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t4_issued.json")["body"])
+		self.assertIsNone(t4.forward_to_sef)
+		self.assertIsNone(t4.einvoice_attachment)
+
+	def test_parse_t20_demo_sef_and_fx_fixtures_and_verify_math(self):
+		# 1A-v2: SeNePripravlja + ForwardToSEF=Eracun -> PDF only, no EInvoice XML
+		f1a = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_1a_v2_issue.json")["body"]["Data"])
+		self.assertEqual(f1a.status, "I")
+		self.assertEqual(f1a.forward_to_sef, "Eracun")
+		self.assertIsNone(f1a.einvoice_attachment)
+		self.assertTrue(reconcile_grand_total(summarize_issued_invoice_math(f1a).expected_invoice_value, f1a.invoice_value))
+
+		# 1B-v2: Ponudnik + ForwardToSEF=Eracun -> EInvoice XML generated
+		f1b = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_1b_v2_issue.json")["body"]["Data"])
+		self.assertEqual(f1b.status, "I")
+		self.assertEqual(f1b.forward_to_sef, "Eracun")
+		self.assertIsNotNone(f1b.einvoice_attachment)
+		self.assertEqual(f1b.einvoice_attachment.name, "2026-15-Eracun.xml")
+
+		# 2A-v2: Cross-month DateIssued vs DateTransaction
+		f2a = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_2a_v2_issue.json")["body"]["Data"])
+		self.assertEqual(f2a.date_issued, "2026-12-09T00:00:00")
+		self.assertEqual(f2a.date_transaction, "2026-11-30T00:00:00")
+		self.assertEqual(f2a.invoice_for_period, "N")
+
+		# 2B-v2: Mixed 0% VAT (O + N)
+		f2b = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_2b_v2_issue.json")["body"]["Data"])
+		self.assertEqual(f2b.invoice_value, 2000.0)
+		self.assertTrue(reconcile_grand_total(summarize_issued_invoice_math(f2b).expected_invoice_value, f2b.invoice_value))
+
+		# 2C: Source document reference AAB
+		f2c = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_2c_issue.json")["body"]["Data"])
+		self.assertEqual(f2c.original_document_type, "AAB")
+		self.assertEqual(f2c.document_reference, "PF-2026-TEST")
+
+		# 3A: EUR invoice (ExchangeRate 117.15) -> InvoiceValue in RSD, PaymentMethod.Amount in EUR
+		f3a = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_3a_issue.json")["body"]["Data"])
+		self.assertEqual(f3a.exchange_rate, 117.15)
+		self.assertEqual(f3a.invoice_value, 14058.0)
+		sum3a = summarize_issued_invoice_math(f3a)
+		self.assertEqual(sum3a.expected_invoice_value, 14058.0)
+		self.assertEqual(sum3a.expected_remaining_to_pay, 120.0)
+		self.assertTrue(reconcile_grand_total(sum3a.expected_invoice_value, f3a.invoice_value))
+
+		# 3B-PF: Proforma has InvoiceType P and ForwardToSEF=None
+		f3p = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_3b_pf_issue.json")["body"]["Data"])
+		self.assertEqual(f3p.invoice_type, "P")
+		self.assertIsNone(f3p.forward_to_sef)
+
+		# 3B-AV-v2: Advance invoice with ItemType=A -> InvoiceValue=0.0, PaymentStatus=Avans
+		f3av = IssuedInvoice.from_dict(_load_json(TEST_ORG_DIR / "t20_3b_av_v2_issue.json")["body"]["Data"])
+		self.assertEqual(f3av.invoice_value, 0.0)
+		self.assertEqual(f3av.payment_status, "Avans")
+		self.assertEqual(summarize_issued_invoice_math(f3av).expected_invoice_value, 0.0)
