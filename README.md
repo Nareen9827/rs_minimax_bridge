@@ -1,33 +1,25 @@
-### Bridge_new_version
+# Minimax RS Bridge (`rs_minimax_bridge_v2`)
 
-From scratch
+Кастомное приложение для **Frappe / ERPNext v16**, обеспечивающее двусторонний документооборот с сербской бухгалтерией **Minimax RS API** (`https://moj.minimax.rs/RS/API`).
 
-### Installation
+## Документация
+- [AGENTS.md](AGENTS.md) — правила разработки, слои архитектуры, SEF-безопасность, квоты и стиль кода.
+- [docs/DECISIONS.md](docs/DECISIONS.md) — журнал архитектурных решений (D1–D7, включая потоковую модель Document Flows).
+- [docs/PROBE_RUNBOOK.md](docs/PROBE_RUNBOOK.md) — база проверенных фактов Minimax RS API и оставшиеся пробелы.
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
-
+## Установка (Bench)
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch v.1
+bench get-app https://github.com/Nareen9827/rs_minimax_bridge.git --branch v.1
 bench install-app rs_minimax_bridge_v2
 ```
 
-### Contributing
-
-This app uses `pre-commit` for code formatting and linting. Please [install pre-commit](https://pre-commit.com/#installation) and enable it for this repository:
-
+## Offline-тесты и проверка стиля
+Все автотесты работают без сетевых запросов к Minimax API (`FakeTransport` + JSON-фикстуры):
 ```bash
-cd apps/rs_minimax_bridge_v2
-pre-commit install
+python3 -m unittest discover -s tests
+ruff check rs_minimax_bridge_v2 tests
 ```
 
-Pre-commit is configured to use the following tools for checking and formatting your code:
-
-- ruff
-- eslint
-- prettier
-- pyupgrade
-
-### License
-
-mit
+## Лицензия
+MIT

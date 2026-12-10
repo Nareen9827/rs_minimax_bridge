@@ -1,40 +1,61 @@
 # Решения по проекту (журнал)
 
-Формат: дата — решение — обоснование / последствия. Новые решения добавляются вниз; старые не переписываются, а отменяются новой записью.
+Формат: дата — решение — обоснование / последствия. Новые решения добавляются вниз; устаревшие помечаются как отменённые последующим решением.
 
 ## 2026-12-08
 
-### D1. Объём первой версии — полный документооборот Minimax ↔ ERPNext
-- **Исходящие (ERPNext → Minimax):** все виды исходящих фактур — обычный счёт (`IF-`, `InvoiceType R`), предрачун (`PF-`, `InvoiceType P`), авансовый счёт (`AV-`), финальный счёт с зачётом аванса, сторно / кредит-ноты.
-- **Otpremnica (отгрузочная накладная)** — входит в v1. Как она устроена в Minimax API (отдельный ресурс или печатная форма издатого счёта через `DeliveryNoteReportTemplate`), ещё **неизвестно** — выясняем тестами (см. G19 в runbook).
-- **Входящие (Minimax → ERPNext):** входящие фактуры → `Purchase Invoice` (Draft).
-- **Справочники:** контрагенты, номенклатура, ставки НДС.
-- **Валютные счета** входят в объём, но фактов о них пока нет (G15).
+### D1. Объём документооборота Minimax ↔ ERPNext
+- **Исходящие (ERPNext → Minimax):** предрачун (`PF-`, `InvoiceType = "P"`), авансовый счёт (`AV-`), обычный и финальный счёт с зачётом аванса (`IF-`, `InvoiceType = "R"`), валютный/экспортный счёт (`Ino IF-`), кредит-ноты / сторно (`Sales Invoice is_return=1`; оформление в Minimax пока ручное, т.к. `copytocreditnote` вне allowlist D3).
+- **Otpremnica (отгрузочная накладная):** по умолчанию выпускается Minimax автоматически по факту издания счёта `IF-` (`DeliveryNoteReportTemplate` + `Warehouse` на товарных строках `ItemType = "B"/"M"`). Отдельный ресурс `GET/POST stockentry` подключается только опционально, если компания включает складской учёт `is_stock_item = 1` в ERPNext.
+- **Входящие (Minimax → ERPNext):** входящие фактуры → `Purchase Invoice (Draft)` с обогащением из SEF UBL 2.1 XML, журнала `PR` и вложением PDF.
+- **Справочники:** контрагенты (`Customer` / `Supplier` + `Party Link`), номенклатура (`Item`), валюты (`Currency`), ставки НДС (`VatRate`).
 
 ### D2. Submit асинхронный
-`Submit` `Sales Invoice` в ERPNext проходит сразу, без сетевых запросов в транзакции. Создание и издание документа в Minimax выполняет фоновая очередь (`Minimax Outbox`), номер Minimax появляется позже. Ошибки видны в Outbox и на документе, есть повтор.
+`Submit` документа в ERPNext проходит сразу, без сетевых запросов в транзакции. Создание и издание документа в Minimax выполняет фоновая очередь (`Minimax Outbox`), номер Minimax появляется позже. Ошибки видны в Outbox и на исходном документе, есть повтор.
 
-### D3. Минимакс никогда не отправляет в SEF по инициативе интеграции
-Интеграция только создаёт документ и издаёт его (`Status = I`). Отправку в SEF делает бухгалтер вручную в Minimax. Действие `sendEInvoice` (и любые другие, ведущие к SEF) запрещено на уровне транспорта.
+### D3. Безопасность SEF на уровне транспорта
+Действие `sendEInvoice` и любые пишущие обращения к `efaktura` / `outbox` запрещены на уровне транспорта (`minimax/transport.py`). Allowlist разрешённых действий на `issuedinvoices`: `issue`, `issueAndGeneratepdf`, `generatepdf`. Изменяется только отдельным решением в этом файле.
 
-### D4. Тестовая организация сейчас НЕ подключена к SEF
-Это сделано специально, чтобы исключить риски. Последствие: на тестовой организации **нельзя экспериментально доказать**, что `issue` не отправляет счёт в SEF на боевой организации, где SEF подключён. Варианты закрыть пробел G2/G3 — в runbook, раздел «SEF».
+### D4. (Отменено решением D6)
+*Историческая заметка от 2026-12-08 о неподключённом Demo SEF закрыта и заменена фактами и правилами D6.*
 
-### D5. Оплаты → Payment Entry, источник оплаты — подключаемый
-- Payment Entry в ERPNext **нужен**, чтобы были видны проводки.
-- Источник данных об оплате пока не определён: Minimax (если тесты покажут, что API отдаёт даты и суммы платежей, а не только агрегат `PaidValue`) или, в будущем, автоматизация банковских выписок.
-- Архитектура: абстракция «источник оплат» (`PaymentSource`). **Для каждого счёта ровно один активный источник**, чтобы не задвоить Payment Entry. Пока источник не выбран, статус оплаты из Minimax (`PaymentStatus`, `PaidValue`) хранится только как информационные поля на `Sales Invoice` и Payment Entry не создаётся.
+### D5. Оплаты → Payment Entry, единый источник (`PaymentSource`)
+- `Payment Entry` в ERPNext нужен для актуальной дебиторки/кредиторки и проводок.
+- **Для каждого документа ровно один активный источник оплат** (`none` / `minimax` / `bank_statement`), чтобы не задвоить `Payment Entry`.
+- Авансовые счета (`AV-`, `PaymentStatus = "Avans"`) **никогда** не порождают повторный `Payment Entry` при синхронизации статусов.
 
 ## 2026-12-10
 
-### D6. Переключатель режима отправки (`draft_only` / `auto_issue`) и жизненный цикл черновиков без рассинхрона
-- **Факт из Demo SEF (закрыт пробел G2 на орг `99835`):** при вызове `PUT .../actions/issue` на счёте с `ForwardToSEF = "Eracun"` для клиента с `EInvoiceIssuing = "Ponudnik"` Minimax **автоматически и синхронно** формирует XML (`EInvoiceAttachment`), создаёт запись в `outbox` и отправляет e-račun в SEF (в Demo SEF счёт `2026-15` получил статус `Poslato` без каких-либо ручных действий в UI Minimax). Отдельной настройки в Minimax для отключения автоотправки в SEF при `issue` нет.
-- **Решение по D3:** сохраняем D3 как режим по умолчанию, но делаем поведение настраиваемым на уровне компании в `Minimax Settings`:
-  - `outbound_mode = "draft_only"` (по умолчанию, безопасно для SEF): при `Submit` `Sales Invoice` интеграция создаёт черновик (`POST /issuedinvoices`) и фиксирует его начальный `RowVersion` (`GET /issuedinvoices/{id}`, итого **2 запроса**, `PUT .../actions/issue` не вызывается, статус Outbox = `DRAFT_AWAITING_ISSUE`). Бухгалтер проверяет черновик и издаёт его вручную в Minimax (или по кнопке **Issue Draft in Minimax** в ERPNext с подтверждением и pre-issue проверкой сумм).
-  - `outbound_mode = "auto_issue"`: создаёт и сразу издаёт документ (**3 запроса**, что автоматически отправляет в SEF для клиентов `Ponudnik`). Предназначен для компаний, где вся проверка выполняется в ERPNext до `Submit`.
-  - `auto_issue_proforma = 1` (по умолчанию в режиме `draft_only`): предрачуны `InvoiceType = "P"` издаются сразу (они не отправляются в SEF).
-  - `delete_draft_on_cancel = 1` (по умолчанию в режиме `draft_only`): при `Cancel` `Sales Invoice` в ERPNext ставится в очередь безопасное удаление черновика в Minimax (`GET` проверки статуса → `DELETE`, только если `Status == "O"`; если счёт уже издан в Minimax, удаление запрещено и в ERPNext ставится статус `Cancelled in ERPNext (Issued in Minimax)`).
-- **Защита от рассинхрона при черновиках:**
-  - Двухпроходный `sync_status`: если в ERPNext нет открытых черновиков (`Status = "O"`), выполняется только `1` запрос `GET ?Status=I`. При наличии открытых черновиков проверяется `GET ?Status=O`; детальный `GET /issuedinvoices/{id}` делается только для черновиков, у которых изменился `RowVersion` в Minimax, и сверяется сумма с ERPNext (`Amount Mismatch` / `Draft Modified in Minimax` / `Draft Deleted in Minimax`).
-  - При `Amount Mismatch` (как на черновике, так и после издания в Minimax) автоматическое создание `Payment Entry` и ручное доиздание через кнопку **Issue Draft in Minimax** блокируются до устранения расхождения.
-- **Побочное изменение G3:** на самом `IssuedInvoice` после отправки в SEF дополнительные поля не появляются (`RowVersion` не меняется); признаком сформированного/отправленного e-računa является `Status = "I"` + `EInvoiceAttachment != null` (`EInvoiceAttachmentSefDetector`). Точный внешний статус SEF (`Poslato` / `Odobreno` / `Odbijeno`) публичный REST API Minimax в `issuedinvoices` и `outbox` не отдаёт.
+### D6. Переключатель режима отправки (`draft_only` / `auto_issue`) и защита от рассинхрона
+- **Факт из Demo SEF (орг `99835`):** при вызове `PUT .../actions/issue` на счёте с `ForwardToSEF = "Eracun"` для клиента с `EInvoiceIssuing = "Ponudnik"` Minimax **автоматически и синхронно** формирует XML (`EInvoiceAttachment`), создаёт запись в `outbox` и отправляет e-račun в SEF. Отдельной настройки отключения автоотправки в SEF при `issue` в Minimax нет.
+- **Режимы в `Minimax Settings`:**
+  - `outbound_mode = "draft_only"` (по умолчанию, безопасно для SEF): при `Submit` интеграция создаёт черновик (`POST /issuedinvoices`) и фиксирует `RowVersion` (`GET /issuedinvoices/{id}`, **2 запроса**, `PUT .../actions/issue` не вызывается, статус Outbox = `DRAFT_AWAITING_ISSUE`). Бухгалтер проверяет и издаёт вручную в Minimax (или кнопкой **Issue Draft in Minimax** в ERPNext с подтверждением и pre-issue проверкой сумм).
+  - `outbound_mode = "auto_issue"`: создаёт и сразу издаёт документ (**3 запроса**, автоотправка в SEF для клиентов `Ponudnik`).
+  - `auto_issue_proforma = 1` (по умолчанию в `draft_only`): предрачуны `InvoiceType = "P"` издаются сразу (в SEF не отправляются).
+  - `delete_draft_on_cancel = 1` (по умолчанию в `draft_only`): при `Cancel` удаляет неопубликованный черновик (`GET` проверки → `DELETE`, только если `Status == "O"`).
+- **Защита от рассинхрона:**
+  - Двухпроходный `sync_status`: `1` запрос `GET ?Status=I`, и только при наличии открытых черновиков в ERPNext — `GET ?Status=O` + детальный `GET /issuedinvoices/{id}` только при изменении `RowVersion`.
+  - При `Amount Mismatch` авто-создание `Payment Entry` и ручное доиздание блокируются до устранения расхождения.
+  - Признак сформированного e-računa — `Status = "I"` + `EInvoiceAttachment != null` (`EInvoiceAttachmentSefDetector`); точный внешний статус SEF (`Poslato` / `Odobreno` / `Odbijeno`) публичный REST API Minimax в `issuedinvoices` и `outbox` не отдаёт.
+
+### D7. Потоковая архитектура (`Document Flows`) и приоритет штатных инструментов ERPNext
+Чтобы убрать перегрузку `Sales Invoice` десятками флагов и не ломать Главную книгу ERPNext, интеграция строится как **единое ядро (`transport`, `Minimax Outbox`, `MasterdataResolver`, `Minimax Mapping`) + изолированные алгоритмы (Flows) под каждый вид документа**:
+
+1. **`Predračun (PF-)` = `Quotation`:**
+   - Вместо `Sales Invoice` используется штатный `Quotation` (0 проводок в GL, нативный срок действия `valid_till → DateDue`).
+   - Отправка в Minimax (`InvoiceType = "P"`, `auto_issue`) срабатывает автоматически при `Submit` `Quotation` (для `quotation_to == "Customer"`, если не отмечен `Skip Minimax Sync`).
+   - Дальнейшая воронка всегда стандартная ERPNext-цепочка **`Quotation → Sales Order → Sales Invoice`** (без прямого шортката `Quotation → Sales Invoice`), что сохраняет трекинг авансов, отгрузок и закупок.
+2. **`Avansni račun (AV-)` = авансовый `Payment Entry`:**
+   - Авансы учитываются нативно в ERPNext на счёте `4300 Primljeni avansi` (опция компании `Book Advance Payments in Separate Party Account`).
+   - Создание `AV-` в Minimax запускается **явной кнопкой** на проведённом авансовом `Payment Entry` (`ItemType = "A"`, `VatAccountingType = "3.9"`, `AlreadyPaid = "D"`), сохраняя `IssuedInvoiceRowId` строки аванса.
+   - Финальный `Sales Invoice` подхватывает зачтённые авансы из штатной таблицы `si.advances` (`Get Advances Received`) и формирует отрицательную строку `-1` (`3.9`, `AdvancePaymentIssuedInvoiceRow`), а также ссылку `AAB` на `PF-` из связанного `Sales Order → Quotation`.
+3. **Налоги и SEF-коды через `Item Tax Template` + `Tax Rule`:**
+   - Ставка ПДВ, `0% VAT Code (O/N/R)`, `VatAccountingType` и `TaxExemptionReasonCode` задаются на штатном `Item Tax Template` (и автоподставляются через `Tax Rule`), а не вводятся вручную на каждом счёте.
+4. **Запрет прямого `Cancel` для изданных счетов (`Status = "I"`):**
+   - Хук `before_cancel` блокирует отмену `Sales Invoice`, если документ уже издан в Minimax (`minimax_status == "I"`, кроме явного административного override), направляя пользователя в штатный `Create → Return / Credit Note`.
+5. **Валютные счета (`Ino IF-`) и контрагенты:**
+   - Строгий резолв валюты из `Minimax Mapping` / кэша `reference_catalog_json` (запрет тихого фолбэка в `RSD`).
+   - Единая синхронизация контрагентов (`sync_customers_from_minimax`) обогащает и `Customer`, и `Supplier` + при включённом `Enable Common Party Accounting` создаёт штатный `Party Link`.
+6. **Входящие счета в 3 явных ветках (`sef_xml` / `domestic_journal` / `foreign_import`):**
+   - `Draft Purchase Invoice` дообогащается счетами затрат (`5xxx`/`13xx`) и вычитаемым `27xx` ПДВ при появлении проводки в журнале `PR` (смена `RowVersion`).
+7. **Внедрение:** выполняется строго поэтапно (**Phase 0 → Phase 1 → Phase 2 → Phase 3 → Phase 4**) с обязательными offline-тестами `FakeTransport` на каждом этапе.
