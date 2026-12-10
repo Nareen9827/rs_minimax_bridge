@@ -213,6 +213,7 @@ class FrappeInboundSyncStore:
 			"Account",
 			filters={
 				"company": self.settings.company,
+				"root_type": "Liability",
 				"account_type": "Payable",
 				"account_currency": inv_ccy,
 				"is_group": 0,
