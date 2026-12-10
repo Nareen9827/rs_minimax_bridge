@@ -52,6 +52,11 @@ class PurchaseInvoiceLineSpec:
 	forced_item_group: str | None = None
 
 
+def should_create_erp_item_for_line(line: PurchaseInvoiceLineSpec) -> bool:
+	"""Return False for journal accounting lines (e.g. '5503 - ...') so they never create Items."""
+	return not bool((line.expense_account_code or "").strip())
+
+
 @dataclass(frozen=True)
 class PurchaseInvoiceTaxSpec:
 	vat_percent: float

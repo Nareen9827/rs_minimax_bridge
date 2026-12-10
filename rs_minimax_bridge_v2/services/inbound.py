@@ -22,6 +22,7 @@ from ..domain.inbound_mapper import (
 	classify_sef_line_item_group,
 	select_input_vat_account,
 	select_payable_account_for_currency,
+	should_create_erp_item_for_line,
 	truncate_data_field,
 )
 from ..domain.invoice_math import round2
@@ -547,7 +548,11 @@ class FrappeInboundSyncStore:
 
 			if not missing_tax_accounts:
 				for line in spec.lines:
-					resolved_item = self._resolve_or_create_received_item(line, supplier, item_code)
+					resolved_item = (
+						self._resolve_or_create_received_item(line, supplier, item_code)
+						if should_create_erp_item_for_line(line)
+						else item_code
+					)
 					row_payload: dict[str, Any] = {
 						"item_code": resolved_item,
 						"item_name": truncate_data_field(line.item_name, 140) or resolved_item,

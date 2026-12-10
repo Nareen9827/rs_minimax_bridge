@@ -12,6 +12,7 @@ from rs_minimax_bridge_v2.domain.inbound_mapper import (
 	classify_sef_line_item_group,
 	extract_journal_enrichment_for_received,
 	select_input_vat_account,
+	should_create_erp_item_for_line,
 )
 from rs_minimax_bridge_v2.domain.ubl_parser import map_ubl_unit_code_to_uom, parse_sef_ubl_xml
 from rs_minimax_bridge_v2.minimax.schemas import (
@@ -495,6 +496,7 @@ class TestUblAndInboundEnrichment(unittest.TestCase):
 		spec = build_purchase_invoice_draft_spec(rcv, attachments=[att])
 		self.assertTrue(spec.xml_enriched)
 		self.assertEqual(len(spec.lines), 1)
+		self.assertTrue(should_create_erp_item_for_line(spec.lines[0]))
 		self.assertEqual(spec.lines[0].item_name, "Cilindar 63MP2C100A0300")
 		self.assertAlmostEqual(spec.lines[0].rate_net, 71453.33, places=2)
 		self.assertEqual(len(spec.taxes), 1)
@@ -698,6 +700,7 @@ class TestUblAndInboundEnrichment(unittest.TestCase):
 		self.assertEqual(tr.call_count, 4)
 		by_id = {s.minimax_received_invoice_id: s for s in store.created_specs}
 		self.assertTrue(by_id[720001].xml_enriched)
+		self.assertFalse(should_create_erp_item_for_line(by_id[720001].lines[0]))
 		self.assertEqual(by_id[720001].lines[0].expense_account_code, "5503")
 		self.assertEqual(by_id[720001].taxes[0].tax_amount, 600.0)
 		self.assertFalse(by_id[720002].xml_enriched)
