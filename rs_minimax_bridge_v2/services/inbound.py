@@ -14,6 +14,7 @@ from typing import Any, Protocol
 from ..domain.inbound_mapper import (
 	PurchaseInvoiceDraftSpec,
 	build_purchase_invoice_draft_spec,
+	select_payable_account_for_currency,
 	truncate_data_field,
 )
 from ..minimax import api
@@ -179,6 +180,57 @@ class FrappeInboundSyncStore:
 			)
 		return str(existing)
 
+	def _resolve_payable_account(
+		self,
+		supplier: str,
+		invoice_currency: str,
+		company_currency: str,
+	) -> str | None:
+		import frappe
+
+		inv_ccy = (invoice_currency or "").strip().upper()
+		comp_ccy = (company_currency or "").strip().upper()
+		if not inv_ccy or inv_ccy == comp_ccy:
+			return None
+
+		party_rows = frappe.get_all(
+			"Party Account",
+			filters={
+				"parenttype": "Supplier",
+				"parent": supplier,
+				"company": self.settings.company,
+			},
+			fields=["account"],
+		)
+		supplier_accounts: list[tuple[str, str | None]] = []
+		for row in party_rows:
+			acc_name = row.get("account")
+			if acc_name:
+				acc_ccy = frappe.db.get_value("Account", acc_name, "account_currency")
+				supplier_accounts.append((acc_name, acc_ccy))
+
+		payable_rows = frappe.get_all(
+			"Account",
+			filters={
+				"company": self.settings.company,
+				"account_type": "Payable",
+				"account_currency": inv_ccy,
+				"is_group": 0,
+				"disabled": 0,
+			},
+			fields=["name", "account_currency"],
+			order_by="account_number asc, name asc",
+		)
+		company_payable_accounts = [
+			(r["name"], r.get("account_currency")) for r in payable_rows if r.get("name")
+		]
+		return select_payable_account_for_currency(
+			invoice_currency=inv_ccy,
+			company_currency=comp_ccy,
+			supplier_accounts=supplier_accounts,
+			company_payable_accounts=company_payable_accounts,
+		)
+
 	def create_draft_purchase_invoice(self, spec: PurchaseInvoiceDraftSpec) -> str:
 		import frappe
 		from frappe import _
@@ -223,6 +275,9 @@ class FrappeInboundSyncStore:
 		}
 		if pi_currency != company_ccy.strip().upper() and spec.exchange_rate and spec.exchange_rate > 0:
 			pi_data["conversion_rate"] = float(spec.exchange_rate)
+		payable_account = self._resolve_payable_account(supplier, pi_currency, company_ccy)
+		if payable_account:
+			pi_data["credit_to"] = payable_account
 
 		pi = frappe.get_doc(pi_data)
 		pi.insert(ignore_permissions=True)

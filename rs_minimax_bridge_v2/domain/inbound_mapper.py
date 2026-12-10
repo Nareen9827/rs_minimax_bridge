@@ -183,3 +183,24 @@ def match_vat_rate(
 		return candidates[0]
 	preferred = next((v for v in candidates if v.code.upper() == preferred_zero_code.upper()), None)
 	return preferred or candidates[0]
+
+
+def select_payable_account_for_currency(
+	*,
+	invoice_currency: str,
+	company_currency: str,
+	supplier_accounts: list[tuple[str, str | None]],
+	company_payable_accounts: list[tuple[str, str | None]],
+) -> str | None:
+	"""Pick a Payable account matching foreign invoice_currency (returns None for domestic)."""
+	inv_ccy = (invoice_currency or "").strip().upper()
+	comp_ccy = (company_currency or "").strip().upper()
+	if not inv_ccy or inv_ccy == comp_ccy:
+		return None
+	for account_name, account_ccy in supplier_accounts:
+		if account_name and (account_ccy or "").strip().upper() == inv_ccy:
+			return account_name
+	for account_name, account_ccy in company_payable_accounts:
+		if account_name and (account_ccy or "").strip().upper() == inv_ccy:
+			return account_name
+	return None

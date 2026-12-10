@@ -10,6 +10,7 @@ from rs_minimax_bridge_v2.domain.inbound_mapper import (
 	build_purchase_invoice_draft_spec,
 	discover_organisation_defaults,
 	match_vat_rate,
+	select_payable_account_for_currency,
 	truncate_data_field,
 )
 from rs_minimax_bridge_v2.domain.invoice_mapper import (
@@ -265,6 +266,42 @@ class TestDomainMapperAndSync(unittest.TestCase):
 		domestic_spec = build_purchase_invoice_draft_spec(ReceivedInvoice.from_dict(domestic_raw))
 		self.assertIsNone(domestic_spec.exchange_rate)
 		self.assertNotIn("Full Supplier Name:", domestic_spec.remarks)
+
+	def test_select_payable_account_for_currency(self):
+		self.assertIsNone(
+			select_payable_account_for_currency(
+				invoice_currency="RSD",
+				company_currency="RSD",
+				supplier_accounts=[("4350 - Domestic", "RSD")],
+				company_payable_accounts=[("4360 - Foreign", "EUR")],
+			)
+		)
+		self.assertEqual(
+			select_payable_account_for_currency(
+				invoice_currency="EUR",
+				company_currency="RSD",
+				supplier_accounts=[("4350 - Domestic", "RSD"), ("4361 - Supplier EUR", "EUR")],
+				company_payable_accounts=[("4360 - Foreign", "EUR")],
+			),
+			"4361 - Supplier EUR",
+		)
+		self.assertEqual(
+			select_payable_account_for_currency(
+				invoice_currency="EUR",
+				company_currency="RSD",
+				supplier_accounts=[("4350 - Domestic", "RSD")],
+				company_payable_accounts=[("4360 - Foreign", "EUR")],
+			),
+			"4360 - Foreign",
+		)
+		self.assertIsNone(
+			select_payable_account_for_currency(
+				invoice_currency="USD",
+				company_currency="RSD",
+				supplier_accounts=[("4350 - Domestic", "RSD")],
+				company_payable_accounts=[("4360 - Foreign", "EUR")],
+			)
+		)
 
 	def test_status_sync_unchanged_and_partial_payment(self):
 		issued = IssuedInvoice.from_dict(
