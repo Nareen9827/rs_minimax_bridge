@@ -8,18 +8,26 @@ Quota cost:
 
 from __future__ import annotations
 
+import base64
+import hashlib
+import re
 from dataclasses import dataclass
 from typing import Any, Protocol
 
 from ..domain.inbound_mapper import (
+	PurchaseInvoiceAttachmentSpec,
 	PurchaseInvoiceDraftSpec,
+	PurchaseInvoiceLineSpec,
 	build_purchase_invoice_draft_spec,
+	select_input_vat_account,
 	select_payable_account_for_currency,
 	truncate_data_field,
 )
+from ..domain.invoice_math import round2
+from ..domain.ubl_parser import map_ubl_unit_code_to_uom
 from ..minimax import api
 from ..minimax.schemas import ReceivedInvoice
-from ..minimax.transport import Transport
+from ..minimax.transport import MinimaxApiError, Transport
 
 
 @dataclass
@@ -52,6 +60,9 @@ def run_received_invoices_sync(
 	max_pages: int = 5,
 	is_background: bool = True,
 	company_currency: str | None = None,
+	fetch_attachments: bool = False,
+	include_xml: bool = True,
+	include_pdfs: bool = True,
 ) -> dict[str, int]:
 	created = 0
 	updated = 0
@@ -84,7 +95,23 @@ def run_received_invoices_sync(
 					and abs(remote.invoice_amount_domestic - remote.invoice_amount) <= 0.01
 				):
 					remote = api.get_received_invoice(transport, rcv_id, is_background=is_background)
-				spec = build_purchase_invoice_draft_spec(remote)
+				attachments = []
+				if fetch_attachments:
+					try:
+						attachments = api.list_received_invoice_attachments(
+							transport,
+							rcv_id,
+							is_background=is_background,
+						)
+					except MinimaxApiError as exc:
+						if exc.status not in (403, 404):
+							raise
+				spec = build_purchase_invoice_draft_spec(
+					remote,
+					attachments=attachments,
+					include_xml=include_xml,
+					include_pdfs=include_pdfs,
+				)
 				store.create_draft_purchase_invoice(spec)
 				created += 1
 			elif existing.row_version != remote.row_version:
@@ -232,6 +259,144 @@ class FrappeInboundSyncStore:
 			company_payable_accounts=company_payable_accounts,
 		)
 
+	def _resolve_input_vat_account(self, vat_percent: float) -> str | None:
+		import frappe
+
+		tpl_names = frappe.get_all(
+			"Purchase Taxes and Charges Template",
+			filters={"company": self.settings.company, "disabled": 0},
+			pluck="name",
+		)
+		purchase_tax_templates: list[tuple[str, str, float]] = []
+		if tpl_names:
+			tax_rows = frappe.get_all(
+				"Purchase Taxes and Charges",
+				filters={"parenttype": "Purchase Taxes and Charges Template", "parent": ("in", tpl_names)},
+				fields=["parent", "account_head", "rate"],
+			)
+			for row in tax_rows:
+				if row.get("account_head"):
+					purchase_tax_templates.append(
+						(str(row["parent"]), str(row["account_head"]), float(row.get("rate") or 0.0))
+					)
+
+		acc_rows = frappe.get_all(
+			"Account",
+			filters={
+				"company": self.settings.company,
+				"account_type": "Tax",
+				"is_group": 0,
+				"disabled": 0,
+			},
+			fields=["name", "root_type"],
+			order_by="account_number asc, name asc",
+		)
+		company_tax_accounts = [(str(r["name"]), r.get("root_type")) for r in acc_rows if r.get("name")]
+		return select_input_vat_account(
+			vat_percent=vat_percent,
+			configured_20_account=getattr(self.settings, "input_vat_20_account", None) or None,
+			configured_10_account=getattr(self.settings, "input_vat_10_account", None) or None,
+			purchase_tax_templates=purchase_tax_templates,
+			company_tax_accounts=company_tax_accounts,
+		)
+
+	def _resolve_or_create_received_item(
+		self,
+		line: PurchaseInvoiceLineSpec,
+		supplier: str,
+		fallback_item_code: str,
+	) -> str:
+		import frappe
+
+		if not int(getattr(self.settings, "auto_create_received_items", 1) or 0):
+			return fallback_item_code
+
+		cleaned_name = re.sub(r"\s+", " ", line.item_name or "").strip()
+		safe_name = truncate_data_field(cleaned_name, 140)
+		if not safe_name:
+			return fallback_item_code
+
+		seller_code = truncate_data_field(line.seller_item_id, 140) if line.seller_item_id else ""
+		if seller_code:
+			mapped_item = frappe.db.get_value(
+				"Item Supplier",
+				{"parenttype": "Item", "supplier": supplier, "supplier_part_no": seller_code},
+				"parent",
+			)
+			if mapped_item and frappe.db.exists("Item", mapped_item):
+				return str(mapped_item)
+
+		existing_by_name = frappe.db.get_value("Item", {"item_name": safe_name}, "name")
+		if existing_by_name:
+			return str(existing_by_name)
+		if frappe.db.exists("Item", safe_name):
+			return safe_name
+
+		item_group = getattr(self.settings, "received_invoice_item_group", None) or None
+		if not item_group:
+			item_group = frappe.db.get_value("Item", fallback_item_code, "item_group")
+		if not item_group:
+			item_group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+
+		mapped_uom = map_ubl_unit_code_to_uom(line.unit_code)
+		stock_uom = mapped_uom if (mapped_uom and frappe.db.exists("UOM", mapped_uom)) else None
+		if not stock_uom:
+			stock_uom = frappe.db.get_value("Item", fallback_item_code, "stock_uom") or "Nos"
+
+		candidate_code = safe_name
+		if frappe.db.exists("Item", candidate_code):
+			short_hash = hashlib.sha1(safe_name.encode("utf-8")).hexdigest()[:6]
+			candidate_code = f"{candidate_code[:133].rstrip()}-{short_hash}"
+
+		item_payload: dict[str, Any] = {
+			"doctype": "Item",
+			"item_code": candidate_code,
+			"item_name": safe_name,
+			"item_group": item_group,
+			"stock_uom": stock_uom,
+			"is_stock_item": 0,
+			"is_purchase_item": 1,
+			"is_sales_item": 1,
+			"description": line.description or cleaned_name,
+		}
+		if seller_code:
+			item_payload["supplier_items"] = [
+				{"supplier": supplier, "supplier_part_no": seller_code}
+			]
+
+		item_doc = frappe.get_doc(item_payload)
+		item_doc.insert(ignore_permissions=True)
+		return str(item_doc.name)
+
+	def _attach_pdfs_to_purchase_invoice(
+		self,
+		pi_name: str,
+		attachments: list[PurchaseInvoiceAttachmentSpec],
+	) -> None:
+		import frappe
+		from frappe.utils.file_manager import save_file
+
+		if not int(getattr(self.settings, "attach_received_pdfs", 1) or 0) or not attachments:
+			return
+
+		for att in attachments:
+			try:
+				content = base64.b64decode(att.content_base64)
+				if not content:
+					continue
+				save_file(
+					att.file_name,
+					content,
+					"Purchase Invoice",
+					pi_name,
+					is_private=1,
+				)
+			except Exception:
+				frappe.log_error(
+					title=f"Minimax PDF attach failed ({pi_name}: {att.file_name})",
+					message=frappe.get_traceback(),
+				)
+
 	def create_draft_purchase_invoice(self, spec: PurchaseInvoiceDraftSpec) -> str:
 		import frappe
 		from frappe import _
@@ -252,6 +417,60 @@ class FrappeInboundSyncStore:
 		pi_currency = (spec.currency_code or company_ccy).strip().upper()
 		bill_no = truncate_data_field(spec.bill_no, 140) or f"MM-RCV-{spec.minimax_received_invoice_id}"
 
+		remarks = spec.remarks
+		items_payload: list[dict[str, Any]] = []
+		taxes_payload: list[dict[str, Any]] = []
+		use_enriched = False
+
+		if spec.xml_enriched and spec.lines:
+			resolved_taxes: list[tuple[Any, str]] = []
+			missing_tax_accounts = False
+			for tx in spec.taxes:
+				acc = self._resolve_input_vat_account(tx.vat_percent)
+				if not acc:
+					missing_tax_accounts = True
+					break
+				resolved_taxes.append((tx, acc))
+
+			if not missing_tax_accounts:
+				for line in spec.lines:
+					resolved_item = self._resolve_or_create_received_item(line, supplier, item_code)
+					items_payload.append(
+						{
+							"item_code": resolved_item,
+							"item_name": truncate_data_field(line.item_name, 140) or resolved_item,
+							"description": line.description or line.item_name,
+							"qty": float(line.qty),
+							"rate": float(line.rate_net),
+						}
+					)
+				for tx, acc in resolved_taxes:
+					taxes_payload.append(
+						{
+							"charge_type": "Actual",
+							"category": "Total",
+							"add_deduct_tax": "Add",
+							"account_head": acc,
+							"tax_amount": round2(tx.tax_amount),
+							"description": (
+								f"Ulazni PDV {tx.vat_percent:g}% "
+								f"(osnovica {tx.taxable_amount:.2f})"
+							),
+						}
+					)
+				use_enriched = True
+			else:
+				remarks = f"{remarks} | Fallback to summary line: Input VAT account not found"
+
+		if not use_enriched:
+			items_payload = [
+				{
+					"item_code": item_code,
+					"qty": 1.0,
+					"rate": spec.total_amount,
+				}
+			]
+
 		pi_data: dict[str, Any] = {
 			"doctype": "Purchase Invoice",
 			"company": self.settings.company,
@@ -261,19 +480,20 @@ class FrappeInboundSyncStore:
 			"bill_no": bill_no,
 			"bill_date": spec.bill_date or posting_date,
 			"currency": pi_currency,
-			"remarks": spec.remarks,
+			"remarks": remarks,
 			"minimax_received_invoice_id": str(spec.minimax_received_invoice_id),
 			"minimax_payment_status": spec.payment_status,
 			"minimax_row_version": spec.row_version,
 			"minimax_synced_at": now_datetime(),
-			"items": [
-				{
-					"item_code": item_code,
-					"qty": 1.0,
-					"rate": spec.total_amount,
-				}
-			],
+			"items": items_payload,
 		}
+		if taxes_payload:
+			pi_data["taxes"] = taxes_payload
+		if use_enriched and spec.discount_amount > 0:
+			pi_data["apply_discount_on"] = "Net Total"
+			pi_data["discount_amount"] = float(spec.discount_amount)
+		if spec.is_return:
+			pi_data["is_return"] = 1
 		if pi_currency != company_ccy.strip().upper() and spec.exchange_rate and spec.exchange_rate > 0:
 			pi_data["conversion_rate"] = float(spec.exchange_rate)
 		payable_account = self._resolve_payable_account(supplier, pi_currency, company_ccy)
@@ -282,6 +502,8 @@ class FrappeInboundSyncStore:
 
 		pi = frappe.get_doc(pi_data)
 		pi.insert(ignore_permissions=True)
+		self._attach_pdfs_to_purchase_invoice(pi.name, spec.attachments)
+		frappe.db.commit()
 		return pi.name
 
 	def update_existing_status(
@@ -316,11 +538,16 @@ def sync_company_received_invoices(
 
 	settings, tr, _quota = build_company_transport(company, transport=transport)
 	company_ccy = frappe.db.get_value("Company", company, "default_currency") or "RSD"
+	include_xml = bool(int(getattr(settings, "enrich_received_from_xml", 1) or 0))
+	include_pdfs = bool(int(getattr(settings, "attach_received_pdfs", 1) or 0))
 	result = run_received_invoices_sync(
 		transport=tr,
 		store=FrappeInboundSyncStore(settings),
 		is_background=is_background,
 		company_currency=company_ccy,
+		fetch_attachments=(include_xml or include_pdfs),
+		include_xml=include_xml,
+		include_pdfs=include_pdfs,
 	)
 	frappe.db.commit()
 	return result

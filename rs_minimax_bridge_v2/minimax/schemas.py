@@ -496,3 +496,32 @@ class PdfAttachment:
 			attachment_id=int(data["AttachmentId"]),
 			attachment_data_b64=str(data.get("AttachmentData") or ""),
 		)
+
+
+@dataclass(frozen=True)
+class ReceivedInvoiceAttachment:
+	attachment_id: int | None
+	file_name: str
+	mime_type: str | None
+	attachment_data: str | None
+	attachment_date: str | None
+
+	@classmethod
+	def from_dict(cls, data: dict[str, Any]) -> ReceivedInvoiceAttachment:
+		raw_id = (
+			data.get("AttachmentId")
+			if data.get("AttachmentId") is not None
+			else data.get("DocumentAttachmentId")
+		)
+		if raw_id is None:
+			raw_id = data.get("ID")
+		fname = clean_str(data.get("AttachmentFileName")) or clean_str(data.get("FileName")) or ""
+		mime = clean_str(data.get("AttachmentMimeType")) or clean_str(data.get("MimeType"))
+		att_data = data.get("AttachmentData")
+		return cls(
+			attachment_id=int(raw_id) if raw_id is not None else None,
+			file_name=fname,
+			mime_type=mime,
+			attachment_data=str(att_data) if att_data else None,
+			attachment_date=clean_str(data.get("AttachmentDate")),
+		)

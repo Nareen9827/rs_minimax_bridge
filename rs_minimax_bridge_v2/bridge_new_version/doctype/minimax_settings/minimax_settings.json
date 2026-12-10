@@ -32,6 +32,12 @@
   "payment_mode_of_payment",
   "sync_received_invoices",
   "received_invoice_item",
+  "enrich_received_from_xml",
+  "auto_create_received_items",
+  "attach_received_pdfs",
+  "received_invoice_item_group",
+  "input_vat_20_account",
+  "input_vat_10_account",
   "defaults_section",
   "currency_id",
   "default_country_id",
@@ -231,6 +237,54 @@
    "fieldtype": "Link",
    "label": "Received Invoice Summary Item",
    "options": "Item"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Parse SEF UBL 2.1 XML attachments on received invoices to import real line items and input PDV.",
+   "fieldname": "enrich_received_from_xml",
+   "fieldtype": "Check",
+   "label": "Enrich Received Invoices from SEF XML"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Automatically create non-stock ERPNext Items (Maintain Stock = 0) for unmapped SEF invoice lines.",
+   "fieldname": "auto_create_received_items",
+   "fieldtype": "Check",
+   "label": "Auto-Create Non-Stock Items from Received Invoices"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Attach all original PDF files from Minimax received invoices onto Draft Purchase Invoices.",
+   "fieldname": "attach_received_pdfs",
+   "fieldtype": "Check",
+   "label": "Attach Original PDFs to Purchase Invoices"
+  },
+  {
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Optional Item Group for auto-created Items from SEF XML lines (defaults to summary item's group).",
+   "fieldname": "received_invoice_item_group",
+   "fieldtype": "Link",
+   "label": "Default Item Group for Imported Items",
+   "options": "Item Group"
+  },
+  {
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Optional Input VAT 20% Account (e.g. 2700). Auto-detected from Purchase Tax Templates if left blank.",
+   "fieldname": "input_vat_20_account",
+   "fieldtype": "Link",
+   "label": "Input VAT 20% Account",
+   "options": "Account"
+  },
+  {
+   "depends_on": "eval:doc.sync_received_invoices==1",
+   "description": "Optional Input VAT 10% Account (e.g. 2710). Auto-detected from Accounts if left blank.",
+   "fieldname": "input_vat_10_account",
+   "fieldtype": "Link",
+   "label": "Input VAT 10% Account",
+   "options": "Account"
   },
   {
    "fieldname": "defaults_section",

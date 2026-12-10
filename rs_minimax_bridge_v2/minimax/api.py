@@ -17,6 +17,7 @@ from .schemas import (
 	PaymentMethod,
 	PdfAttachment,
 	ReceivedInvoice,
+	ReceivedInvoiceAttachment,
 	ReportTemplate,
 	UserOrganisation,
 	VatRate,
@@ -161,6 +162,26 @@ def get_received_invoice(
 ) -> ReceivedInvoice:
 	resp = transport.request("GET", f"receivedinvoices/{received_invoice_id}", is_background=is_background)
 	return ReceivedInvoice.from_dict(resp.body)
+
+
+def list_received_invoice_attachments(
+	transport: Transport,
+	received_invoice_id: int,
+	*,
+	is_background: bool = False,
+) -> list[ReceivedInvoiceAttachment]:
+	resp = transport.request(
+		"GET",
+		f"receivedinvoices/{received_invoice_id}/attachments",
+		is_background=is_background,
+	)
+	body = resp.body
+	if isinstance(body, list):
+		return [ReceivedInvoiceAttachment.from_dict(r) for r in body if isinstance(r, dict)]
+	if isinstance(body, dict):
+		rows = body.get("Rows") or []
+		return [ReceivedInvoiceAttachment.from_dict(r) for r in rows if isinstance(r, dict)]
+	return []
 
 
 # --------------------------------------------------------------------------- Masterdata & Reference
