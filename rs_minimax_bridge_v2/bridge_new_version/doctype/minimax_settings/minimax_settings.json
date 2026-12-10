@@ -30,6 +30,7 @@
   "sync_payment_status",
   "payment_source",
   "payment_mode_of_payment",
+  "sync_purchase_payments",
   "sync_received_invoices",
   "received_invoice_item",
   "enrich_received_from_xml",
@@ -48,6 +49,7 @@
   "default_forward_to_sef",
   "auto_create_customers",
   "auto_create_items",
+  "advance_item_code",
   "column_break_templates",
   "issued_invoice_template_id",
   "proforma_template_id",
@@ -225,6 +227,14 @@
    "options": "Mode of Payment"
   },
   {
+   "default": "0",
+   "depends_on": "eval:doc.sync_received_invoices==1 && doc.payment_source=='minimax'",
+   "description": "Optional D5: when Payment Entry Source is 'minimax', automatically create Pay Payment Entries for submitted Purchase Invoices when Minimax PaidValue increases.",
+   "fieldname": "sync_purchase_payments",
+   "fieldtype": "Check",
+   "label": "Auto-Create Payment Entries for Received Invoices (AP)"
+  },
+  {
    "default": "1",
    "fieldname": "sync_received_invoices",
    "fieldtype": "Check",
@@ -348,6 +358,13 @@
    "fieldname": "auto_create_items",
    "fieldtype": "Check",
    "label": "Auto-Create Unmapped Items in Minimax"
+  },
+  {
+   "description": "ERPNext non-stock Item (ItemType=A) used on Avansni ra\u010dun (AV-) and advance deduction rows on final Sales Invoices.",
+   "fieldname": "advance_item_code",
+   "fieldtype": "Link",
+   "label": "Advance Invoice Item (Avans)",
+   "options": "Item"
   },
   {
    "fieldname": "column_break_templates",

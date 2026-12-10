@@ -220,7 +220,15 @@ def evaluate_invoice_sync(
 
 	delta = round2(remote.paid_value - local_paid_value)
 	# D5 + zero-desync guard: Only create Payment Entry when reconciled and minimax is active payment source.
-	create_pe = reconciled and payment_source == "minimax" and delta > 0.0 and remote.status == "I"
+	# Advance invoices (AV-, PaymentStatus='Avans') NEVER trigger automatic Payment Entries.
+	create_pe = (
+		reconciled
+		and payment_source == "minimax"
+		and delta > 0.0
+		and remote.status == "I"
+		and not is_advance
+		and norm_status != NormalizedPaymentStatus.ADVANCE
+	)
 	return SyncDecision(
 		changed=True,
 		payment_status=norm_status,

@@ -50,3 +50,9 @@ class MinimaxSettings(Document):
 		from rs_minimax_bridge_v2.services.masterdata import sync_items_from_minimax
 
 		return sync_items_from_minimax(self.company)
+
+	@frappe.whitelist()
+	def sync_customers_now(self) -> dict:
+		from rs_minimax_bridge_v2.services.masterdata import sync_customers_from_minimax
+
+		return sync_customers_from_minimax(self.company)

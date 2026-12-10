@@ -8,7 +8,7 @@ frappe.ui.form.on("Minimax Outbox", {
 				frappe.confirm(
 					__(
 						"Issuing this invoice in Minimax will assign an official number and "
-						"automatically send an e-Racun to SEF if the customer is configured as Ponudnik. Continue?"
+						+ "automatically send an e-Racun to SEF if the customer is configured as Ponudnik. Continue?"
 					),
 					() => frm.call("issue_draft_now").then(() => frm.reload_doc())
 				);

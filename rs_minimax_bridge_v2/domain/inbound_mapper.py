@@ -7,6 +7,7 @@ from __future__ import annotations
 import base64
 import re
 from dataclasses import dataclass, field
+from enum import Enum
 
 from ..minimax.schemas import (
 	Currency,
@@ -74,6 +75,48 @@ class PurchaseInvoiceAttachmentSpec:
 	content_base64: str
 
 
+class InboundBranch(str, Enum):
+	SEF_XML = "sef_xml"
+	DOMESTIC_JOURNAL = "domestic_journal"
+	FOREIGN_IMPORT = "foreign_import"
+
+
+def classify_inbound_branch(
+	*,
+	currency_code: str | None,
+	company_currency: str | None = "RSD",
+	xml_reconciled: bool = False,
+	journal_enriched: bool = False,
+) -> InboundBranch:
+	"""Classify Minimax ReceivedInvoice into explicit 3-branch inbound flow."""
+	if xml_reconciled:
+		return InboundBranch.SEF_XML
+	ccy = (currency_code or "").strip().upper()
+	comp = (company_currency or "").strip().upper()
+	if ccy and comp and ccy != comp:
+		return InboundBranch.FOREIGN_IMPORT
+	return InboundBranch.DOMESTIC_JOURNAL
+
+
+def evaluate_received_invoice_payment_delta(
+	*,
+	docstatus: int,
+	local_paid_value: float,
+	remote_paid_value: float,
+	payment_source: str = "none",
+	sync_purchase_payments: bool = False,
+) -> tuple[float, bool]:
+	"""Determine whether a submitted Purchase Invoice needs a Pay Payment Entry delta."""
+	delta = round2(float(remote_paid_value or 0.0) - float(local_paid_value or 0.0))
+	should_create = (
+		docstatus == 1
+		and (payment_source or "none").strip().lower() == "minimax"
+		and bool(sync_purchase_payments)
+		and delta > 0.0
+	)
+	return delta, should_create
+
+
 @dataclass(frozen=True)
 class PurchaseInvoiceDraftSpec:
 	"""Normalized specification for creating a Draft Purchase Invoice in ERPNext."""
@@ -98,6 +141,8 @@ class PurchaseInvoiceDraftSpec:
 	discount_amount: float = 0.0
 	is_return: bool = False
 	xml_enriched: bool = False
+	inbound_branch: str = "domestic_journal"
+	enrichment_source: str = "summary"
 
 
 def build_purchase_invoice_draft_spec(
@@ -107,6 +152,7 @@ def build_purchase_invoice_draft_spec(
 	include_xml: bool = True,
 	include_pdfs: bool = True,
 	journal_entries: list[JournalEntry] | None = None,
+	company_currency: str | None = "RSD",
 ) -> PurchaseInvoiceDraftSpec:
 	supplier_id = received.customer.id if received.customer else None
 	raw_supplier_name = (received.customer.name if received.customer else None) or "Unknown Minimax Supplier"
@@ -160,6 +206,8 @@ def build_purchase_invoice_draft_spec(
 	tax_specs: list[PurchaseInvoiceTaxSpec] = []
 	doc_discount = 0.0
 	xml_enriched = False
+	sef_xml_ok = False
+	pr_journal_ok = False
 	is_return = False
 
 	if include_xml and attachments:
@@ -246,6 +294,7 @@ def build_purchase_invoice_draft_spec(
 				tax_specs = cand_taxes
 				doc_discount = cand_discount
 				xml_enriched = True
+				sef_xml_ok = True
 				is_return = bool(parsed.document_type == "CreditNote" and amount < 0)
 				if parsed.prepaid_amount > 0.005:
 					remarks_parts.append(f"PrepaidAmount (SEF): {parsed.prepaid_amount:.2f}")
@@ -269,7 +318,16 @@ def build_purchase_invoice_draft_spec(
 			line_specs, tax_specs = journal_match
 			doc_discount = 0.0
 			xml_enriched = True
+			pr_journal_ok = True
 			remarks_parts.append("Enriched from Minimax PR journal")
+
+	branch = classify_inbound_branch(
+		currency_code=currency_code,
+		company_currency=company_currency,
+		xml_reconciled=sef_xml_ok,
+		journal_enriched=pr_journal_ok,
+	)
+	enrichment_source = "sef_xml" if sef_xml_ok else ("pr_journal" if pr_journal_ok else "summary")
 
 	return PurchaseInvoiceDraftSpec(
 		minimax_received_invoice_id=received.received_invoice_id,
@@ -292,6 +350,8 @@ def build_purchase_invoice_draft_spec(
 		discount_amount=doc_discount,
 		is_return=is_return,
 		xml_enriched=xml_enriched,
+		inbound_branch=branch.value,
+		enrichment_source=enrichment_source,
 	)
 
 
@@ -307,6 +367,38 @@ class DiscoveredDefaults:
 	default_warehouse_id: int | None
 	default_numbering_id: int | None
 	proforma_numbering_id: int | None
+	advance_template_id: int | None = None
+	advance_numbering_id: int | None = None
+
+
+def _is_advance_template(t: ReportTemplate) -> bool:
+	dtype = (t.display_type or "").strip().upper()
+	low_name = (t.name or "").lower()
+	return dtype in ("AV", "AR") or "avans" in low_name or "advance" in low_name
+
+
+def _is_advance_numbering(n: DocumentNumbering) -> bool:
+	dtype = (n.document_type or "").strip().upper()
+	code = (n.code or "").strip().upper()
+	low_name = (n.name or "").lower()
+	return dtype in ("A", "AV", "AR") or code.startswith("AV") or any(
+		tok in low_name for tok in ("avans", "advance")
+	)
+
+
+def _is_proforma_numbering(n: DocumentNumbering) -> bool:
+	dtype = (n.document_type or "").strip().upper()
+	code = (n.code or "").strip().upper()
+	low_name = (n.name or "").lower()
+	return dtype in ("P", "PR") or code.startswith("PF") or any(
+		tok in low_name for tok in ("predra", "proforma")
+	)
+
+
+def _is_non_invoice_numbering(n: DocumentNumbering) -> bool:
+	dtype = (n.document_type or "").strip().upper()
+	code = (n.code or "").strip().upper()
+	return dtype in ("DO", "STORNO", "DP") or code.startswith(("KO", "DO", "OT", "ST"))
 
 
 def discover_organisation_defaults(
@@ -321,11 +413,32 @@ def discover_organisation_defaults(
 	target_ccy = (company_currency_code or "RSD").strip().upper()
 	currency_id = next((c.currency_id for c in currencies if c.code.upper() == target_ccy), None)
 
-	def _pick_template(display_type: str) -> int | None:
-		matches = [t for t in report_templates if (t.display_type or "").upper() == display_type]
-		default_match = next((t for t in matches if t.is_default), None)
-		picked = default_match or (matches[0] if matches else None)
-		return picked.report_template_id if picked else None
+	def _pick_first_preferred(candidates: list[ReportTemplate]) -> int | None:
+		if not candidates:
+			return None
+		default_match = next((t for t in candidates if t.is_default), None)
+		picked = default_match or candidates[0]
+		return picked.report_template_id
+
+	def _pick_template(display_type: str, *, exclude_advance: bool = False) -> int | None:
+		matches = [t for t in report_templates if (t.display_type or "").strip().upper() == display_type]
+		if exclude_advance:
+			non_adv = [t for t in matches if not _is_advance_template(t)]
+			if non_adv:
+				matches = non_adv
+		return _pick_first_preferred(matches)
+
+	av_type_templates = [
+		t for t in report_templates if (t.display_type or "").strip().upper() in ("AV", "AR")
+	]
+	if av_type_templates:
+		advance_template_id = _pick_first_preferred(av_type_templates)
+	else:
+		adv_name_templates = [t for t in report_templates if _is_advance_template(t)]
+		adv_ir = [
+			t for t in adv_name_templates if (t.display_type or "").strip().upper() == "IR"
+		]
+		advance_template_id = _pick_first_preferred(adv_ir or adv_name_templates)
 
 	# Type "T" = Tekući račun (bank transfer), verified in t2_payment_methods.json.
 	bank_pms = [pm for pm in payment_methods if (pm.type_code or "").upper() == "T" and pm.usage != "N"]
@@ -338,20 +451,49 @@ def discover_organisation_defaults(
 	# Only auto-pick warehouse if the org has a single unambiguous warehouse.
 	warehouse_id = warehouses[0].warehouse_id if len(warehouses) == 1 else None
 
-	r_numberings = [n for n in numberings if (n.document_type or "").upper() in ("R", "IR", "")]
-	p_numberings = [n for n in numberings if (n.document_type or "").upper() in ("P", "PR")]
-	default_num = r_numberings[0].document_numbering_id if len(r_numberings) == 1 else None
-	proforma_num = p_numberings[0].document_numbering_id if len(p_numberings) == 1 else None
+	advance_candidates = [n for n in numberings if _is_advance_numbering(n)]
+	advance_num = (
+		advance_candidates[0].document_numbering_id if len(advance_candidates) == 1 else None
+	)
+
+	proforma_candidates = [
+		n for n in numberings if _is_proforma_numbering(n) and not _is_advance_numbering(n)
+	]
+	proforma_num = (
+		proforma_candidates[0].document_numbering_id if len(proforma_candidates) == 1 else None
+	)
+
+	regular_candidates = [
+		n
+		for n in numberings
+		if not _is_advance_numbering(n)
+		and not _is_proforma_numbering(n)
+		and not _is_non_invoice_numbering(n)
+		and (n.document_type or "").strip().upper() in ("R", "IR", "")
+	]
+	if len(regular_candidates) == 1:
+		default_num = regular_candidates[0].document_numbering_id
+	elif len(regular_candidates) > 1:
+		if_ir = [
+			n
+			for n in regular_candidates
+			if (n.code or "").strip().upper().startswith(("IF", "IR"))
+		]
+		default_num = if_ir[0].document_numbering_id if len(if_ir) == 1 else None
+	else:
+		default_num = None
 
 	return DiscoveredDefaults(
 		currency_id=currency_id,
-		issued_invoice_template_id=_pick_template("IR"),
+		issued_invoice_template_id=_pick_template("IR", exclude_advance=True),
 		proforma_template_id=_pick_template("PR"),
 		delivery_note_template_id=_pick_template("DO"),
 		default_payment_method_id=default_pm.payment_method_id if default_pm else None,
 		default_warehouse_id=warehouse_id,
 		default_numbering_id=default_num,
 		proforma_numbering_id=proforma_num,
+		advance_template_id=advance_template_id,
+		advance_numbering_id=advance_num,
 	)
 
 

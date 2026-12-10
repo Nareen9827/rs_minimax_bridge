@@ -32,4 +32,7 @@ class MinimaxOutbox(Document):
 			frappe.throw(_("Outbox entry must be in status DRAFT_AWAITING_ISSUE."))
 		from rs_minimax_bridge_v2.services.outbound import issue_minimax_draft_manual
 
-		return issue_minimax_draft_manual(self.reference_name)
+		return issue_minimax_draft_manual(
+			self.reference_name,
+			reference_doctype=self.reference_doctype or "Sales Invoice",
+		)

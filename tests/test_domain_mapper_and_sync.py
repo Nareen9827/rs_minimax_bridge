@@ -2,13 +2,34 @@
 
 from __future__ import annotations
 
+import importlib
 import json
+import re
+import shutil
+import subprocess
 import unittest
 from pathlib import Path
 
+from rs_minimax_bridge_v2.domain.flows import (
+	AdvanceAllocationInput,
+	FlowType,
+	build_advance_deduction_line,
+	build_proforma_reference_for_sales_invoice,
+	can_cancel_sales_invoice,
+	classify_document_flow,
+	classify_sales_invoice_flow,
+	extract_advance_row_id_from_invoice,
+	resolve_flow_policy,
+	resolve_pdv_fields_with_template,
+	should_auto_enqueue_quotation,
+	validate_advance_payment_entry,
+)
 from rs_minimax_bridge_v2.domain.inbound_mapper import (
+	InboundBranch,
 	build_purchase_invoice_draft_spec,
+	classify_inbound_branch,
 	discover_organisation_defaults,
+	evaluate_received_invoice_payment_delta,
 	match_vat_rate,
 	select_payable_account_for_currency,
 	truncate_data_field,
@@ -27,6 +48,7 @@ from rs_minimax_bridge_v2.domain.invoice_mapper import (
 )
 from rs_minimax_bridge_v2.domain.invoice_math import (
 	calculate_draft_domestic_total,
+	compute_net_from_gross,
 	expected_minimax_domestic_total,
 	round2,
 )
@@ -37,6 +59,7 @@ from rs_minimax_bridge_v2.domain.status_sync import (
 )
 from rs_minimax_bridge_v2.minimax.schemas import (
 	Currency,
+	DocumentNumbering,
 	IssuedInvoice,
 	PaymentMethod,
 	ReceivedInvoice,
@@ -354,7 +377,16 @@ class TestDomainMapperAndSync(unittest.TestCase):
 
 		self.assertEqual(
 			set(CUSTOM_FIELDS.keys()),
-			{"Sales Invoice", "Sales Invoice Item", "Purchase Invoice", "Customer"},
+			{
+				"Sales Invoice",
+				"Sales Invoice Item",
+				"Purchase Invoice",
+				"Customer",
+				"Item",
+				"Quotation",
+				"Item Tax Template",
+				"Payment Entry",
+			},
 		)
 		si_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Sales Invoice"]}
 		self.assertTrue(
@@ -372,8 +404,15 @@ class TestDomainMapperAndSync(unittest.TestCase):
 				"minimax_original_document_date",
 				"minimax_forward_to_sef",
 				"minimax_einvoice_xml_ready",
+				"minimax_payment_reference",
 			}.issubset(si_fields)
 		)
+		sync_state_field = next(
+			f for f in CUSTOM_FIELDS["Sales Invoice"] if f["fieldname"] == "minimax_sync_state"
+		)
+		self.assertIn("Sync Failed", sync_state_field["options"].splitlines())
+		self.assertIn("Retry Scheduled", sync_state_field["options"].splitlines())
+
 		sii_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Sales Invoice Item"]}
 		self.assertTrue(
 			{
@@ -384,6 +423,58 @@ class TestDomainMapperAndSync(unittest.TestCase):
 		)
 		cust_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Customer"]}
 		self.assertIn("minimax_subject_to_vat", cust_fields)
+		subject_vat_field = next(
+			f for f in CUSTOM_FIELDS["Customer"] if f["fieldname"] == "minimax_subject_to_vat"
+		)
+		self.assertIn("M", subject_vat_field["options"].splitlines())
+
+		item_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Item"]}
+		self.assertIn("minimax_item_type", item_fields)
+
+		qt_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Quotation"]}
+		self.assertTrue(
+			{
+				"minimax_skip_sync",
+				"minimax_zero_vat_code",
+				"minimax_id",
+				"minimax_number",
+				"minimax_payment_reference",
+				"minimax_status",
+				"minimax_sync_state",
+				"minimax_sync_warning",
+				"minimax_row_version",
+				"minimax_synced_at",
+			}.issubset(qt_fields)
+		)
+
+		itt_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Item Tax Template"]}
+		self.assertTrue(
+			{
+				"minimax_zero_vat_code",
+				"minimax_vat_accounting_type",
+				"minimax_tax_exemption_reason_code",
+			}.issubset(itt_fields)
+		)
+
+		pe_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Payment Entry"]}
+		self.assertTrue(
+			{
+				"minimax_advance_vat_percent",
+				"minimax_advance_row_id",
+				"minimax_number",
+				"minimax_payment_reference",
+				"minimax_sync_state",
+			}.issubset(pe_fields)
+		)
+
+		pi_fields = {f["fieldname"] for f in CUSTOM_FIELDS["Purchase Invoice"]}
+		self.assertTrue(
+			{
+				"minimax_paid_value",
+				"minimax_inbound_branch",
+				"minimax_enrichment_source",
+			}.issubset(pi_fields)
+		)
 
 		settings_schema = json.loads(
 			(doctype_dir / "minimax_settings" / "minimax_settings.json").read_text(encoding="utf-8")
@@ -394,12 +485,17 @@ class TestDomainMapperAndSync(unittest.TestCase):
 		self.assertIn("outbound_mode", settings_schema["field_order"])
 		self.assertIn("auto_issue_proforma", settings_schema["field_order"])
 		self.assertIn("delete_draft_on_cancel", settings_schema["field_order"])
+		self.assertIn("advance_item_code", settings_schema["field_order"])
+		self.assertIn("sync_purchase_payments", settings_schema["field_order"])
 
 		outbox_schema = json.loads(
 			(doctype_dir / "minimax_outbox" / "minimax_outbox.json").read_text(encoding="utf-8")
 		)
 		status_field = next(f for f in outbox_schema["fields"] if f["fieldname"] == "status")
 		self.assertIn("DRAFT_AWAITING_ISSUE", status_field["options"].splitlines())
+		flow_field = next(f for f in outbox_schema["fields"] if f["fieldname"] == "flow_type")
+		self.assertIn("proforma", flow_field["options"].splitlines())
+		self.assertIn("foreign", flow_field["options"].splitlines())
 
 	def test_pdv_2027_payload_dates_exemptions_and_customer_vat_status(self):
 		payload = build_issued_invoice_payload(
@@ -778,13 +874,428 @@ class TestDomainMapperAndSync(unittest.TestCase):
 		self.assertTrue(issued_date_shift.should_create_payment_entry)
 		self.assertEqual(issued_date_shift.display_number, "2026-12")
 
+	def test_discover_organisation_defaults_disambiguates_advance_and_regular_series(self):
+		templates = [
+			ReportTemplate(report_template_id=11, name="Avansni Račun", display_type="IR", is_default=False),
+			ReportTemplate(
+				report_template_id=12,
+				name="Standardno - Izdat račun",
+				display_type="IR",
+				is_default=True,
+			),
+			ReportTemplate(
+				report_template_id=13,
+				name="Standardno - Predračun",
+				display_type="PR",
+				is_default=True,
+			),
+		]
+		numberings = [
+			DocumentNumbering(document_numbering_id=201, code="IF-", name="Izdati računi", document_type="R"),
+			DocumentNumbering(document_numbering_id=202, code="PF-", name="Predračuni", document_type="P"),
+			DocumentNumbering(
+				document_numbering_id=203,
+				code="AV-",
+				name="Avansni računi",
+				document_type="R",
+			),
+			DocumentNumbering(
+				document_numbering_id=204,
+				code="KO-",
+				name="Knjižna odobrenja",
+				document_type="DP",
+			),
+		]
+		discovered = discover_organisation_defaults(
+			company_currency_code="RSD",
+			currencies=[Currency(currency_id=2, code="RSD", name="Srpski dinar")],
+			report_templates=templates,
+			payment_methods=[],
+			warehouses=[],
+			numberings=numberings,
+		)
+		self.assertEqual(discovered.issued_invoice_template_id, 12)
+		self.assertEqual(discovered.advance_template_id, 11)
+		self.assertEqual(discovered.proforma_template_id, 13)
+		self.assertEqual(discovered.default_numbering_id, 201)
+		self.assertEqual(discovered.proforma_numbering_id, 202)
+		self.assertEqual(discovered.advance_numbering_id, 203)
+
+		# Explicit DisplayType="AV" also works; ambiguous regular series without IF-/IR- returns None.
+		av_explicit = discover_organisation_defaults(
+			company_currency_code="RSD",
+			currencies=[],
+			report_templates=[
+				ReportTemplate(report_template_id=31, name="Invoice", display_type="IR", is_default=True),
+				ReportTemplate(report_template_id=32, name="Advance", display_type="AV", is_default=True),
+			],
+			payment_methods=[],
+			warehouses=[],
+			numberings=[
+				DocumentNumbering(document_numbering_id=301, code="S1-", name="Series 1", document_type="R"),
+				DocumentNumbering(document_numbering_id=302, code="S2-", name="Series 2", document_type="R"),
+			],
+		)
+		self.assertEqual(av_explicit.advance_template_id, 32)
+		self.assertIsNone(av_explicit.default_numbering_id)
+
+	def test_domain_flows_policies_references_and_cancel_guard(self):
+		self.assertEqual(
+			classify_document_flow(reference_doctype="Quotation"),
+			FlowType.PROFORMA,
+		)
+		self.assertEqual(
+			classify_document_flow(reference_doctype="Payment Entry"),
+			FlowType.ADVANCE,
+		)
+		self.assertEqual(
+			classify_sales_invoice_flow(
+				invoice_type="R",
+				is_advance=False,
+				is_return=False,
+				currency="EUR",
+				company_currency="RSD",
+			),
+			FlowType.FOREIGN,
+		)
+		self.assertEqual(
+			classify_sales_invoice_flow(
+				invoice_type="R",
+				is_advance=False,
+				is_return=False,
+				currency="RSD",
+				company_currency="RSD",
+			),
+			FlowType.REGULAR,
+		)
+		self.assertEqual(
+			classify_sales_invoice_flow(
+				invoice_type="R",
+				is_advance=False,
+				is_return=True,
+				currency="RSD",
+				company_currency="RSD",
+			),
+			FlowType.CREDIT_NOTE,
+		)
+
+		pf_policy = resolve_flow_policy(FlowType.PROFORMA, outbound_mode="draft_only", auto_issue_proforma=True)
+		self.assertEqual(pf_policy.invoice_type, "P")
+		self.assertTrue(pf_policy.auto_issue)
+		self.assertFalse(pf_policy.send_forward_to_sef)
+		self.assertFalse(pf_policy.allow_date_transaction)
+		self.assertTrue(pf_policy.allow_auto_enqueue)
+
+		cn_policy = resolve_flow_policy(FlowType.CREDIT_NOTE, outbound_mode="auto_issue")
+		self.assertFalse(cn_policy.allow_auto_enqueue)
+		self.assertFalse(cn_policy.auto_issue)
+
+		self.assertTrue(should_auto_enqueue_quotation(quotation_to="Customer", skip_sync=False))
+		self.assertFalse(should_auto_enqueue_quotation(quotation_to="Lead", skip_sync=False))
+		self.assertFalse(should_auto_enqueue_quotation(quotation_to="Customer", skip_sync=True))
+
+		self.assertEqual(
+			build_proforma_reference_for_sales_invoice(
+				proforma_number="PF-2026-7",
+				proforma_date="2026-10-16T00:00:00",
+				existing_doc_ref=None,
+				existing_orig_type=None,
+				existing_orig_date=None,
+			),
+			("PF-2026-7", "AAB", "2026-10-16"),
+		)
+		# Existing manual reference is never overwritten
+		self.assertEqual(
+			build_proforma_reference_for_sales_invoice(
+				proforma_number="PF-2026-7",
+				proforma_date="2026-10-16",
+				existing_doc_ref="CT-99",
+				existing_orig_type="CT",
+				existing_orig_date="2026-09-01",
+			),
+			("CT-99", "CT", "2026-09-01"),
+		)
+
+		# Precedence: Row > Item Tax Template > Header > Org Default
+		self.assertEqual(
+			resolve_pdv_fields_with_template(
+				row_zero_code=None,
+				row_vat_acc=None,
+				row_exemption=None,
+				tpl_zero_code="O",
+				tpl_vat_acc="3.5",
+				tpl_exemption="PDV-RS-24-1-1",
+				doc_zero_code="N",
+				doc_vat_acc="3.2",
+				doc_exemption="OVERRIDE-IGNORED",
+				default_zero_code="O",
+			),
+			("O", "3.5", "PDV-RS-24-1-1"),
+		)
+		self.assertEqual(
+			resolve_pdv_fields_with_template(
+				row_zero_code="R",
+				row_vat_acc=None,
+				row_exemption="PDV-RS-10-2-3",
+				tpl_zero_code="O",
+				tpl_vat_acc="3.5",
+				tpl_exemption="PDV-RS-24-1-1",
+				doc_zero_code=None,
+				doc_vat_acc=None,
+				doc_exemption=None,
+			),
+			("R", "3.5", "PDV-RS-10-2-3"),
+		)
+
+		self.assertEqual(can_cancel_sales_invoice(minimax_status="I")[0], False)
+		self.assertEqual(can_cancel_sales_invoice(minimax_status="O")[0], True)
+		self.assertEqual(can_cancel_sales_invoice(minimax_status=None)[0], True)
+		self.assertEqual(
+			can_cancel_sales_invoice(minimax_status="I", allow_admin_override=True)[0],
+			True,
+		)
+
+	def test_advance_math_validation_deduction_and_sync_d5_guard(self):
+		self.assertEqual(compute_net_from_gross(467107.20, 20.0), 389256.00)
+		self.assertEqual(compute_net_from_gross(162736.92, 20.0), 135614.10)
+		self.assertEqual(compute_net_from_gross(600.0, 20.0), 500.0)
+		self.assertEqual(compute_net_from_gross(1000.0, 0.0), 1000.0)
+
+		self.assertEqual(
+			validate_advance_payment_entry(
+				docstatus=1,
+				payment_type="Receive",
+				party_type="Customer",
+				paid_amount=600.0,
+				unallocated_amount=600.0,
+				has_invoice_references=False,
+			),
+			[],
+		)
+		errs = validate_advance_payment_entry(
+			docstatus=0,
+			payment_type="Pay",
+			party_type="Supplier",
+			paid_amount=0.0,
+			unallocated_amount=0.0,
+			has_invoice_references=True,
+		)
+		self.assertEqual(len(errs), 5)
+
+		deduction = build_advance_deduction_line(
+			alloc=AdvanceAllocationInput(
+				payment_entry_name="ACC-PAY-0001",
+				allocated_amount=162736.92,
+				advance_row_id=54193245,
+				advance_number="AV-2026-2",
+				vat_percent=20.0,
+			),
+			advance_item_id=13389958,
+			vat_rate_id=4,
+			vat_rate_code="S",
+		)
+		self.assertEqual(deduction.price_net, 135614.10)
+		self.assertEqual(deduction.vat_accounting_type, "3.9")
+		self.assertEqual(deduction.advance_payment_row_id, 54193245)
+		self.assertIn("AV-2026-2", deduction.description or "")
+
+		av_test = IssuedInvoice.from_dict(
+			json.loads((TEST_ORG_DIR / "t20_3b_av_v2_issue.json").read_text(encoding="utf-8"))["body"]["Data"]
+		)
+		self.assertEqual(extract_advance_row_id_from_invoice(av_test), 56623846)
+
+		# D5 guard: PaymentStatus='Avans' NEVER creates a duplicate Payment Entry even if PaidValue > 0
+		av_real = IssuedInvoice.from_dict(
+			json.loads((FIXTURES_DIR / "issued_invoice_advance.json").read_text(encoding="utf-8"))
+		)
+		dec_real = evaluate_invoice_sync(
+			local_row_version="OLD",
+			local_paid_value=0.0,
+			remote=av_real,
+			payment_source="minimax",
+			local_status="O",
+			local_base_grand_total=467107.20,
+			is_advance=True,
+		)
+		self.assertFalse(dec_real.should_create_payment_entry)
+		self.assertEqual(dec_real.payment_status, NormalizedPaymentStatus.ADVANCE)
+
+	def test_inbound_branch_classification_and_ap_payment_delta(self):
+		self.assertEqual(
+			classify_inbound_branch(
+				currency_code="RSD",
+				company_currency="RSD",
+				xml_reconciled=True,
+			),
+			InboundBranch.SEF_XML,
+		)
+		self.assertEqual(
+			classify_inbound_branch(
+				currency_code="EUR",
+				company_currency="RSD",
+				xml_reconciled=False,
+			),
+			InboundBranch.FOREIGN_IMPORT,
+		)
+		self.assertEqual(
+			classify_inbound_branch(
+				currency_code="RSD",
+				company_currency="RSD",
+				xml_reconciled=False,
+				journal_enriched=True,
+			),
+			InboundBranch.DOMESTIC_JOURNAL,
+		)
+
+		# Draft PI never creates AP Payment Entry
+		self.assertEqual(
+			evaluate_received_invoice_payment_delta(
+				docstatus=0,
+				local_paid_value=0.0,
+				remote_paid_value=1200.0,
+				payment_source="minimax",
+				sync_purchase_payments=True,
+			),
+			(1200.0, False),
+		)
+		# sync_purchase_payments=False blocks AP Payment Entry
+		self.assertEqual(
+			evaluate_received_invoice_payment_delta(
+				docstatus=1,
+				local_paid_value=0.0,
+				remote_paid_value=1200.0,
+				payment_source="minimax",
+				sync_purchase_payments=False,
+			),
+			(1200.0, False),
+		)
+		# payment_source != minimax blocks AP Payment Entry
+		self.assertEqual(
+			evaluate_received_invoice_payment_delta(
+				docstatus=1,
+				local_paid_value=0.0,
+				remote_paid_value=1200.0,
+				payment_source="bank_statement",
+				sync_purchase_payments=True,
+			),
+			(1200.0, False),
+		)
+		# Submitted PI + minimax + sync_purchase_payments=True + positive delta -> True
+		self.assertEqual(
+			evaluate_received_invoice_payment_delta(
+				docstatus=1,
+				local_paid_value=200.0,
+				remote_paid_value=1200.0,
+				payment_source="minimax",
+				sync_purchase_payments=True,
+			),
+			(1000.0, True),
+		)
+
+	def test_hooks_and_workspace_number_card_schemas(self):
+		import rs_minimax_bridge_v2.hooks as hooks
+
+		self.assertEqual(
+			set(hooks.doctype_js.keys()),
+			{"Sales Invoice", "Quotation", "Payment Entry", "Purchase Invoice"},
+		)
+		self.assertEqual(
+			set(hooks.doctype_list_js.keys()),
+			{"Sales Invoice", "Purchase Invoice"},
+		)
+		for rel_path in list(hooks.doctype_js.values()) + list(hooks.doctype_list_js.values()):
+			self.assertTrue(
+				(APP_PKG_DIR / rel_path).is_file(),
+				f"Missing JS asset referenced in hooks.py: {rel_path}",
+			)
+
+		nc_dir = APP_PKG_DIR / "bridge_new_version" / "number_card"
+		expected_cards = {
+			"Minimax Drafts Awaiting Issue": "minimax_drafts_awaiting_issue",
+			"Minimax Sync Failed or Mismatch": "minimax_sync_failed_or_mismatch",
+			"Minimax Unprocessed Received Drafts": "minimax_unprocessed_received_drafts",
+			"Minimax 24h API Quota Usage": "minimax_24h_api_quota_usage",
+		}
+		for card_name, slug in expected_cards.items():
+			card_path = nc_dir / slug / f"{slug}.json"
+			self.assertTrue(card_path.is_file(), f"Missing Number Card JSON: {card_path}")
+			card = json.loads(card_path.read_text(encoding="utf-8"))
+			self.assertEqual(card["doctype"], "Number Card")
+			self.assertEqual(card["name"], card_name)
+			self.assertEqual(card["module"], "Bridge_new_version")
+			self.assertEqual(card["is_standard"], 1)
+			json.loads(card["filters_json"])
+			if card["type"] == "Custom":
+				mod_name, attr = card["method"].rsplit(".", 1)
+				mod = importlib.import_module(mod_name)
+				self.assertTrue(callable(getattr(mod, attr)))
+
+		ws_path = APP_PKG_DIR / "bridge_new_version" / "workspace" / "minimax_rs" / "minimax_rs.json"
+		self.assertTrue(ws_path.is_file())
+		ws = json.loads(ws_path.read_text(encoding="utf-8"))
+		self.assertEqual(ws["doctype"], "Workspace")
+		self.assertEqual(ws["name"], "Minimax RS")
+		self.assertEqual(ws["module"], "Bridge_new_version")
+		self.assertEqual(ws["public"], 1)
+
+		content_blocks = json.loads(ws["content"])
+		ws_card_names = {c["number_card_name"] for c in ws["number_cards"]}
+		self.assertEqual(ws_card_names, set(expected_cards.keys()))
+		content_nc_names = {
+			b["data"]["number_card_name"] for b in content_blocks if b.get("type") == "number_card"
+		}
+		self.assertEqual(content_nc_names, ws_card_names)
+
+		ws_shortcut_labels = {s["label"] for s in ws["shortcuts"]}
+		content_shortcut_names = {
+			b["data"]["shortcut_name"] for b in content_blocks if b.get("type") == "shortcut"
+		}
+		self.assertEqual(content_shortcut_names, ws_shortcut_labels)
+
+		card_breaks: dict[str, int] = {}
+		active_break: str | None = None
+		actual_counts: dict[str, int] = {}
+		for link in ws["links"]:
+			if link.get("type") == "Card Break":
+				active_break = link["label"]
+				card_breaks[active_break] = int(link["link_count"])
+				actual_counts[active_break] = 0
+			elif link.get("type") == "Link" and active_break is not None:
+				actual_counts[active_break] += 1
+		self.assertEqual(card_breaks, actual_counts)
+		content_card_names = {b["data"]["card_name"] for b in content_blocks if b.get("type") == "card"}
+		self.assertEqual(content_card_names, set(card_breaks.keys()))
+
+	def test_all_js_assets_have_valid_syntax(self):
+		js_files = sorted(APP_PKG_DIR.rglob("*.js"))
+		self.assertGreaterEqual(len(js_files), 8)
+		node_bin = shutil.which("node")
+		jsc_path = Path("/System/Library/Frameworks/JavaScriptCore.framework/Versions/A/Helpers/jsc")
+		for js_file in js_files:
+			src = js_file.read_text(encoding="utf-8")
+			self.assertIsNone(
+				re.search(r'"\s*\n\s*"', src),
+				f"Python-style adjacent string literal found in {js_file.relative_to(APP_PKG_DIR)}",
+			)
+			if node_bin:
+				proc = subprocess.run([node_bin, "--check", str(js_file)], capture_output=True, text=True)
+				self.assertEqual(proc.returncode, 0, f"{js_file.name}: {proc.stderr}")
+			elif jsc_path.is_file():
+				proc = subprocess.run(
+					[str(jsc_path), "-e", f"new Function({src!r})"],
+					capture_output=True,
+					text=True,
+				)
+				self.assertEqual(proc.returncode, 0, f"{js_file.name}: {proc.stderr}")
+
 	def test_no_hardcoded_fixture_ids_in_app_package(self):
 		forbidden_ids = ("94400", "99835", "76526", "1507807", "48874", "614369", "1597052", "630320")
-		for py_file in APP_PKG_DIR.rglob("*.py"):
-			text = py_file.read_text(encoding="utf-8")
-			for fid in forbidden_ids:
-				self.assertNotIn(
-					fid,
-					text,
-					f"Hardcoded fixture ID {fid} found in {py_file.relative_to(APP_PKG_DIR)}",
-				)
+		for ext in ("*.py", "*.js", "*.json"):
+			for src_file in APP_PKG_DIR.rglob(ext):
+				text = src_file.read_text(encoding="utf-8")
+				for fid in forbidden_ids:
+					self.assertNotIn(
+						fid,
+						text,
+						f"Hardcoded fixture ID {fid} found in {src_file.relative_to(APP_PKG_DIR)}",
+					)

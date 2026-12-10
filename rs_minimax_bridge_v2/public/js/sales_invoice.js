@@ -6,18 +6,26 @@ frappe.ui.form.on("Sales Invoice", {
 
 		const syncState = frm.doc.minimax_sync_state;
 		const syncWarning = frm.doc.minimax_sync_warning;
+		const isFailed = ["Sync Failed", "Retry Scheduled"].includes(syncState);
 		if (
-			["Amount Mismatch", "Cancelled in ERPNext (Issued in Minimax)", "Draft Deleted in Minimax"].includes(
-				syncState
-			)
+			[
+				"Amount Mismatch",
+				"Cancelled in ERPNext (Issued in Minimax)",
+				"Draft Deleted in Minimax",
+				"Sync Failed",
+			].includes(syncState)
 		) {
 			frm.dashboard.set_headline_alert(
 				__(syncWarning || syncState),
 				"red"
 			);
-		} else if (syncState === "Draft Modified in Minimax") {
+		} else if (["Draft Modified in Minimax", "Retry Scheduled"].includes(syncState)) {
+			const fallbackMsg =
+				syncState === "Retry Scheduled"
+					? "Minimax sync failed and a retry is scheduled."
+					: "Draft was modified in Minimax. Review before issuing.";
 			frm.dashboard.set_headline_alert(
-				__(syncWarning || "Draft was modified in Minimax. Review before issuing."),
+				__(syncWarning || fallbackMsg),
 				"orange"
 			);
 		} else if (syncState === "Draft in Minimax" && frm.doc.minimax_id) {
@@ -27,13 +35,28 @@ frappe.ui.form.on("Sales Invoice", {
 			);
 		}
 
+		const enqueueManual = () => {
+			frappe.call({
+				method: "rs_minimax_bridge_v2.services.outbound.enqueue_sales_invoice_manual",
+				args: { sales_invoice_name: frm.doc.name },
+			}).then((r) => {
+				if (r.message) {
+					frm.reload_doc();
+					frappe.show_alert({
+						message: __("Queued in Minimax Outbox: {0}", [r.message.outbox_name]),
+						indicator: "blue",
+					});
+				}
+			});
+		};
+
 		if (frm.doc.minimax_id && frm.doc.minimax_status !== "DELETED") {
 			if (frm.doc.minimax_status === "O") {
 				frm.add_custom_button(__("Issue Draft in Minimax"), () => {
 					frappe.confirm(
 						__(
 							"Issuing this invoice in Minimax will assign an official number and "
-							"automatically send an e-Racun to SEF if the customer is configured as Ponudnik. Continue?"
+							+ "automatically send an e-Racun to SEF if the customer is configured as Ponudnik. Continue?"
 						),
 						() => {
 							frappe.call({
@@ -93,24 +116,16 @@ frappe.ui.form.on("Sales Invoice", {
 					}
 				});
 			}, __("Minimax"));
+			if (isFailed) {
+				frm.add_custom_button(__("Retry Minimax Sync"), enqueueManual, __("Minimax"));
+			}
 		} else {
-			const label = frm.doc.minimax_status === "DELETED"
-				? __("Re-send Draft to Minimax")
-				: __("Enqueue Minimax Sync");
-			frm.add_custom_button(label, () => {
-				frappe.call({
-					method: "rs_minimax_bridge_v2.services.outbound.enqueue_sales_invoice_manual",
-					args: { sales_invoice_name: frm.doc.name },
-				}).then((r) => {
-					if (r.message) {
-						frm.reload_doc();
-						frappe.show_alert({
-							message: __("Queued in Minimax Outbox: {0}", [r.message.outbox_name]),
-							indicator: "blue",
-						});
-					}
-				});
-			}, __("Minimax"));
+			const label = isFailed
+				? __("Retry Minimax Sync")
+				: (frm.doc.minimax_status === "DELETED"
+					? __("Re-send Draft to Minimax")
+					: __("Enqueue Minimax Sync"));
+			frm.add_custom_button(label, enqueueManual, __("Minimax"));
 		}
 	},
 });

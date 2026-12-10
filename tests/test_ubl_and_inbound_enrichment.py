@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import base64
+import sys
 import unittest
+from datetime import datetime, timezone
+from types import ModuleType, SimpleNamespace
+from unittest.mock import patch
 
 from rs_minimax_bridge_v2.domain.inbound_mapper import (
 	PurchaseInvoiceDraftSpec,
@@ -22,6 +26,7 @@ from rs_minimax_bridge_v2.minimax.schemas import (
 )
 from rs_minimax_bridge_v2.minimax.transport import FakeTransport
 from rs_minimax_bridge_v2.services.inbound import (
+	FrappeInboundSyncStore,
 	LocalPurchaseInvoiceState,
 	run_received_invoices_sync,
 )
@@ -704,3 +709,286 @@ class TestUblAndInboundEnrichment(unittest.TestCase):
 		self.assertEqual(by_id[720001].lines[0].expense_account_code, "5503")
 		self.assertEqual(by_id[720001].taxes[0].tax_amount, 600.0)
 		self.assertFalse(by_id[720002].xml_enriched)
+
+	def test_three_branch_tagging_and_draft_re_enrichment_on_row_version_change(self):
+		# 1) Explicit 3-branch classification on build_purchase_invoice_draft_spec
+		xml_body = _wrap_envelope(
+			"""
+			<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+					 xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+					 xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+				<cac:TaxTotal>
+					<cbc:TaxAmount currencyID="RSD">200.00</cbc:TaxAmount>
+					<cac:TaxSubtotal>
+						<cbc:TaxableAmount currencyID="RSD">1000.00</cbc:TaxableAmount>
+						<cbc:TaxAmount currencyID="RSD">200.00</cbc:TaxAmount>
+						<cac:TaxCategory>
+							<cbc:ID>S</cbc:ID>
+							<cbc:Percent>20.00</cbc:Percent>
+						</cac:TaxCategory>
+					</cac:TaxSubtotal>
+				</cac:TaxTotal>
+				<cac:LegalMonetaryTotal>
+					<cbc:TaxInclusiveAmount currencyID="RSD">1200.00</cbc:TaxInclusiveAmount>
+				</cac:LegalMonetaryTotal>
+				<cac:InvoiceLine>
+					<cbc:InvoicedQuantity unitCode="H87">1</cbc:InvoicedQuantity>
+					<cbc:LineExtensionAmount currencyID="RSD">1000.00</cbc:LineExtensionAmount>
+					<cac:Item><cbc:Name>SEF Item</cbc:Name></cac:Item>
+					<cac:Price><cbc:PriceAmount currencyID="RSD">1000.00</cbc:PriceAmount></cac:Price>
+				</cac:InvoiceLine>
+			</Invoice>
+			"""
+		)
+		sef_spec = build_purchase_invoice_draft_spec(
+			_make_received(rcv_id=730001, amount=1200.0, ccy="RSD"),
+			attachments=[
+				ReceivedInvoiceAttachment(
+					attachment_id=1,
+					file_name="sef.xml",
+					mime_type="application/xml",
+					attachment_data=_b64(xml_body),
+					attachment_date=None,
+				)
+			],
+			company_currency="RSD",
+		)
+		self.assertEqual(sef_spec.inbound_branch, "sef_xml")
+		self.assertEqual(sef_spec.enrichment_source, "sef_xml")
+
+		fx_spec = build_purchase_invoice_draft_spec(
+			_make_received(rcv_id=730002, amount=200.0, ccy="EUR"),
+			attachments=[],
+			company_currency="RSD",
+		)
+		self.assertEqual(fx_spec.inbound_branch, "foreign_import")
+		self.assertEqual(fx_spec.enrichment_source, "summary")
+
+		# 2) Draft re-enrichment when RowVersion changes and PR journal appears
+		class _ReEnrichStore(_RecordingInboundStore):
+			def __init__(self):
+				super().__init__()
+				self.re_enriched: list[tuple[str, PurchaseInvoiceDraftSpec]] = []
+				self.status_updated: list[int] = []
+
+			def create_draft_purchase_invoice(self, spec: PurchaseInvoiceDraftSpec) -> str:
+				name = f"PI-DRAFT-{len(self.created_specs) + 1}"
+				self.created_specs.append(spec)
+				self.existing[spec.minimax_received_invoice_id] = LocalPurchaseInvoiceState(
+					erp_name=name,
+					minimax_received_invoice_id=spec.minimax_received_invoice_id,
+					row_version=spec.row_version,
+					docstatus=0,
+					paid_value=spec.paid_amount,
+					enrichment_source=spec.enrichment_source,
+				)
+				return name
+
+			def re_enrich_draft_purchase_invoice(
+				self,
+				existing: LocalPurchaseInvoiceState,
+				spec: PurchaseInvoiceDraftSpec,
+			) -> bool:
+				self.re_enriched.append((existing.erp_name, spec))
+				existing.row_version = spec.row_version
+				existing.enrichment_source = spec.enrichment_source
+				return True
+
+			def update_existing_status(self, existing: LocalPurchaseInvoiceState, remote: ReceivedInvoice) -> None:
+				self.status_updated.append(existing.minimax_received_invoice_id)
+				existing.row_version = remote.row_version
+
+		list_v1 = {
+			"Rows": [
+				{
+					"ReceivedInvoiceId": 730010,
+					"Year": 2026,
+					"InvoiceNumber": 10,
+					"DocumentReference": "2026-10",
+					"Customer": {"ID": 501, "Name": "DOMESTIC AGENCY"},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"DateIssued": "2026-12-01T00:00:00",
+					"DateReceived": "2026-12-02T00:00:00",
+					"DateDue": "2026-12-10T00:00:00",
+					"InvoiceAmount": 3600.0,
+					"InvoiceValue": 3600.0,
+					"PaidValue": 0.0,
+					"Status": "P",
+					"PaymentStatus": "NeplacanNezapadel",
+					"RowVersion": "RV1",
+				},
+				{
+					"ReceivedInvoiceId": 730011,
+					"Year": 2026,
+					"InvoiceNumber": 11,
+					"DocumentReference": "2026-11",
+					"Customer": {"ID": 501, "Name": "DOMESTIC AGENCY"},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"DateIssued": "2026-12-01T00:00:00",
+					"DateReceived": "2026-12-02T00:00:00",
+					"DateDue": "2026-12-10T00:00:00",
+					"InvoiceAmount": 1200.0,
+					"InvoiceValue": 1200.0,
+					"PaidValue": 0.0,
+					"Status": "P",
+					"PaymentStatus": "NeplacanNezapadel",
+					"RowVersion": "RV1",
+				},
+			],
+			"TotalRows": 2,
+			"CurrentPageNumber": 1,
+			"PageSize": 100,
+		}
+		list_v2 = {
+			"Rows": [
+				{**list_v1["Rows"][0], "RowVersion": "RV2"},
+				{**list_v1["Rows"][1], "RowVersion": "RV2", "PaidValue": 1200.0, "PaymentStatus": "Placan"},
+			],
+			"TotalRows": 2,
+			"CurrentPageNumber": 1,
+			"PageSize": 100,
+		}
+		journals_empty = {"Rows": [], "TotalRows": 0, "CurrentPageNumber": 1, "PageSize": 1000}
+		journals_ready = {
+			"Rows": [
+				{
+					"JournalEntryId": 1,
+					"Journal": {"ID": 9001},
+					"JournalType": {"ID": 5, "Name": "PR"},
+					"Account": {"ID": 10, "Name": "5503 - Troskovi racunovodstva"},
+					"Customer": {"ID": 501},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"Description": "2026-10;2026-10",
+					"Debit": 3000.0,
+					"Credit": 0.0,
+				},
+				{
+					"JournalEntryId": 2,
+					"Journal": {"ID": 9001},
+					"JournalType": {"ID": 5, "Name": "PR"},
+					"Account": {"ID": 11, "Name": "2700 - PDV 20"},
+					"Customer": {"ID": 501},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"Description": "2026-10;2026-10",
+					"Debit": 600.0,
+					"Credit": 0.0,
+				},
+			],
+			"TotalRows": 2,
+			"CurrentPageNumber": 1,
+			"PageSize": 1000,
+		}
+
+		tr = FakeTransport(allow_write=False)
+		tr.register("GET", "receivedinvoices", list_v1)
+		tr.register("GET", "journals/journal-entries", journals_empty)
+		tr.register("GET", "receivedinvoices", list_v2)
+		tr.register("GET", "journals/journal-entries", journals_ready)
+
+		store = _ReEnrichStore()
+		first = run_received_invoices_sync(
+			transport=tr,
+			store=store,
+			company_currency="RSD",
+			fetch_attachments=False,
+			fetch_journal_entries=True,
+		)
+		self.assertEqual(first, {"created": 2, "updated": 0, "skipped": 0})
+		self.assertEqual(store.created_specs[0].enrichment_source, "summary")
+
+		# Simulate user already submitted 730011 -> only Draft 730010 may be re-enriched
+		store.existing[730011].docstatus = 1
+		second = run_received_invoices_sync(
+			transport=tr,
+			store=store,
+			company_currency="RSD",
+			fetch_attachments=False,
+			fetch_journal_entries=True,
+		)
+		self.assertEqual(second, {"created": 0, "updated": 2, "skipped": 0})
+		self.assertEqual(tr.call_count, 4)
+		self.assertEqual(len(store.re_enriched), 1)
+		self.assertEqual(store.re_enriched[0][0], "PI-DRAFT-1")
+		self.assertEqual(store.re_enriched[0][1].enrichment_source, "pr_journal")
+		self.assertEqual(store.re_enriched[0][1].inbound_branch, "domestic_journal")
+		self.assertEqual(store.status_updated, [730011])
+
+	def test_frappe_inbound_store_updates_paid_value_and_ap_payment_entry(self):
+		set_values: list[tuple[str, str, dict]] = []
+		ap_deltas: list[tuple[str, float]] = []
+
+		settings_doc = SimpleNamespace(
+			company="Test Co",
+			payment_source="minimax",
+			sync_purchase_payments=1,
+		)
+		fake_frappe = ModuleType("frappe")
+		fake_frappe.db = SimpleNamespace(
+			set_value=lambda dt, name, vals, update_modified=True: set_values.append(
+				(dt, name, dict(vals))
+			),
+		)
+		fake_frappe_utils = ModuleType("frappe.utils")
+		fake_frappe_utils.now_datetime = lambda: datetime(2026, 12, 10, 12, 0, tzinfo=timezone.utc)
+
+		remote_paid = ReceivedInvoice.from_dict(
+			{
+				"ReceivedInvoiceId": 740001,
+				"DocumentReference": "AP-1",
+				"Currency": {"ID": 2, "Name": "RSD"},
+				"InvoiceAmount": 1200.0,
+				"InvoiceValue": 1200.0,
+				"PaidValue": 1200.0,
+				"PaymentStatus": "Placan",
+				"RowVersion": "RV_PAID",
+			}
+		)
+
+		with patch.dict(sys.modules, {"frappe": fake_frappe, "frappe.utils": fake_frappe_utils}):
+			store = FrappeInboundSyncStore(settings_doc)
+			with patch.object(
+				store,
+				"_create_ap_payment_entry_delta",
+				side_effect=lambda name, delta: ap_deltas.append((name, delta)),
+			):
+				# Draft PI updates minimax_paid_value but creates 0 Payment Entries
+				store.update_existing_status(
+					LocalPurchaseInvoiceState(
+						erp_name="PINV-DRAFT",
+						minimax_received_invoice_id=740001,
+						row_version="RV1",
+						docstatus=0,
+						paid_value=0.0,
+					),
+					remote_paid,
+				)
+				self.assertEqual(set_values[-1][2]["minimax_paid_value"], 1200.0)
+				self.assertEqual(ap_deltas, [])
+
+				# Submitted PI with sync_purchase_payments=1 creates AP Payment Entry delta
+				store.update_existing_status(
+					LocalPurchaseInvoiceState(
+						erp_name="PINV-SUB",
+						minimax_received_invoice_id=740001,
+						row_version="RV1",
+						docstatus=1,
+						paid_value=200.0,
+					),
+					remote_paid,
+				)
+				self.assertEqual(ap_deltas, [("PINV-SUB", 1000.0)])
+
+				# Disabled sync_purchase_payments creates 0 Payment Entries
+				settings_doc.sync_purchase_payments = 0
+				ap_deltas.clear()
+				store.update_existing_status(
+					LocalPurchaseInvoiceState(
+						erp_name="PINV-SUB",
+						minimax_received_invoice_id=740001,
+						row_version="RV1",
+						docstatus=1,
+						paid_value=200.0,
+					),
+					remote_paid,
+				)
+				self.assertEqual(ap_deltas, [])

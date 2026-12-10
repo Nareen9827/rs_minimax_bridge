@@ -8,6 +8,7 @@
   "company",
   "reference_doctype",
   "reference_name",
+  "flow_type",
   "invoice_type",
   "is_advance",
   "column_break_state",
@@ -39,6 +40,7 @@
    "default": "Sales Invoice",
    "fieldname": "reference_doctype",
    "fieldtype": "Link",
+   "in_standard_filter": 1,
    "label": "Reference DocType",
    "options": "DocType",
    "read_only": 1,
@@ -52,6 +54,15 @@
    "label": "Reference Document",
    "options": "reference_doctype",
    "reqd": 1
+  },
+  {
+   "default": "regular",
+   "fieldname": "flow_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Document Flow",
+   "options": "proforma\nadvance\nregular\nforeign\ncredit_note"
   },
   {
    "default": "R",

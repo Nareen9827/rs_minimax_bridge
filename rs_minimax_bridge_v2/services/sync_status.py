@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from ..domain.inbound_mapper import truncate_data_field
 from ..domain.invoice_math import round2
 from ..domain.status_sync import (
 	EInvoiceAttachmentSefDetector,
@@ -186,12 +187,15 @@ class FrappeStatusSyncStore:
 				mid = int(r["minimax_id"])
 			except (TypeError, ValueError):
 				continue
+			stored_paid = float(r.get("minimax_paid_value") or 0.0)
+			conv_rate = float(r.get("conversion_rate") or 1.0)
+			alloc_adv = round2(float(r.get("total_advance") or 0.0) * conv_rate)
 			out.append(
 				LocalInvoiceState(
 					erp_name=r["name"],
 					minimax_id=mid,
 					row_version=r.get("minimax_row_version"),
-					paid_value=float(r.get("minimax_paid_value") or 0.0),
+					paid_value=max(stored_paid, alloc_adv),
 					minimax_status=r.get("minimax_status"),
 					base_grand_total=(
 						float(r["base_grand_total"]) if r.get("base_grand_total") is not None else None
@@ -223,6 +227,8 @@ class FrappeStatusSyncStore:
 				"minimax_row_version",
 				"minimax_paid_value",
 				"base_grand_total",
+				"total_advance",
+				"conversion_rate",
 				"minimax_is_advance",
 				"posting_date",
 				"minimax_sync_state",
@@ -248,6 +254,8 @@ class FrappeStatusSyncStore:
 				"minimax_row_version",
 				"minimax_paid_value",
 				"base_grand_total",
+				"total_advance",
+				"conversion_rate",
 				"minimax_is_advance",
 				"posting_date",
 				"minimax_sync_state",
@@ -281,6 +289,8 @@ class FrappeStatusSyncStore:
 		}
 		if decision.display_number:
 			updates["minimax_number"] = decision.display_number
+		if remote.payment_reference:
+			updates["minimax_payment_reference"] = truncate_data_field(remote.payment_reference, 140)
 		if decision.sef_sent is not None:
 			updates["minimax_sef_sent"] = sef_val
 

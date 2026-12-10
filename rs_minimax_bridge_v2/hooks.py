@@ -12,12 +12,30 @@ after_migrate = "rs_minimax_bridge_v2.setup.after_migrate"
 
 doctype_js = {
 	"Sales Invoice": "public/js/sales_invoice.js",
+	"Quotation": "public/js/quotation.js",
+	"Payment Entry": "public/js/payment_entry.js",
+	"Purchase Invoice": "public/js/purchase_invoice.js",
+}
+
+doctype_list_js = {
+	"Sales Invoice": "public/js/sales_invoice_list.js",
+	"Purchase Invoice": "public/js/purchase_invoice_list.js",
 }
 
 doc_events = {
 	"Sales Invoice": {
+		"validate": "rs_minimax_bridge_v2.services.outbound.on_sales_invoice_validate",
 		"on_submit": "rs_minimax_bridge_v2.services.outbound.on_sales_invoice_submit",
+		"before_cancel": "rs_minimax_bridge_v2.services.outbound.on_sales_invoice_before_cancel",
 		"on_cancel": "rs_minimax_bridge_v2.services.outbound.on_sales_invoice_cancel",
+	},
+	"Quotation": {
+		"on_submit": "rs_minimax_bridge_v2.services.outbound.on_quotation_submit",
+		"on_cancel": "rs_minimax_bridge_v2.services.outbound.on_quotation_cancel",
+	},
+	"Payment Entry": {
+		"before_cancel": "rs_minimax_bridge_v2.services.outbound.on_payment_entry_before_cancel",
+		"on_cancel": "rs_minimax_bridge_v2.services.outbound.on_payment_entry_cancel",
 	},
 }
 

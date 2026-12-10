@@ -25,6 +25,14 @@ def round2(value: float | int | str | Decimal) -> float:
 	return float(_dec(value).quantize(_CENT, rounding=ROUND_HALF_UP))
 
 
+def compute_net_from_gross(gross: float, vat_percent: float) -> float:
+	"""Convert VAT-inclusive gross amount to net amount using ROUND_HALF_UP."""
+	divisor = _ONE + (_dec(vat_percent) / _HUNDRED)
+	if divisor <= 0:
+		return round2(gross)
+	return float((_dec(gross) / divisor).quantize(_CENT, rounding=ROUND_HALF_UP))
+
+
 def compute_row_value(price: float, quantity: float, discount_percent: float = 0.0) -> float:
 	"""Net row value: Price * Quantity * (1 - DiscountPercent / 100)."""
 	net = _dec(price) * _dec(quantity) * (_ONE - _dec(discount_percent) / _HUNDRED)
@@ -141,6 +149,6 @@ def calculate_draft_domestic_total(invoice: IssuedInvoice) -> float | None:
 		if invoice.rows:
 			return summarize_issued_invoice_math(invoice).expected_invoice_value
 		if invoice.payment_methods:
-			return round2(sum(pm.amount_in_domestic_currency for pm in invoice.payment_methods))
+			return round2(sum(pm.amount_domestic for pm in invoice.payment_methods))
 		return None
 	return None

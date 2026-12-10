@@ -1,0 +1,225 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"mm_hdr_overview\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Minimax RS Overview</b></span>\",\"col\":12}},{\"id\":\"mm_nc_drafts\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Minimax Drafts Awaiting Issue\",\"col\":3}},{\"id\":\"mm_nc_failed\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Minimax Sync Failed or Mismatch\",\"col\":3}},{\"id\":\"mm_nc_inbound\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Minimax Unprocessed Received Drafts\",\"col\":3}},{\"id\":\"mm_nc_quota\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Minimax 24h API Quota Usage\",\"col\":3}},{\"id\":\"mm_sp_1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mm_hdr_shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quick Actions</b></span>\",\"col\":12}},{\"id\":\"mm_sc_settings\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Minimax Settings\",\"col\":3}},{\"id\":\"mm_sc_outbox\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Minimax Outbox\",\"col\":3}},{\"id\":\"mm_sc_si\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sales Invoices\",\"col\":3}},{\"id\":\"mm_sc_pi\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Purchase Invoices\",\"col\":3}},{\"id\":\"mm_sp_2\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"mm_hdr_links\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Documents & Setup</b></span>\",\"col\":12}},{\"id\":\"mm_card_outbound\",\"type\":\"card\",\"data\":{\"card_name\":\"Outbound Flows\",\"col\":4}},{\"id\":\"mm_card_inbound\",\"type\":\"card\",\"data\":{\"card_name\":\"Inbound & Masterdata\",\"col\":4}},{\"id\":\"mm_card_admin\",\"type\":\"card\",\"data\":{\"card_name\":\"Bridge Administration\",\"col\":4}}]",
+ "creation": "2026-12-10 21:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "accounting",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Minimax RS",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Outbound Flows",
+   "link_count": 3,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoice",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quotation (Predracun)",
+   "link_count": 0,
+   "link_to": "Quotation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Payment Entry (Avansni racun)",
+   "link_count": 0,
+   "link_to": "Payment Entry",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Inbound & Masterdata",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Purchase Invoice",
+   "link_count": 0,
+   "link_to": "Purchase Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Customer",
+   "link_count": 0,
+   "link_to": "Customer",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Supplier",
+   "link_count": 0,
+   "link_to": "Supplier",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Item Tax Template",
+   "link_count": 0,
+   "link_to": "Item Tax Template",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Bridge Administration",
+   "link_count": 4,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Minimax Settings",
+   "link_count": 0,
+   "link_to": "Minimax Settings",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Minimax Outbox",
+   "link_count": 0,
+   "link_to": "Minimax Outbox",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Minimax Mapping",
+   "link_count": 0,
+   "link_to": "Minimax Mapping",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Minimax API Log",
+   "link_count": 0,
+   "link_to": "Minimax API Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-10 21:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Bridge_new_version",
+ "name": "Minimax RS",
+ "number_cards": [
+  {
+   "label": "Minimax Drafts Awaiting Issue",
+   "number_card_name": "Minimax Drafts Awaiting Issue"
+  },
+  {
+   "label": "Minimax Sync Failed or Mismatch",
+   "number_card_name": "Minimax Sync Failed or Mismatch"
+  },
+  {
+   "label": "Minimax Unprocessed Received Drafts",
+   "number_card_name": "Minimax Unprocessed Received Drafts"
+  },
+  {
+   "label": "Minimax 24h API Quota Usage",
+   "number_card_name": "Minimax 24h API Quota Usage"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  }
+ ],
+ "sequence_id": 100.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Minimax Settings",
+   "link_to": "Minimax Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "format": "{} Pending",
+   "label": "Minimax Outbox",
+   "link_to": "Minimax Outbox",
+   "stats_filter": "[[\"Minimax Outbox\",\"status\",\"in\",[\"QUEUED\",\"DRAFT_AWAITING_ISSUE\",\"FAILED_RETRYABLE\",\"FAILED_MANUAL\"],false]]",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Sales Invoices",
+   "link_to": "Sales Invoice",
+   "type": "DocType"
+  },
+  {
+   "color": "Yellow",
+   "doc_view": "List",
+   "label": "Purchase Invoices",
+   "link_to": "Purchase Invoice",
+   "type": "DocType"
+  }
+ ],
+ "title": "Minimax RS"
+}
