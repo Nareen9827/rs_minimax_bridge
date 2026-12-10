@@ -385,6 +385,78 @@ class TestServiceWorkflows(unittest.TestCase):
 		self.assertEqual(second, {"created": 0, "updated": 0, "skipped": 1})
 		self.assertEqual(tr.call_count, 2)
 
+	def test_inbound_received_invoices_fetches_detail_once_for_foreign_currency_fx(self):
+		tr = FakeTransport(allow_write=False)
+		list_body = {
+			"Rows": [
+				{
+					"ReceivedInvoiceId": 88001,
+					"DocumentReference": "EUR-INV-01",
+					"Customer": {"ID": 1001, "Name": "FOREIGN SUPPLIER GMBH"},
+					"Currency": {"ID": 3, "Name": "EUR"},
+					"DateIssued": "2026-12-01T00:00:00",
+					"DateReceived": "2026-12-02T00:00:00",
+					"DateDue": "2026-12-15T00:00:00",
+					"InvoiceAmount": 200.0,
+					"InvoiceValue": 200.0,
+					"PaidValue": 0.0,
+					"Status": "P",
+					"PaymentStatus": "NeplacanNezapadel",
+					"RowVersion": "FX-V1",
+				},
+				{
+					"ReceivedInvoiceId": 88002,
+					"DocumentReference": "RSD-INV-02",
+					"Customer": {"ID": 1002, "Name": "DOMESTIC SUPPLIER DOO"},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"DateIssued": "2026-12-01T00:00:00",
+					"DateReceived": "2026-12-02T00:00:00",
+					"DateDue": "2026-12-15T00:00:00",
+					"InvoiceAmount": 12000.0,
+					"InvoiceValue": 12000.0,
+					"PaidValue": 0.0,
+					"Status": "P",
+					"PaymentStatus": "NeplacanNezapadel",
+					"RowVersion": "RSD-V1",
+				},
+			],
+			"TotalRows": 2,
+			"CurrentPageNumber": 1,
+			"PageSize": 100,
+		}
+		eur_detail_body = {
+			"ReceivedInvoiceId": 88001,
+			"DocumentReference": "EUR-INV-01",
+			"Customer": {"ID": 1001, "Name": "FOREIGN SUPPLIER GMBH"},
+			"Currency": {"ID": 3, "Name": "EUR"},
+			"DateIssued": "2026-12-01T00:00:00",
+			"DateReceived": "2026-12-02T00:00:00",
+			"DateDue": "2026-12-15T00:00:00",
+			"InvoiceAmount": 200.0,
+			"InvoiceAmountDomesticCurrency": 23450.0,
+			"InvoiceValue": 200.0,
+			"PaidValue": 0.0,
+			"Status": "P",
+			"PaymentStatus": "NeplacanNezapadel",
+			"RowVersion": "FX-V1",
+		}
+		tr.register("GET", "receivedinvoices", list_body)
+		tr.register("GET", "receivedinvoices/88001", eur_detail_body)
+
+		store = _FakeInboundStore()
+		first = run_received_invoices_sync(transport=tr, store=store, company_currency="RSD")
+		self.assertEqual(first, {"created": 2, "updated": 0, "skipped": 0})
+		# 1 list GET + 1 detail GET for EUR invoice (0 detail GETs for RSD invoice)
+		self.assertEqual(tr.call_count, 2)
+		by_id = {spec.minimax_received_invoice_id: spec for spec in store.created_specs}
+		self.assertAlmostEqual(by_id[88001].exchange_rate, 117.25, places=6)
+		self.assertIsNone(by_id[88002].exchange_rate)
+
+		# Subsequent sync makes 0 detail calls when RowVersion is unchanged
+		second = run_received_invoices_sync(transport=tr, store=store, company_currency="RSD")
+		self.assertEqual(second, {"created": 0, "updated": 0, "skipped": 2})
+		self.assertEqual(tr.call_count, 3)
+
 	def test_pdv_2027_helpers_and_preflight_validation_precedence(self):
 		defaults = OrgDefaults(
 			currency_id=2,

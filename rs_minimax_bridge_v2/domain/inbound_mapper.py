@@ -18,6 +18,14 @@ from ..minimax.schemas import (
 from .invoice_math import round2
 
 
+def truncate_data_field(value: str | None, max_len: int = 140) -> str:
+	"""Trim whitespace and cap a string to Frappe Data field length without trailing spaces."""
+	text = (value or "").strip()
+	if len(text) <= max_len:
+		return text
+	return text[:max_len].rstrip()
+
+
 def _iso_date_only(value: str | None) -> str | None:
 	if not value:
 		return None
@@ -46,18 +54,39 @@ class PurchaseInvoiceDraftSpec:
 	payment_status: str | None
 	row_version: str | None
 	remarks: str
+	exchange_rate: float | None = None
 
 
 def build_purchase_invoice_draft_spec(received: ReceivedInvoice) -> PurchaseInvoiceDraftSpec:
 	supplier_id = received.customer.id if received.customer else None
-	supplier_name = (received.customer.name if received.customer else None) or "Unknown Minimax Supplier"
-	bill_no = received.document_reference or f"MM-RCV-{received.received_invoice_id}"
+	raw_supplier_name = (received.customer.name if received.customer else None) or "Unknown Minimax Supplier"
+	supplier_name = truncate_data_field(raw_supplier_name, 140) or "Unknown Minimax Supplier"
+	bill_no = truncate_data_field(received.document_reference, 140) or f"MM-RCV-{received.received_invoice_id}"
 	bill_date = _iso_date_only(received.date_issued)
 	posting_date = _iso_date_only(received.date_received) or bill_date
 	due_date = _iso_date_only(received.date_due) or posting_date
 	currency_code = received.currency.name if received.currency else None
 	amount = round2(received.invoice_amount or received.invoice_value)
+	domestic_amount = (
+		received.invoice_amount_domestic
+		if (
+			received.invoice_amount_domestic > 0
+			and abs(received.invoice_amount_domestic - received.invoice_amount) > 0.01
+		)
+		else received.invoice_value
+	)
+	if (
+		received.invoice_amount > 0
+		and domestic_amount > 0
+		and abs(domestic_amount - received.invoice_amount) > 0.01
+	):
+		exchange_rate: float | None = round(domestic_amount / received.invoice_amount, 6)
+	else:
+		exchange_rate = None
+
 	remarks_parts = [f"Imported from Minimax ReceivedInvoice #{received.received_invoice_id}"]
+	if raw_supplier_name.strip() != supplier_name:
+		remarks_parts.append(f"Full Supplier Name: {raw_supplier_name.strip()}")
 	if received.notes:
 		remarks_parts.append(received.notes)
 
@@ -75,6 +104,7 @@ def build_purchase_invoice_draft_spec(received: ReceivedInvoice) -> PurchaseInvo
 		payment_status=received.payment_status,
 		row_version=received.row_version,
 		remarks=" | ".join(remarks_parts),
+		exchange_rate=exchange_rate,
 	)
 
 

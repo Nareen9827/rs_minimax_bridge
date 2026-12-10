@@ -12,7 +12,7 @@ import json
 from dataclasses import asdict
 from typing import Any, Protocol
 
-from ..domain.inbound_mapper import discover_organisation_defaults, match_vat_rate
+from ..domain.inbound_mapper import discover_organisation_defaults, match_vat_rate, truncate_data_field
 from ..domain.invoice_mapper import (
 	CustomerBuildInput,
 	ItemBuildInput,
@@ -91,6 +91,9 @@ class FrappeMappingStore:
 		import frappe
 		from frappe.utils import now_datetime
 
+		safe_code = truncate_data_field(minimax_code, 140) if minimax_code is not None else None
+		safe_name = truncate_data_field(minimax_name, 140) if minimax_name is not None else None
+
 		existing = frappe.db.get_value(
 			"Minimax Mapping",
 			{"company": self.company, "erp_doctype": erp_doctype, "erp_name": erp_name},
@@ -103,8 +106,8 @@ class FrappeMappingStore:
 				{
 					"minimax_entity": minimax_entity,
 					"minimax_id": int(minimax_id),
-					"minimax_code": minimax_code,
-					"minimax_name": minimax_name,
+					"minimax_code": safe_code,
+					"minimax_name": safe_name,
 					"last_synced_at": now_datetime(),
 				},
 			)
@@ -118,8 +121,8 @@ class FrappeMappingStore:
 				"erp_name": erp_name,
 				"minimax_entity": minimax_entity,
 				"minimax_id": int(minimax_id),
-				"minimax_code": minimax_code,
-				"minimax_name": minimax_name,
+				"minimax_code": safe_code,
+				"minimax_name": safe_name,
 				"last_synced_at": now_datetime(),
 			}
 		)

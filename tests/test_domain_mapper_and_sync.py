@@ -10,6 +10,7 @@ from rs_minimax_bridge_v2.domain.inbound_mapper import (
 	build_purchase_invoice_draft_spec,
 	discover_organisation_defaults,
 	match_vat_rate,
+	truncate_data_field,
 )
 from rs_minimax_bridge_v2.domain.invoice_mapper import (
 	CustomerBuildInput,
@@ -225,6 +226,45 @@ class TestDomainMapperAndSync(unittest.TestCase):
 		self.assertEqual(match_vat_rate(vat_rates, tax_percent=20.0).code, "S")
 		self.assertEqual(match_vat_rate(vat_rates, tax_percent=10.0).code, "Z")
 		self.assertEqual(match_vat_rate(vat_rates, tax_percent=0.0, preferred_zero_code="O").code, "O")
+
+	def test_inbound_spec_truncates_long_names_and_derives_fx_rate(self):
+		long_name = ("DRUSTVO ZA PROIZVODNJU I TRGOVINU " * 6).strip()
+		self.assertGreater(len(long_name), 170)
+		self.assertEqual(truncate_data_field("  hello world  ", 140), "hello world")
+		self.assertFalse(truncate_data_field("a" * 139 + "  tail", 140).endswith(" "))
+
+		long_bill = "REF-" + ("1234567890" * 15)
+		fx_received = ReceivedInvoice.from_dict(
+			{
+				"ReceivedInvoiceId": 500001,
+				"DocumentReference": long_bill,
+				"Customer": {"ID": 7001, "Name": long_name},
+				"Currency": {"ID": 3, "Name": "EUR"},
+				"DateIssued": "2026-12-01T00:00:00",
+				"DateReceived": "2026-12-02T00:00:00",
+				"DateDue": "2026-12-10T00:00:00",
+				"InvoiceAmount": 100.0,
+				"InvoiceAmountDomesticCurrency": 11725.5,
+				"InvoiceValue": 11725.5,
+				"PaidValue": 0.0,
+				"Status": "P",
+				"PaymentStatus": "NeplacanNezapadel",
+				"RowVersion": "AAAAAQ==",
+			}
+		)
+		fx_spec = build_purchase_invoice_draft_spec(fx_received)
+		self.assertLessEqual(len(fx_spec.supplier_name), 140)
+		self.assertFalse(fx_spec.supplier_name.endswith(" "))
+		self.assertLessEqual(len(fx_spec.bill_no), 140)
+		self.assertIn(f"Full Supplier Name: {long_name}", fx_spec.remarks)
+		self.assertEqual(fx_spec.currency_code, "EUR")
+		self.assertEqual(fx_spec.total_amount, 100.0)
+		self.assertAlmostEqual(fx_spec.exchange_rate, 117.255, places=6)
+
+		domestic_raw = json.loads((TEST_ORG_DIR / "t8_list.json").read_text(encoding="utf-8"))["body"]["Rows"][0]
+		domestic_spec = build_purchase_invoice_draft_spec(ReceivedInvoice.from_dict(domestic_raw))
+		self.assertIsNone(domestic_spec.exchange_rate)
+		self.assertNotIn("Full Supplier Name:", domestic_spec.remarks)
 
 	def test_status_sync_unchanged_and_partial_payment(self):
 		issued = IssuedInvoice.from_dict(
