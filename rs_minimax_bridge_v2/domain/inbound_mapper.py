@@ -5,11 +5,13 @@ and automatic discovery of organisation reference defaults.
 from __future__ import annotations
 
 import base64
+import re
 from dataclasses import dataclass, field
 
 from ..minimax.schemas import (
 	Currency,
 	DocumentNumbering,
+	JournalEntry,
 	PaymentMethod,
 	ReceivedInvoice,
 	ReceivedInvoiceAttachment,
@@ -46,6 +48,8 @@ class PurchaseInvoiceLineSpec:
 	vat_percent: float = 0.0
 	vat_category: str | None = None
 	exemption_reason_code: str | None = None
+	expense_account_code: str | None = None
+	forced_item_group: str | None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +59,7 @@ class PurchaseInvoiceTaxSpec:
 	taxable_amount: float
 	tax_amount: float
 	exemption_reason_code: str | None = None
+	account_code: str | None = None
 
 
 @dataclass(frozen=True)
@@ -96,6 +101,7 @@ def build_purchase_invoice_draft_spec(
 	attachments: list[ReceivedInvoiceAttachment] | None = None,
 	include_xml: bool = True,
 	include_pdfs: bool = True,
+	journal_entries: list[JournalEntry] | None = None,
 ) -> PurchaseInvoiceDraftSpec:
 	supplier_id = received.customer.id if received.customer else None
 	raw_supplier_name = (received.customer.name if received.customer else None) or "Unknown Minimax Supplier"
@@ -230,12 +236,14 @@ def build_purchase_invoice_draft_spec(
 				)
 				reconciled = True
 
-			if reconciled and parsed.prepaid_amount <= 0.005:
+			if reconciled:
 				line_specs = cand_lines
 				tax_specs = cand_taxes
 				doc_discount = cand_discount
 				xml_enriched = True
 				is_return = bool(parsed.document_type == "CreditNote" and amount < 0)
+				if parsed.prepaid_amount > 0.005:
+					remarks_parts.append(f"PrepaidAmount (SEF): {parsed.prepaid_amount:.2f}")
 				if exemptions:
 					remarks_parts.append("; ".join(exemptions))
 			else:
@@ -249,6 +257,14 @@ def build_purchase_invoice_draft_spec(
 					f"SEF XML summary (reconciliation fallback, TaxInclusive={parsed.tax_inclusive_amount:.2f}, "
 					f"Prepaid={parsed.prepaid_amount:.2f}): Items=[{item_preview}]; PDV=[{tax_preview}]"
 				)
+
+	if not xml_enriched and journal_entries:
+		journal_match = extract_journal_enrichment_for_received(received, journal_entries)
+		if journal_match is not None:
+			line_specs, tax_specs = journal_match
+			doc_discount = 0.0
+			xml_enriched = True
+			remarks_parts.append("Enriched from Minimax PR journal")
 
 	return PurchaseInvoiceDraftSpec(
 		minimax_received_invoice_id=received.received_invoice_id,
@@ -429,3 +445,219 @@ def select_input_vat_account(
 
 	matched_accounts.sort(key=_rank)
 	return matched_accounts[0][0]
+
+
+_SERVICE_KEYWORDS = (
+	"provizij",
+	"uslug",
+	"zakup",
+	"avans",
+	"pretplat",
+	"obuk",
+	"kotizacij",
+	"konferencij",
+	"naknad",
+	"održav",
+	"odrzav",
+	"transport",
+	"dostav",
+	"hosting",
+	"računovod",
+	"racunovod",
+	"knjigovod",
+	"savetov",
+	"konsalt",
+	"članarin",
+	"clanarin",
+	"poštarin",
+	"postarin",
+	"kurir",
+	"prevoz",
+	"parking",
+	"putarin",
+	"telefon",
+	"internet",
+	"struj",
+	"infostan",
+	"komunal",
+	"semin",
+	"kamat",
+	"taks",
+)
+_SERVICE_UNIT_CODES = {"HUR", "DAY", "MON", "WEE", "ANN"}
+
+
+def _pick_group_ci(target: str, available_groups: list[str]) -> str | None:
+	by_low = {g.strip().lower(): g for g in available_groups if g and g.strip()}
+	return by_low.get(target.strip().lower())
+
+
+def classify_minimax_item_group(
+	item_type: str | None,
+	available_groups: list[str],
+	default_group: str | None = None,
+) -> str | None:
+	"""Map Minimax ItemType (B/M/S/A) to an ERPNext Item Group."""
+	itype = (item_type or "").strip().upper()
+	if itype in ("B", "P"):
+		desired = "Products"
+	elif itype == "M":
+		desired = "Raw Material"
+	elif itype in ("S", "A"):
+		desired = "Services"
+	else:
+		desired = default_group or "Products"
+
+	return (
+		_pick_group_ci(desired, available_groups)
+		or (default_group if default_group in available_groups else None)
+		or _pick_group_ci("Products", available_groups)
+		or (available_groups[0] if available_groups else default_group)
+	)
+
+
+def classify_sef_line_item_group(
+	item_name: str,
+	unit_code: str | None,
+	available_groups: list[str],
+	default_group: str | None = None,
+) -> str | None:
+	"""Heuristically classify a new SEF XML line into Services vs Products."""
+	ucode = (unit_code or "").strip().upper()
+	low = (item_name or "").strip().lower()
+	is_service = (ucode in _SERVICE_UNIT_CODES) or any(kw in low for kw in _SERVICE_KEYWORDS)
+	if is_service:
+		return (
+			_pick_group_ci("Services", available_groups)
+			or default_group
+			or (available_groups[0] if available_groups else None)
+		)
+	if default_group and default_group.strip().lower() != "services":
+		if not available_groups or _pick_group_ci(default_group, available_groups):
+			return _pick_group_ci(default_group, available_groups) or default_group
+	return (
+		_pick_group_ci("Products", available_groups)
+		or default_group
+		or (available_groups[0] if available_groups else None)
+	)
+
+
+def extract_journal_enrichment_for_received(
+	received: ReceivedInvoice,
+	journal_entries: list[JournalEntry],
+) -> tuple[list[PurchaseInvoiceLineSpec], list[PurchaseInvoiceTaxSpec]] | None:
+	"""Extract expense/goods lines and input PDV from Minimax PR journal entries."""
+	pr_groups: dict[int, list[JournalEntry]] = {}
+	for entry in journal_entries:
+		if (entry.journal_type or "").strip().upper() != "PR" or entry.journal_id is None:
+			continue
+		pr_groups.setdefault(entry.journal_id, []).append(entry)
+
+	if not pr_groups:
+		return None
+
+	matched_group: list[JournalEntry] | None = None
+	if received.year and received.invoice_number:
+		prefix = f"{received.year}-{received.invoice_number};"
+		for grp in pr_groups.values():
+			if any((e.description or "").strip().startswith(prefix) for e in grp):
+				matched_group = grp
+				break
+
+	if matched_group is None and received.document_reference:
+		doc_ref = received.document_reference.strip()
+		cust_id = received.customer.id if received.customer else None
+		for grp in pr_groups.values():
+			has_ref = any(
+				doc_ref in (e.description or "") or doc_ref in (e.payment_reference or "")
+				for e in grp
+			)
+			has_cust = (cust_id is None) or any(e.customer_id == cust_id for e in grp)
+			if has_ref and has_cust:
+				matched_group = grp
+				break
+
+	if not matched_group:
+		return None
+
+	amount = round2(received.invoice_amount or received.invoice_value)
+	rcv_ccy = (received.currency.name if received.currency else "").strip().upper()
+
+	lines: list[PurchaseInvoiceLineSpec] = []
+	taxes: list[PurchaseInvoiceTaxSpec] = []
+
+	for entry in matched_group:
+		entry_ccy = (entry.currency_code or "").strip().upper()
+		if not rcv_ccy or not entry_ccy or entry_ccy == rcv_ccy:
+			amt = round2(entry.debit)
+		elif rcv_ccy == "RSD":
+			amt = round2(entry.debit_domestic)
+		else:
+			amt = 0.0
+		if amt <= 0.005:
+			continue
+
+		acc_name = (entry.account_name or "").strip()
+		match = re.match(r"^\s*(\d+)\s*-\s*(.+?)\s*$", acc_name)
+		if match:
+			code, label = match.group(1), match.group(2)
+		else:
+			code, label = "", acc_name
+
+		if code.startswith("43"):
+			continue
+
+		if code.startswith("27"):
+			vat_pct = 10.0 if code.startswith("271") else 20.0
+			taxes.append(
+				PurchaseInvoiceTaxSpec(
+					vat_percent=vat_pct,
+					vat_category=None,
+					taxable_amount=0.0,
+					tax_amount=amt,
+					account_code=code,
+				)
+			)
+		else:
+			item_label = truncate_data_field(
+				f"{code} - {label}" if (code and label) else (label or code),
+				140,
+			)
+			if not item_label:
+				continue
+			forced_group = (
+				"Products"
+				if code.startswith("13")
+				else ("Raw Material" if code.startswith("10") else "Services")
+			)
+			lines.append(
+				PurchaseInvoiceLineSpec(
+					item_name=item_label,
+					description=(entry.description or item_label),
+					qty=1.0,
+					rate_net=amt,
+					expense_account_code=code or None,
+					forced_item_group=forced_group,
+				)
+			)
+
+	if not lines:
+		return None
+
+	calc_net = round2(sum(ln.rate_net for ln in lines))
+	calc_tax = round2(sum(tx.tax_amount for tx in taxes))
+	if abs(round2(calc_net + calc_tax) - amount) > 0.05:
+		return None
+
+	if len(taxes) == 1:
+		tx = taxes[0]
+		taxes[0] = PurchaseInvoiceTaxSpec(
+			vat_percent=tx.vat_percent,
+			vat_category=tx.vat_category,
+			taxable_amount=calc_net,
+			tax_amount=tx.tax_amount,
+			exemption_reason_code=tx.exemption_reason_code,
+			account_code=tx.account_code,
+		)
+
+	return lines, taxes

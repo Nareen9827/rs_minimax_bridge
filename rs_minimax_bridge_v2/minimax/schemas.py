@@ -525,3 +525,41 @@ class ReceivedInvoiceAttachment:
 			attachment_data=str(att_data) if att_data else None,
 			attachment_date=clean_str(data.get("AttachmentDate")),
 		)
+
+
+@dataclass(frozen=True)
+class JournalEntry:
+	journal_entry_id: int
+	journal_id: int | None
+	journal_type: str | None
+	account_name: str | None
+	customer_id: int | None
+	currency_code: str | None
+	description: str | None
+	payment_reference: str | None
+	debit: float
+	credit: float
+	debit_domestic: float
+	credit_domestic: float
+
+	@classmethod
+	def from_dict(cls, data: dict[str, Any]) -> JournalEntry:
+		journal = Ref.from_dict(data.get("Journal"))
+		jtype = Ref.from_dict(data.get("JournalType"))
+		account = Ref.from_dict(data.get("Account"))
+		customer = Ref.from_dict(data.get("Customer"))
+		currency = Ref.from_dict(data.get("Currency"))
+		return cls(
+			journal_entry_id=int(data["JournalEntryId"]),
+			journal_id=journal.id if journal else None,
+			journal_type=jtype.name if jtype else None,
+			account_name=account.name if account else None,
+			customer_id=customer.id if customer else None,
+			currency_code=currency.name if currency else None,
+			description=clean_str(data.get("Description")),
+			payment_reference=clean_str(data.get("PaymentReference")),
+			debit=_float(data.get("Debit")),
+			credit=_float(data.get("Credit")),
+			debit_domestic=_float(data.get("DebitInDomesticCurrency")),
+			credit_domestic=_float(data.get("CreditInDomesticCurrency")),
+		)

@@ -19,6 +19,7 @@ from ..domain.inbound_mapper import (
 	PurchaseInvoiceDraftSpec,
 	PurchaseInvoiceLineSpec,
 	build_purchase_invoice_draft_spec,
+	classify_sef_line_item_group,
 	select_input_vat_account,
 	select_payable_account_for_currency,
 	truncate_data_field,
@@ -26,7 +27,7 @@ from ..domain.inbound_mapper import (
 from ..domain.invoice_math import round2
 from ..domain.ubl_parser import map_ubl_unit_code_to_uom
 from ..minimax import api
-from ..minimax.schemas import ReceivedInvoice
+from ..minimax.schemas import JournalEntry, ReceivedInvoice
 from ..minimax.transport import MinimaxApiError, Transport
 
 
@@ -63,11 +64,14 @@ def run_received_invoices_sync(
 	fetch_attachments: bool = False,
 	include_xml: bool = True,
 	include_pdfs: bool = True,
+	fetch_journal_entries: bool = False,
 ) -> dict[str, int]:
 	created = 0
 	updated = 0
 	skipped = 0
 	target_ccy = company_currency.strip().upper() if company_currency else None
+	journal_entries: list[JournalEntry] = []
+	journal_loaded = False
 
 	for page_num in range(1, max_pages + 1):
 		page = api.list_received_invoices(
@@ -112,6 +116,28 @@ def run_received_invoices_sync(
 					include_xml=include_xml,
 					include_pdfs=include_pdfs,
 				)
+				if not spec.xml_enriched and fetch_journal_entries:
+					if not journal_loaded:
+						try:
+							journal_entries = api.list_journal_entries(
+								transport,
+								page=1,
+								page_size=1000,
+								is_background=is_background,
+							).rows
+						except MinimaxApiError as exc:
+							if exc.status not in (403, 404):
+								raise
+							journal_entries = []
+						journal_loaded = True
+					if journal_entries:
+						spec = build_purchase_invoice_draft_spec(
+							remote,
+							attachments=attachments,
+							include_xml=False,
+							include_pdfs=include_pdfs,
+							journal_entries=journal_entries,
+						)
 				store.create_draft_purchase_invoice(spec)
 				created += 1
 			elif existing.row_version != remote.row_version:
@@ -130,6 +156,63 @@ class FrappeInboundSyncStore:
 	def __init__(self, settings_doc: Any):
 		self.settings = settings_doc
 		self._mapping_store = None
+		self._item_groups_cache: list[str] | None = None
+		self._items_by_lower_cache: dict[str, str] | None = None
+
+	def _available_item_groups(self) -> list[str]:
+		import frappe
+
+		if self._item_groups_cache is None:
+			self._item_groups_cache = frappe.get_all("Item Group", filters={"is_group": 0}, pluck="name") or []
+		return self._item_groups_cache
+
+	def _items_by_lower(self) -> dict[str, str]:
+		import frappe
+
+		if self._items_by_lower_cache is None:
+			rows = frappe.get_all("Item", fields=["name", "item_name"])
+			self._items_by_lower_cache = {
+				(r.get("item_name") or "").strip().lower(): str(r["name"])
+				for r in rows
+				if r.get("item_name")
+			}
+		return self._items_by_lower_cache
+
+	def _resolve_account_by_code(
+		self,
+		account_code: str | None,
+		*,
+		allowed_root_types: tuple[str, ...] | None = None,
+	) -> str | None:
+		import frappe
+
+		code = (account_code or "").strip()
+		if not code:
+			return None
+		candidates = [code]
+		if len(code) > 4:
+			candidates.append(code[:4])
+
+		for cand in candidates:
+			base_filters: dict[str, Any] = {
+				"company": self.settings.company,
+				"is_group": 0,
+				"disabled": 0,
+			}
+			if allowed_root_types:
+				base_filters["root_type"] = ("in", list(allowed_root_types))
+			exact = frappe.db.get_value("Account", {**base_filters, "account_number": cand}, "name")
+			if exact:
+				return str(exact)
+			prefixed = frappe.get_all(
+				"Account",
+				filters={**base_filters, "name": ("like", f"{cand} - %")},
+				pluck="name",
+				limit=1,
+			)
+			if prefixed:
+				return str(prefixed[0])
+		return None
 
 	def _mappings(self):
 		if self._mapping_store is None:
@@ -259,8 +342,17 @@ class FrappeInboundSyncStore:
 			company_payable_accounts=company_payable_accounts,
 		)
 
-	def _resolve_input_vat_account(self, vat_percent: float) -> str | None:
+	def _resolve_input_vat_account(
+		self,
+		vat_percent: float,
+		preferred_code: str | None = None,
+	) -> str | None:
 		import frappe
+
+		if preferred_code:
+			by_code = self._resolve_account_by_code(preferred_code, allowed_root_types=("Asset",))
+			if by_code:
+				return by_code
 
 		tpl_names = frappe.get_all(
 			"Purchase Taxes and Charges Template",
@@ -329,14 +421,34 @@ class FrappeInboundSyncStore:
 		existing_by_name = frappe.db.get_value("Item", {"item_name": safe_name}, "name")
 		if existing_by_name:
 			return str(existing_by_name)
+		existing_ci = self._items_by_lower().get(safe_name.lower())
+		if existing_ci and frappe.db.exists("Item", existing_ci):
+			return existing_ci
 		if frappe.db.exists("Item", safe_name):
 			return safe_name
 
-		item_group = getattr(self.settings, "received_invoice_item_group", None) or None
+		available_groups = self._available_item_groups()
+		configured_group = getattr(self.settings, "received_invoice_item_group", None) or None
+		if line.forced_item_group:
+			item_group = classify_sef_line_item_group(
+				safe_name,
+				line.unit_code,
+				available_groups,
+				line.forced_item_group,
+			)
+			if line.forced_item_group in available_groups:
+				item_group = line.forced_item_group
+		else:
+			item_group = classify_sef_line_item_group(
+				safe_name,
+				line.unit_code,
+				available_groups,
+				configured_group,
+			)
 		if not item_group:
 			item_group = frappe.db.get_value("Item", fallback_item_code, "item_group")
-		if not item_group:
-			item_group = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
+		if not item_group and available_groups:
+			item_group = available_groups[0]
 
 		mapped_uom = map_ubl_unit_code_to_uom(line.unit_code)
 		stock_uom = mapped_uom if (mapped_uom and frappe.db.exists("UOM", mapped_uom)) else None
@@ -366,6 +478,7 @@ class FrappeInboundSyncStore:
 
 		item_doc = frappe.get_doc(item_payload)
 		item_doc.insert(ignore_permissions=True)
+		self._items_by_lower()[safe_name.lower()] = str(item_doc.name)
 		return str(item_doc.name)
 
 	def _attach_pdfs_to_purchase_invoice(
@@ -426,7 +539,7 @@ class FrappeInboundSyncStore:
 			resolved_taxes: list[tuple[Any, str]] = []
 			missing_tax_accounts = False
 			for tx in spec.taxes:
-				acc = self._resolve_input_vat_account(tx.vat_percent)
+				acc = self._resolve_input_vat_account(tx.vat_percent, preferred_code=tx.account_code)
 				if not acc:
 					missing_tax_accounts = True
 					break
@@ -435,15 +548,21 @@ class FrappeInboundSyncStore:
 			if not missing_tax_accounts:
 				for line in spec.lines:
 					resolved_item = self._resolve_or_create_received_item(line, supplier, item_code)
-					items_payload.append(
-						{
-							"item_code": resolved_item,
-							"item_name": truncate_data_field(line.item_name, 140) or resolved_item,
-							"description": line.description or line.item_name,
-							"qty": float(line.qty),
-							"rate": float(line.rate_net),
-						}
-					)
+					row_payload: dict[str, Any] = {
+						"item_code": resolved_item,
+						"item_name": truncate_data_field(line.item_name, 140) or resolved_item,
+						"description": line.description or line.item_name,
+						"qty": float(line.qty),
+						"rate": float(line.rate_net),
+					}
+					if line.expense_account_code:
+						exp_acc = self._resolve_account_by_code(
+							line.expense_account_code,
+							allowed_root_types=("Expense", "Asset"),
+						)
+						if exp_acc:
+							row_payload["expense_account"] = exp_acc
+					items_payload.append(row_payload)
 				for tx, acc in resolved_taxes:
 					taxes_payload.append(
 						{
@@ -548,6 +667,7 @@ def sync_company_received_invoices(
 		fetch_attachments=(include_xml or include_pdfs),
 		include_xml=include_xml,
 		include_pdfs=include_pdfs,
+		fetch_journal_entries=include_xml,
 	)
 	frappe.db.commit()
 	return result

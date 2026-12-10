@@ -13,6 +13,7 @@ from .schemas import (
 	DocumentNumbering,
 	IssuedInvoice,
 	Item,
+	JournalEntry,
 	PagedResult,
 	PaymentMethod,
 	PdfAttachment,
@@ -182,6 +183,22 @@ def list_received_invoice_attachments(
 		rows = body.get("Rows") or []
 		return [ReceivedInvoiceAttachment.from_dict(r) for r in rows if isinstance(r, dict)]
 	return []
+
+
+def list_journal_entries(
+	transport: Transport,
+	*,
+	page: int = 1,
+	page_size: int = 1000,
+	is_background: bool = False,
+) -> PagedResult[JournalEntry]:
+	resp = transport.request(
+		"GET",
+		"journals/journal-entries",
+		query={"CurrentPage": page, "PageSize": page_size},
+		is_background=is_background,
+	)
+	return _parse_page(resp.body, JournalEntry.from_dict)
 
 
 # --------------------------------------------------------------------------- Masterdata & Reference

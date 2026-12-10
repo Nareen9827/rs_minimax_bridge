@@ -8,10 +8,17 @@ import unittest
 from rs_minimax_bridge_v2.domain.inbound_mapper import (
 	PurchaseInvoiceDraftSpec,
 	build_purchase_invoice_draft_spec,
+	classify_minimax_item_group,
+	classify_sef_line_item_group,
+	extract_journal_enrichment_for_received,
 	select_input_vat_account,
 )
 from rs_minimax_bridge_v2.domain.ubl_parser import map_ubl_unit_code_to_uom, parse_sef_ubl_xml
-from rs_minimax_bridge_v2.minimax.schemas import ReceivedInvoice, ReceivedInvoiceAttachment
+from rs_minimax_bridge_v2.minimax.schemas import (
+	JournalEntry,
+	ReceivedInvoice,
+	ReceivedInvoiceAttachment,
+)
 from rs_minimax_bridge_v2.minimax.transport import FakeTransport
 from rs_minimax_bridge_v2.services.inbound import (
 	LocalPurchaseInvoiceState,
@@ -452,3 +459,245 @@ class TestUblAndInboundEnrichment(unittest.TestCase):
 		self.assertEqual(second, {"created": 0, "updated": 0, "skipped": 1})
 		# Only 1 list GET on unchanged second sync
 		self.assertEqual(tr.call_count, 3)
+
+	def test_100pct_prepaid_sef_invoice_enriches_when_totals_match(self):
+		xml_str = _wrap_envelope(
+			'<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2" '
+			'xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2" '
+			'xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">'
+			"<cac:TaxTotal><cbc:TaxAmount currencyID=\"RSD\">14290.67</cbc:TaxAmount>"
+			"<cac:TaxSubtotal><cbc:TaxableAmount currencyID=\"RSD\">71453.33</cbc:TaxableAmount>"
+			"<cbc:TaxAmount currencyID=\"RSD\">14290.67</cbc:TaxAmount>"
+			"<cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>20</cbc:Percent></cac:TaxCategory>"
+			"</cac:TaxSubtotal></cac:TaxTotal>"
+			"<cac:LegalMonetaryTotal>"
+			"<cbc:LineExtensionAmount currencyID=\"RSD\">71453.33</cbc:LineExtensionAmount>"
+			"<cbc:TaxExclusiveAmount currencyID=\"RSD\">71453.33</cbc:TaxExclusiveAmount>"
+			"<cbc:TaxInclusiveAmount currencyID=\"RSD\">85744.00</cbc:TaxInclusiveAmount>"
+			"<cbc:PrepaidAmount currencyID=\"RSD\">85744.00</cbc:PrepaidAmount>"
+			"<cbc:PayableAmount currencyID=\"RSD\">0.00</cbc:PayableAmount>"
+			"</cac:LegalMonetaryTotal>"
+			"<cac:InvoiceLine><cbc:ID>1</cbc:ID>"
+			"<cbc:InvoicedQuantity unitCode=\"H87\">1</cbc:InvoicedQuantity>"
+			"<cbc:LineExtensionAmount currencyID=\"RSD\">71453.33</cbc:LineExtensionAmount>"
+			"<cac:Item><cbc:Name>Cilindar 63MP2C100A0300</cbc:Name>"
+			"<cac:ClassifiedTaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>20</cbc:Percent>"
+			"</cac:ClassifiedTaxCategory></cac:Item></cac:InvoiceLine></Invoice>"
+		)
+		rcv = _make_received(rcv_id=700020, amount=85744.0)
+		att = ReceivedInvoiceAttachment.from_dict(
+			{
+				"AttachmentFileName": "prepaid.xml",
+				"AttachmentMimeType": "text/xml",
+				"AttachmentData": _b64(xml_str),
+			}
+		)
+		spec = build_purchase_invoice_draft_spec(rcv, attachments=[att])
+		self.assertTrue(spec.xml_enriched)
+		self.assertEqual(len(spec.lines), 1)
+		self.assertEqual(spec.lines[0].item_name, "Cilindar 63MP2C100A0300")
+		self.assertAlmostEqual(spec.lines[0].rate_net, 71453.33, places=2)
+		self.assertEqual(len(spec.taxes), 1)
+		self.assertAlmostEqual(spec.taxes[0].tax_amount, 14290.67, places=2)
+		self.assertIn("PrepaidAmount (SEF): 85744.00", spec.remarks)
+
+	def test_item_group_classification_for_minimax_and_sef_lines(self):
+		groups = ["Technical services", "Consumable", "Services", "Raw Material", "Products"]
+		self.assertEqual(classify_minimax_item_group("B", groups), "Products")
+		self.assertEqual(classify_minimax_item_group("M", groups), "Raw Material")
+		self.assertEqual(classify_minimax_item_group("S", groups), "Services")
+		self.assertEqual(classify_minimax_item_group("A", groups), "Services")
+
+		self.assertEqual(
+			classify_sef_line_item_group("Cilindar 63MP2C100A0300", "H87", groups),
+			"Products",
+		)
+		self.assertEqual(
+			classify_sef_line_item_group("Provizija za devizni nalog", "H87", groups),
+			"Services",
+		)
+		self.assertEqual(
+			classify_sef_line_item_group("Avans - PDV:20.00% S", None, groups),
+			"Services",
+		)
+		self.assertEqual(
+			classify_sef_line_item_group("Konsultantski rad", "HUR", groups),
+			"Services",
+		)
+
+	def test_pr_journal_enrichment_for_non_xml_invoices_and_single_fetch_quota(self):
+		rcv = ReceivedInvoice.from_dict(
+			{
+				"ReceivedInvoiceId": 720001,
+				"Year": 2026,
+				"InvoiceNumber": 1,
+				"DocumentReference": "2026-163",
+				"Customer": {"ID": 501, "Name": "ACCOUNTING AGENCY PR"},
+				"Currency": {"ID": 2, "Name": "RSD"},
+				"DateIssued": "2026-12-01T00:00:00",
+				"DateReceived": "2026-12-02T00:00:00",
+				"DateDue": "2026-12-10T00:00:00",
+				"InvoiceAmount": 3600.0,
+				"InvoiceValue": 3600.0,
+				"PaidValue": 0.0,
+				"Status": "P",
+				"PaymentStatus": "NeplacanNezapadel",
+				"RowVersion": "J1",
+			}
+		)
+		entries = [
+			JournalEntry.from_dict(
+				{
+					"JournalEntryId": 1,
+					"Journal": {"ID": 9001},
+					"JournalType": {"ID": 5, "Name": "PR"},
+					"Account": {"ID": 10, "Name": "5503 - Troskovi racunovodstva i revizije"},
+					"Customer": {"ID": 501},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"Description": "2026-1;2026-163",
+					"Debit": 3000.0,
+					"Credit": 0.0,
+					"DebitInDomesticCurrency": 3000.0,
+					"CreditInDomesticCurrency": 0.0,
+				}
+			),
+			JournalEntry.from_dict(
+				{
+					"JournalEntryId": 2,
+					"Journal": {"ID": 9001},
+					"JournalType": {"ID": 5, "Name": "PR"},
+					"Account": {"ID": 11, "Name": "2700 - PDV u primljenim racunima 20 posto"},
+					"Customer": {"ID": 501},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"Description": "2026-1;2026-163",
+					"Debit": 600.0,
+					"Credit": 0.0,
+					"DebitInDomesticCurrency": 600.0,
+					"CreditInDomesticCurrency": 0.0,
+				}
+			),
+			JournalEntry.from_dict(
+				{
+					"JournalEntryId": 3,
+					"Journal": {"ID": 9001},
+					"JournalType": {"ID": 5, "Name": "PR"},
+					"Account": {"ID": 12, "Name": "4350 - Dobavljaci u zemlji"},
+					"Customer": {"ID": 501},
+					"Currency": {"ID": 2, "Name": "RSD"},
+					"Description": "2026-1;2026-163",
+					"Debit": 0.0,
+					"Credit": 3600.0,
+					"DebitInDomesticCurrency": 0.0,
+					"CreditInDomesticCurrency": 3600.0,
+				}
+			),
+		]
+		matched = extract_journal_enrichment_for_received(rcv, entries)
+		self.assertIsNotNone(matched)
+		j_lines, j_taxes = matched
+		self.assertEqual(len(j_lines), 1)
+		self.assertEqual(j_lines[0].expense_account_code, "5503")
+		self.assertEqual(j_lines[0].forced_item_group, "Services")
+		self.assertEqual(j_lines[0].rate_net, 3000.0)
+		self.assertEqual(len(j_taxes), 1)
+		self.assertEqual(j_taxes[0].account_code, "2700")
+		self.assertEqual(j_taxes[0].tax_amount, 600.0)
+
+		tr = FakeTransport(allow_write=False)
+		tr.register(
+			"GET",
+			"receivedinvoices",
+			{
+				"Rows": [
+					{
+						"ReceivedInvoiceId": 720001,
+						"Year": 2026,
+						"InvoiceNumber": 1,
+						"DocumentReference": "2026-163",
+						"Customer": {"ID": 501, "Name": "ACCOUNTING AGENCY PR"},
+						"Currency": {"ID": 2, "Name": "RSD"},
+						"DateIssued": "2026-12-01T00:00:00",
+						"DateReceived": "2026-12-02T00:00:00",
+						"DateDue": "2026-12-10T00:00:00",
+						"InvoiceAmount": 3600.0,
+						"InvoiceValue": 3600.0,
+						"PaidValue": 0.0,
+						"Status": "P",
+						"PaymentStatus": "NeplacanNezapadel",
+						"RowVersion": "J1",
+					},
+					{
+						"ReceivedInvoiceId": 720002,
+						"Year": 2026,
+						"InvoiceNumber": 2,
+						"DocumentReference": "2026-164",
+						"Customer": {"ID": 501, "Name": "ACCOUNTING AGENCY PR"},
+						"Currency": {"ID": 2, "Name": "RSD"},
+						"DateIssued": "2026-12-01T00:00:00",
+						"DateReceived": "2026-12-02T00:00:00",
+						"DateDue": "2026-12-10T00:00:00",
+						"InvoiceAmount": 999.0,
+						"InvoiceValue": 999.0,
+						"PaidValue": 0.0,
+						"Status": "P",
+						"PaymentStatus": "NeplacanNezapadel",
+						"RowVersion": "J2",
+					},
+				],
+				"TotalRows": 2,
+				"CurrentPageNumber": 1,
+				"PageSize": 100,
+			},
+		)
+		tr.register("GET", "receivedinvoices/720001/attachments", [])
+		tr.register("GET", "receivedinvoices/720002/attachments", [])
+		tr.register(
+			"GET",
+			"journals/journal-entries",
+			{
+				"Rows": [
+					{
+						"JournalEntryId": 1,
+						"Journal": {"ID": 9001},
+						"JournalType": {"ID": 5, "Name": "PR"},
+						"Account": {"ID": 10, "Name": "5503 - Troskovi racunovodstva"},
+						"Customer": {"ID": 501},
+						"Currency": {"ID": 2, "Name": "RSD"},
+						"Description": "2026-1;2026-163",
+						"Debit": 3000.0,
+						"Credit": 0.0,
+					},
+					{
+						"JournalEntryId": 2,
+						"Journal": {"ID": 9001},
+						"JournalType": {"ID": 5, "Name": "PR"},
+						"Account": {"ID": 11, "Name": "2700 - PDV 20"},
+						"Customer": {"ID": 501},
+						"Currency": {"ID": 2, "Name": "RSD"},
+						"Description": "2026-1;2026-163",
+						"Debit": 600.0,
+						"Credit": 0.0,
+					},
+				],
+				"TotalRows": 2,
+				"CurrentPageNumber": 1,
+				"PageSize": 1000,
+			},
+		)
+
+		store = _RecordingInboundStore()
+		stats = run_received_invoices_sync(
+			transport=tr,
+			store=store,
+			company_currency="RSD",
+			fetch_attachments=True,
+			fetch_journal_entries=True,
+		)
+		self.assertEqual(stats, {"created": 2, "updated": 0, "skipped": 0})
+		# 1 list received + 2 attachments + 1 lazy journals/journal-entries = 4 calls total
+		self.assertEqual(tr.call_count, 4)
+		by_id = {s.minimax_received_invoice_id: s for s in store.created_specs}
+		self.assertTrue(by_id[720001].xml_enriched)
+		self.assertEqual(by_id[720001].lines[0].expense_account_code, "5503")
+		self.assertEqual(by_id[720001].taxes[0].tax_amount, 600.0)
+		self.assertFalse(by_id[720002].xml_enriched)

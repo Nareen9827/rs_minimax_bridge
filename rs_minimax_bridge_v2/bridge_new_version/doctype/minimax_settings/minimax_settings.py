@@ -44,3 +44,9 @@ class MinimaxSettings(Document):
 		from rs_minimax_bridge_v2.services.inbound import sync_company_received_invoices
 
 		return sync_company_received_invoices(self.company, is_background=False)
+
+	@frappe.whitelist()
+	def sync_items_now(self) -> dict:
+		from rs_minimax_bridge_v2.services.masterdata import sync_items_from_minimax
+
+		return sync_items_from_minimax(self.company)

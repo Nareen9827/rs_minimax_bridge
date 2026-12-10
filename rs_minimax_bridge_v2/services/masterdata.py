@@ -8,11 +8,18 @@ Quota discipline:
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
 from dataclasses import asdict
 from typing import Any, Protocol
 
-from ..domain.inbound_mapper import discover_organisation_defaults, match_vat_rate, truncate_data_field
+from ..domain.inbound_mapper import (
+	classify_minimax_item_group,
+	discover_organisation_defaults,
+	match_vat_rate,
+	truncate_data_field,
+)
 from ..domain.invoice_mapper import (
 	CustomerBuildInput,
 	ItemBuildInput,
@@ -370,3 +377,143 @@ def sync_organisation_reference_data(company: str, *, transport: Transport | Non
 		"warehouses_count": len(warehouses),
 		"numberings_count": len(numberings),
 	}
+
+
+def _resolve_minimax_uom(raw_uom: str | None) -> str:
+	import frappe
+
+	text = (raw_uom or "").strip()
+	low = text.lower()
+	uom_map = {
+		"kom": "Nos",
+		"pcs": "Nos",
+		"ea": "Nos",
+		"kg": "Kg",
+		"g": "Gram",
+		"m": "Meter",
+		"l": "Litre",
+		"h": "Hour",
+		"sat": "Hour",
+		"dan": "Day",
+		"set": "Set",
+	}
+	mapped = uom_map.get(low)
+	if mapped and frappe.db.exists("UOM", mapped):
+		return mapped
+	if text and frappe.db.exists("UOM", text):
+		return text
+	return "Nos"
+
+
+def sync_items_from_minimax(company: str, *, transport: Transport | None = None) -> dict[str, int]:
+	"""Import/update active Minimax Items into ERPNext with accurate Item Groups and mappings."""
+	import frappe
+
+	from .runtime import build_company_transport
+
+	settings, tr, _quota = build_company_transport(company, require_enabled=False, transport=transport)
+	store = FrappeMappingStore(company)
+	available_groups = frappe.get_all("Item Group", filters={"is_group": 0}, pluck="name") or []
+	default_group = getattr(settings, "received_invoice_item_group", None) or (
+		available_groups[0] if available_groups else "Products"
+	)
+
+	existing_items = frappe.get_all("Item", fields=["name", "item_name", "item_group"])
+	by_name_lower = {
+		(r.get("item_name") or "").strip().lower(): str(r["name"])
+		for r in existing_items
+		if r.get("item_name")
+	}
+	group_by_name = {str(r["name"]): r.get("item_group") for r in existing_items}
+
+	created = 0
+	updated = 0
+	skipped = 0
+	max_pages = 10
+
+	for page_num in range(1, max_pages + 1):
+		page = api.list_items(tr, page=page_num, page_size=1000)
+		if not page.rows:
+			break
+		for mm_item in page.rows:
+			if (mm_item.usage or "").strip().upper() == "N":
+				skipped += 1
+				continue
+
+			cleaned_name = re.sub(r"\s+", " ", mm_item.name or "").strip()
+			safe_name = truncate_data_field(cleaned_name, 140)
+			if not safe_name:
+				skipped += 1
+				continue
+
+			target_group = classify_minimax_item_group(mm_item.item_type, available_groups, default_group)
+
+			erp_name = store.get_erp_name("Item", "Item", mm_item.item_id)
+			if erp_name and not frappe.db.exists("Item", erp_name):
+				erp_name = None
+			if not erp_name:
+				erp_name = frappe.db.get_value("Item", {"item_name": safe_name}, "name")
+			if not erp_name:
+				erp_name = by_name_lower.get(safe_name.lower())
+			if not erp_name and frappe.db.exists("Item", safe_name):
+				erp_name = safe_name
+
+			if erp_name:
+				erp_name_str = str(erp_name)
+				current_group = group_by_name.get(erp_name_str) or frappe.db.get_value(
+					"Item", erp_name_str, "item_group"
+				)
+				if target_group and current_group != target_group:
+					frappe.db.set_value("Item", erp_name_str, "item_group", target_group)
+					group_by_name[erp_name_str] = target_group
+					updated += 1
+				else:
+					skipped += 1
+				store.save_mapping(
+					erp_doctype="Item",
+					erp_name=erp_name_str,
+					minimax_entity="Item",
+					minimax_id=mm_item.item_id,
+					minimax_code=mm_item.code,
+					minimax_name=safe_name,
+				)
+				continue
+
+			candidate_code = safe_name
+			if frappe.db.exists("Item", candidate_code):
+				short_hash = hashlib.sha1(f"{mm_item.item_id}:{safe_name}".encode()).hexdigest()[:6]
+				candidate_code = f"{candidate_code[:133].rstrip()}-{short_hash}"
+
+			uom = _resolve_minimax_uom(mm_item.unit_of_measurement)
+			item_doc = frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": candidate_code,
+					"item_name": safe_name,
+					"item_group": target_group,
+					"stock_uom": uom,
+					"is_stock_item": 0,
+					"is_purchase_item": 1,
+					"is_sales_item": 1,
+					"description": cleaned_name,
+				}
+			)
+			item_doc.insert(ignore_permissions=True)
+			new_name = str(item_doc.name)
+			by_name_lower[safe_name.lower()] = new_name
+			group_by_name[new_name] = target_group
+			store.save_mapping(
+				erp_doctype="Item",
+				erp_name=new_name,
+				minimax_entity="Item",
+				minimax_id=mm_item.item_id,
+				minimax_code=mm_item.code,
+				minimax_name=safe_name,
+			)
+			created += 1
+
+		if page_num * 1000 >= page.total_rows:
+			break
+
+	frappe.db.commit()
+	return {"created": created, "updated": updated, "skipped": skipped}
